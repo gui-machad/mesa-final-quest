@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa Final Quest</title>
+<meta name="claude:search" content="Jogo de estudo de poker de torneio no estilo GTO Wizard. Mapa de mundos e fases com lições, XP, vidas, estrelas, chefes e conquistas: equity, pot odds, M, push/fold heads-up, 6-max e 9-max, ICM de bolha e conceitos de estratégia. Inclui laboratório de ranges e treino livre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* layout: barra de nível no topo, abas, mapa de mundos com nós de fase; fase em tela cheia dentro da aba Jornada */
+:root{
+  --bg:#f3f1ec; --panel:#fffdf8; --ink:#1b2320; --muted:#667068; --line:#d9d5c9;
+  --act:#1f7a52; --act-ink:#ffffff; --warn:#b4531a; --bad:#b3261e; --good:#1f7a52; --cell:#e7e3d6; --chip:#c9962b;
+  --felt:#16402f; --felt-ink:#e9f2ea;
+  --f-display:'Bricolage Grotesque',system-ui,sans-serif; --f-body:'IBM Plex Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1512; --panel:#172019; --ink:#e8efe9; --muted:#93a198; --line:#2a372e;
+  --act:#3fbf84; --act-ink:#08140e; --warn:#e08a4a; --bad:#ef6b62; --good:#3fbf84; --cell:#223027; --chip:#e0b04a;
+  --felt:#0d2b1f; --felt-ink:#e9f2ea; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1512; --panel:#172019; --ink:#e8efe9; --muted:#93a198; --line:#2a372e;
+  --act:#3fbf84; --act-ink:#08140e; --warn:#e08a4a; --bad:#ef6b62; --good:#3fbf84; --cell:#223027; --chip:#e0b04a;
+  --felt:#0d2b1f; --felt-ink:#e9f2ea; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.15}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--chip);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:12px">
+  <div>
+    <h1 style="font-size:30px">Mesa Final Quest</h1>
+    <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Suba de nível aprendendo poker de torneio, fase por fase.</p>
+  </div>
+  <nav id="tabs" role="tablist" aria-label="Seções" style="display:flex;gap:4px;background:var(--cell);padding:4px;border-radius:10px;flex-wrap:wrap">
+    <button role="tab" data-tab="jornada" aria-selected="true">Jornada</button>
+    <button role="tab" data-tab="lab" aria-selected="false">Laboratório</button>
+    <button role="tab" data-tab="livre" aria-selected="false">Treino livre</button>
+    <button role="tab" data-tab="guia" aria-selected="false">Biblioteca</button>
+    <button role="tab" data-tab="perfil" aria-selected="false">Perfil</button>
+  </nav>
+</header>
+<style>
+#tabs button{border:0;background:transparent;padding:8px 14px;border-radius:7px;font-weight:500;font-size:14px;color:var(--muted)}
+#tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.seg{display:inline-flex;background:var(--cell);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:14px;align-items:end}
+select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--act)}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:9px;padding:10px 18px;font-weight:600}
+.btn.alt{background:var(--cell);color:var(--ink)}
+.btn.go{background:var(--act);color:var(--act-ink)}
+.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px}
+.gc{aspect-ratio:1/1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:clamp(7px,1.5vw,11px);font-weight:600;color:var(--ink);background:var(--cell);position:relative;overflow:hidden}
+.gc i{position:absolute;inset:0;background:var(--act);opacity:var(--f)}
+.gc span{position:relative}
+.gc.fa span{color:var(--act-ink)}
+.gc.hero{outline:3px solid var(--chip);outline-offset:-1px;z-index:1}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.bar{height:10px;background:var(--cell);border-radius:5px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--act)}
+/* HUD de nível */
+.hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:16px}
+.hud .tt{font-family:var(--f-display);font-size:20px}
+.hud .xpb{flex:1;min-width:160px}
+.hud .xpb .bar{margin-top:4px;height:8px}.hud .xpb .bar i{background:var(--chip)}
+.hud small{color:var(--muted);font-size:12px}
+/* mapa */
+.world{margin-bottom:22px;--wc:var(--act)}
+.world h2{font-size:21px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.world h2 small{font-family:var(--f-body);font-size:13px;color:var(--muted);font-weight:400}
+.world .wd{margin:2px 0 10px;color:var(--muted);font-size:14px}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.node{position:relative;text-align:left;border:1px solid var(--line);border-top:5px solid var(--wc);background:var(--panel);border-radius:12px;padding:10px 12px;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.node:hover:not(:disabled){box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.node:disabled{opacity:.45;cursor:not-allowed}
+.node .nn{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.node .nt{font-weight:600;font-size:14px;line-height:1.25}
+.node .ns{margin-top:auto;font-size:16px;letter-spacing:2px;color:var(--chip)}
+.node .ns .off{color:var(--line)}
+.node.boss{background:linear-gradient(135deg,var(--panel),color-mix(in srgb,var(--wc) 16%,var(--panel)));border-width:1px 1px 1px 1px;border-top-width:5px}
+.node.boss .nn{color:var(--wc);font-weight:600}
+/* fase */
+.runbar{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.runbar .bar{flex:1;min-width:120px;height:12px}
+.hearts{display:flex;gap:3px}.hearts svg{width:22px;height:22px;fill:var(--bad)}.hearts svg.off{fill:var(--cell)}
+.lesson h2{font-size:24px;margin-bottom:8px}
+.lesson p,.lesson li{font-size:15px}
+.lesson .eg{margin-top:12px}
+.lesson details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--bg)}
+.lesson summary{cursor:pointer;font-weight:600;font-size:14px}
+.formula{font-family:var(--f-mono);background:var(--cell);border-radius:8px;padding:8px 12px;display:inline-block;margin:4px 0;font-size:14px}
+.table{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--felt) 85%,white 15%),var(--felt));color:var(--felt-ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 11px;font-size:13px}
+.pill b{font-family:var(--f-mono);font-weight:600}
+.cards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pc{width:60px;height:86px;background:#fffdf6;color:#111;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-mono);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.pc .r{font-size:27px;line-height:1}.pc .s{font-size:25px;line-height:1}
+.pc.sm{width:44px;height:62px}.pc.sm .r{font-size:19px}.pc.sm .s{font-size:17px}
+.s-s{color:#1b1b1b}.s-h{color:#c8261c}.s-d{color:#1c5fc9}.s-c{color:#1a7a3a}
+.say{font-size:15px;text-align:center}
+.acts{display:flex;gap:10px;width:100%;max-width:380px;flex-wrap:wrap}
+.acts button{flex:1;min-width:120px;border:0;border-radius:10px;padding:13px 10px;font-weight:600;font-size:16px}
+.acts .a1{background:var(--act);color:var(--act-ink)}
+.acts .a2{background:#e9ecea;color:#1b2320}
+.acts button:disabled{opacity:.45;cursor:default}
+.opts{display:grid;gap:8px;width:100%}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:11px 14px;font-size:15px}
+.opts button:hover:not(:disabled){border-color:var(--act)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--panel))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--panel))}
+.fb{margin-top:14px;border-radius:12px;padding:14px;border:2px solid var(--line);background:var(--panel)}
+.fb.ok{border-color:var(--good)}.fb.no{border-color:var(--bad)}
+.fb h3{font-size:19px}.fb.ok h3{color:var(--good)}.fb.no h3{color:var(--bad)}
+.fb p{margin:8px 0;font-size:14.5px}
+.brk{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.brk td{padding:6px 0;border-bottom:1px solid var(--line)}
+.brk td:last-child{text-align:right;font-family:var(--f-mono);font-weight:600;white-space:nowrap;padding-left:10px}
+.endc{text-align:center;padding:24px 16px}
+.endc .stars{font-size:46px;letter-spacing:6px;color:var(--chip)}.endc .stars .off{color:var(--line)}
+.endc h2{font-size:28px;margin:6px 0}
+.plist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px}
+.prow{display:flex;align-items:center;gap:10px}
+.prow .nm{width:70px;font-size:13px}.prow .bx{flex:1;height:16px;background:var(--cell);border-radius:4px;overflow:hidden}.prow .bx i{display:block;height:100%;background:var(--felt-ink);opacity:.8}
+.prow.hero .bx i{background:var(--chip);opacity:1}.prow.vil .bx i{background:#d9534f;opacity:1}
+.prow .v{width:56px;text-align:right;font-family:var(--f-mono);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:90%}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.badge.off{opacity:.45}.badge b{display:block;font-size:14px}.badge span{font-size:12.5px;color:var(--muted)}
+.big{font-family:var(--f-display);font-size:42px;line-height:1}
+svg.ch text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.zg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.zc{border-top:5px solid var(--zc);padding-top:12px}.zc h3{font-size:20px}.zc .bb{font-family:var(--f-mono);font-size:13px;color:var(--muted);margin:2px 0 8px}
+.zc ul{margin:0;padding-left:18px;font-size:14px}.zc li{margin:4px 0}
+.zc h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.callout{border-left:4px solid var(--warn);padding:10px 14px;background:var(--panel);border-radius:0 10px 10px 0;font-size:14px;margin-top:14px}
+.verd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}
+.verd .hand{font-family:var(--f-display);font-size:38px;line-height:1}
+.tag{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:14px;background:var(--act);color:var(--act-ink)}
+.tag.f{background:var(--cell);color:var(--ink)}
+</style>
+
+<div class="hud" id="hud"></div>
+
+<!-- JORNADA -->
+<section id="v-jornada" class="view on">
+  <div id="jmap"></div>
+  <div id="jrun" style="display:none"></div>
+</section>
+
+<!-- LABORATORIO -->
+<section id="v-lab" class="view">
+  <div class="ctrls">
+    <div><p class="lbl">Mesa</p><div class="seg" id="l-table"><button data-v="hu" aria-pressed="false">Heads-up</button><button data-v="six" aria-pressed="false">6-max</button><button data-v="nine" aria-pressed="true">9-max</button></div></div>
+    <div><p class="lbl">Ação</p><div class="seg" id="l-role"><button data-v="push" aria-pressed="true">Shove (fold to you)</button><button data-v="call" aria-pressed="false">Call all-in</button></div></div>
+    <div><p class="lbl" id="l-plbl">Posição</p><select id="l-pos" aria-label="Posição"></select></div>
+    <div id="l-vswrap"><p class="lbl">Contra shove de</p><select id="l-vs" aria-label="Contra shove de"></select></div>
+    <div style="flex:1;min-width:200px"><p class="lbl">Stack efetivo: <span class="num" id="l-sv">10</span> bb</p><input type="range" id="l-s" min="3" max="20" step="1" value="10" aria-label="Stack efetivo em big blinds"></div>
+  </div>
+  <div class="cols">
+    <div class="card"><p class="lbl">Toque numa mão para ver a explicação</p><div class="grid" id="g-lab"></div>
+      <div class="legend"><span><b style="background:var(--act)"></b>ação</span><span><b style="background:var(--cell)"></b>fold</span><span><b style="outline:2px solid var(--chip);outline-offset:-2px"></b>mão escolhida</span></div>
+      <div id="l-over" style="margin-top:14px"></div></div>
+    <div class="card" id="l-out"></div>
+  </div>
+</section>
+
+<!-- TREINO LIVRE -->
+<section id="v-livre" class="view">
+  <div id="fsetup">
+    <div class="card" style="margin-bottom:14px"><h2 style="font-size:22px">Treino livre</h2><p style="margin:6px 0 0;color:var(--muted);font-size:14px">Spots infinitos, sem vidas e sem XP. Escolha a mesa, a ação e a faixa de stack.</p></div>
+    <div class="ctrls">
+      <div><p class="lbl">Mesa</p><div class="seg" id="f-table"><button data-v="hu" aria-pressed="false">Heads-up</button><button data-v="six" aria-pressed="false">6-max</button><button data-v="nine" aria-pressed="true">9-max</button></div></div>
+      <div><p class="lbl">Ação</p><div class="seg" id="f-role"><button data-v="push" aria-pressed="true">Shove</button><button data-v="call" aria-pressed="false">Call all-in</button><button data-v="mix" aria-pressed="false">Misto</button></div></div>
+      <div><p class="lbl">Stack</p><div class="seg" id="f-zone"><button data-v="3-6" aria-pressed="false">3–6</button><button data-v="7-10" aria-pressed="true">7–10</button><button data-v="11-15" aria-pressed="false">11–15</button><button data-v="16-20" aria-pressed="false">16–20</button><button data-v="3-20" aria-pressed="false">Todos</button></div></div>
+      <div><p class="lbl">Mãos</p><div class="seg" id="f-hard"><button data-v="0" aria-pressed="false">Todas</button><button data-v="1" aria-pressed="true">Duvidosas</button></div></div>
+    </div>
+    <button class="btn go" id="f-start">Começar treino</button>
+  </div>
+  <div id="frun" style="display:none"></div>
+</section>
+
+<!-- BIBLIOTECA -->
+<section id="v-guia" class="view">
+<div class="card" style="margin-bottom:14px">
+  <h2 style="font-size:22px">Como pensar cada tamanho de stack</h2>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:14px">Conte stack em big blinds. M de Harrington é o stack dividido pelo custo de uma rodada (blinds mais antes).</p>
+</div>
+<div class="zg">
+  <div class="card zc" style="--zc:#1f7a52"><h3>Chipado</h3><div class="bb">40 bb ou mais</div>
+    <h4>Compensa</h4><ul><li>Abrir largo em posição e pressionar quem tem 10–25 bb</li><li>3-bet de isolamento contra quem abre curto</li><li>Jogar pós-flop: há profundidade para blefar em várias ruas</li></ul>
+    <h4>Não compensa</h4><ul><li>Pagar all-in de short com mão marginal sem necessidade</li><li>Pagar 3-bet fora de posição com mão dominada</li></ul></div>
+  <div class="card zc" style="--zc:#6b8f1f"><h3>Médio</h3><div class="bb">20 a 40 bb</div>
+    <h4>Compensa</h4><ul><li>Abrir menor e reshove em quem rouba demais</li><li>3-bet shove com A5s–A2s, KQ e pares médios contra abridores de posição tardia</li></ul>
+    <h4>Não compensa</h4><ul><li>Set mining com stack efetivo abaixo de 15 vezes a abertura</li><li>Pagar 3-bet com mãos que não aguentam 4-bet shove</li></ul></div>
+  <div class="card zc" style="--zc:#c9962b"><h3>Zona amarela</h3><div class="bb">12 a 20 bb</div>
+    <h4>Compensa</h4><ul><li>Reshove sobre aberturas, é onde o stack rende mais</li><li>Roubar blinds de quem folda demais</li></ul>
+    <h4>Não compensa</h4><ul><li>Limp e fold a um raise: queima fichas que você não tem</li><li>Blefar pós-flop, o stack já é pequeno</li></ul></div>
+  <div class="card zc" style="--zc:#b4531a"><h3>Short</h3><div class="bb">6 a 12 bb</div>
+    <h4>Compensa</h4><ul><li>Shove ou fold. Raise e fold desperdiça fichas que você precisa</li><li>Shove largo quando só os blinds estão na sua frente</li></ul>
+    <h4>Não compensa</h4><ul><li>Esperar mão premium: os blinds comem cerca de 15% do stack por rodada</li></ul></div>
+  <div class="card zc" style="--zc:#b3261e"><h3>Vermelha</h3><div class="bb">menos de 6 bb</div>
+    <h4>Compensa</h4><ul><li>Shove com mais de 60% das mãos na SB heads-up</li><li>Pagar muito largo quando o pote já tem fichas suas</li></ul>
+    <h4>Não compensa</h4><ul><li>Qualquer jogada que não seja all-in ou fold</li></ul></div>
+</div>
+<div class="callout"><b>Como os ranges foram calculados.</b> São equilíbrios de Nash de push/fold em chip EV, calculados para este app com equidade por simulação (20 mil boards por par de mãos). Em 6-max e 9-max há ante de 0,1 bb por jogador e vale a aproximação de chamador único: só o primeiro a pagar entra no cálculo, sem overcalls e sem remoção de cartas. Os ranges reais de mesa cheia ficam um pouco mais fechados. O ICM da bolha é calculado à parte, com Malmuth-Harville exato, contra o range de Nash do vilão. Acima de 12–15 bb a estratégia real mistura raise pequeno e 3-bet, então os ranges de 16–25 bb mostram só o shove puro, que é um teto.</div>
+</section>
+
+<!-- PERFIL -->
+<section id="v-perfil" class="view">
+  <div id="pf"></div>
+</section>
+</div>
+
+<script>
+const DATA={hu:__HU__,six:__SIX__,nine:__NINE__};
+const EQB=Uint8Array.from(atob("__EQ__"),c=>c.charCodeAt(0));
+const EQ=(a,b)=>EQB[a*169+b]/255;
+const R="AKQJT98765432";
+const SUITS=[["s","♠"],["h","♥"],["d","♦"],["c","♣"]];
+const POS={hu:["SB","BB"],six:["UTG","HJ","CO","BTN","SB","BB"],nine:["UTG","UTG+1","MP","LJ","HJ","CO","BTN","SB","BB"]};
+const TN={hu:"Heads-up",six:"6-max",nine:"9-max"};
+const MAXS={hu:25,six:20,nine:20};
+const $=id=>document.getElementById(id);
+const hn=k=>{const i=Math.floor(k/13),j=k%13;return i===j?R[i]+R[j]:(i<j?R[i]+R[j]+"s":R[j]+R[i]+"o")};
+const W=k=>{const i=Math.floor(k/13),j=k%13;return i===j?6:(i<j?4:12)};
+const f1=x=>(Math.round(x*10)/10).toFixed(1).replace(".",",");
+const f2=x=>(Math.round(x*100)/100).toFixed(2).replace(".",",");
+const pct=x=>Math.round(x*100)+"%";
+const sg=x=>(x>=0?"+":"−")+f2(Math.abs(x));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+/* ---------- aleatório (com semente para o desafio diário) ---------- */
+let rnd=Math.random;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pickA=a=>a[Math.floor(rnd()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- dados do solver ---------- */
+const posted=(t,p)=>{const d=DATA[t];return d.a+(p===d.N-2?0.5:p===d.N-1?1:0)};
+const pushDiff=(t,S,i,k)=>DATA[t].S[S].pe[i][k]/1000+posted(t,i);
+const callDiff=(t,S,i,j,k)=>DATA[t].S[S].ce[i+","+j][k]/1000+posted(t,j);
+const spotDiff=(sp,k)=>sp.t==="push"?pushDiff(sp.table,sp.S,sp.i,k):callDiff(sp.table,sp.S,sp.i,sp.j,k);
+const freqArr=sp=>{const s=DATA[sp.table].S[sp.S];return(sp.t==="push"?s.p[sp.i]:s.c[sp.i+","+sp.j]).map(x=>x/100)};
+const mOf=(t,S)=>{const d=DATA[t];return S/(1.5+d.N*d.a)};
+
+function drawGrid(el,arr,hero,onClick){
+  el.classList.add("grid");let h="";
+  for(let k=0;k<169;k++){const f=arr?arr[k]:0;h+=`<div class="gc${f>.55?" fa":""}${k===hero?" hero":""}" data-k="${k}" style="--f:${f}"><i></i><span>${hn(k)}</span></div>`}
+  el.innerHTML=h;
+  if(onClick)el.querySelectorAll(".gc").forEach(c=>c.onclick=()=>onClick(+c.dataset.k));
+}
+function dealCards(k){
+  const i=Math.floor(k/13),j=k%13,s=shuffle(SUITS),s1=s[0],s2=i<j?s[0]:s[1];
+  return[[R[i],s1],[R[j],s2]];
+}
+const cardHTML=([r,s],sm)=>`<div class="pc${sm?" sm":""} s-${s[0]}"><span class="r">${r==="T"?"10":r}</span><span class="s">${s[1]}</span></div>`;
+function handCards(k,sm){return dealCards(k).map(c=>cardHTML(c,sm)).join("")}
+
+function seatsSVG(t,hero,pusher,S){
+  const N=DATA[t].N,names=POS[t],Wd=300,H=176,cx=150,cy=86,rx=122,ry=60;
+  let s=`<svg viewBox="0 0 ${Wd} ${H}" width="100%" style="max-width:360px" role="img" aria-label="Mesa ${TN[t]}, você está no ${names[hero]}"><ellipse cx="${cx}" cy="${cy}" rx="${rx-14}" ry="${ry-12}" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.25)"/>`;
+  for(let idx=0;idx<N;idx++){
+    const th=-(idx-hero)*2*Math.PI/N,x=cx+rx*Math.sin(th),y=cy+ry*Math.cos(th);
+    const folded=idx<hero&&idx!==pusher,fill=idx===hero?"#c9962b":idx===pusher?"#d9534f":folded?"rgba(255,255,255,.1)":"rgba(255,255,255,.38)";
+    const col=idx===hero||idx===pusher?"#111":folded?"rgba(255,255,255,.45)":"#fff";
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${fill}"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" font-weight="600" fill="${col}">${names[idx]}</text>`;
+    if(idx===pusher)s+=`<text x="${x.toFixed(1)}" y="${(y+(y<cy?-22:30)).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" font-weight="600" fill="#ffb3ad">ALL-IN ${S} bb</text>`;
+  }
+  return s+"</svg>";
+}
+
+/* ---------- explicação de um spot (usada em tudo) ---------- */
+function explainSpot(sp,k){
+  const d=DATA[sp.table],N=d.N,a=d.a,S=sp.S,st=d.S[S],name=hn(k),nm=POS[sp.table];
+  if(sp.t==="push"){
+    const i=sp.i,pd=posted(sp.table,i);let pf=1;
+    for(let j=i+1;j<N;j++)pf*=1-st.cp[i+","+j]/100;
+    const gain=N*a+1.5-pd,evp=st.pe[i][k]/1000,diff=evp+pd,evC=pf<.999?(evp-pf*gain)/(1-pf):0;
+    const left=N-1-i;
+    return `<p>Você está no ${nm[i]} com ${S} bb e ${left===1?"só resta 1 jogador":"restam "+left+" jogadores"} para agir. Foldar custa <b class="num">${f2(pd)} bb</b> (o que você já pôs).</p>
+    <table class="brk"><tr><td>Todos foldam (${pct(pf)} das vezes) e você ganha o dinheiro morto</td><td>${sg(pf*gain)}</td></tr>
+    <tr><td>Alguém paga (${pct(1-pf)}): ${name} vale em média ${sg(evC)} bb nesse caso</td><td>${sg((1-pf)*evC)}</td></tr>
+    <tr><td><b>EV do shove</b></td><td>${sg(evp)}</td></tr><tr><td><b>EV do fold</b></td><td>${sg(-pd)}</td></tr></table>
+    <p>${diff>=0?`O shove rende ${f2(diff)} bb a mais que o fold.`:`O shove rende ${f2(-diff)} bb a menos que o fold.`} ${Math.abs(diff)<.1?"Mão de fronteira: a diferença é pequena.":""}</p>`;
+  }
+  const i=sp.i,j=sp.j,pj=posted(sp.table,j),pi=posted(sp.table,i),D=N*a+1.5-pi-pj;
+  const need=(S-pj)/(2*S+D),have=(st.ce[i+","+j][k]/1000+S)/(2*S+D),diff=callDiff(sp.table,S,i,j,k);
+  return `<p>O ${nm[i]} deu all-in de ${S} bb. Pagar custa mais <b class="num">${f2(S-pj)} bb</b> para disputar um pote de <b class="num">${f2(2*S+D)} bb</b>. O fold custa ${f2(pj)} bb.</p>
+  <table class="brk"><tr><td>Range de shove do ${nm[i]} (${f1(st.pp[i])}% das mãos)</td><td></td></tr>
+  <tr><td>Equity de ${name} contra esse range</td><td>${Math.round(have*100)}%</td></tr>
+  <tr><td>Equity necessária para empatar com o fold</td><td>${Math.round(need*100)}%</td></tr>
+  <tr><td><b>EV do call</b> em relação ao fold</td><td class="${diff>=0?"pos":"neg"}">${sg(diff)}</td></tr></table>
+  <p>${have>=need?`Você tem ${Math.round((have-need)*100)} ponto(s) a mais do que precisa, então paga.`:`Faltam ${Math.round((need-have)*100)} ponto(s) de equity, então foldar é melhor.`} ${Math.abs(diff)<.1?"Mão de fronteira.":""}</p>`;
+}
+function chartSVG(sp,k){
+  const mx0=MAXS[sp.table],xs=[],ys=[];
+  for(let s=3;s<=mx0;s++){xs.push(s);ys.push(spotDiff({...sp,S:s},k))}
+  const Wd=520,H=170,L=38,Rr=10,T=10,B=24;
+  let mn=Math.min(0,...ys),mx=Math.max(0,...ys);if(mx-mn<.2){mx+=.1;mn-=.1}
+  const X=s=>L+(s-3)/(mx0-3)*(Wd-L-Rr),Y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
+  const pts=xs.map((s,i)=>X(s)+","+Y(ys[i])).join(" ");
+  const tk=[3,5,10,15,20,25].filter(s=>s<=mx0).map(s=>`<text x="${X(s)}" y="${H-6}" text-anchor="middle">${s}</text>`).join("");
+  return `<svg class="ch" viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="EV em relação ao fold por stack">
+    <line x1="${L}" x2="${Wd-Rr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="${L-6}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${L-6}" y="${Y(mx)+4}" text-anchor="end">${f1(mx)}</text><text x="${L-6}" y="${Y(mn)+4}" text-anchor="end">${f1(mn)}</text>
+    <polyline points="${pts}" fill="none" stroke="var(--act)" stroke-width="2.5"/>
+    <line x1="${X(sp.S)}" x2="${X(sp.S)}" y1="${T}" y2="${H-B}" stroke="var(--chip)" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="${X(sp.S)}" cy="${Y(spotDiff(sp,k))}" r="5" fill="var(--chip)"/>${tk}</svg>`;
+}
+
+/* ---------- ICM (Malmuth-Harville exato) ---------- */
+function icm(stacks,pay){
+  const n=stacks.length,alive=[];stacks.forEach((s,i)=>{if(s>0)alive.push(i)});
+  const na=alive.length,e=new Array(n).fill(0);
+  stacks.forEach((s,i)=>{if(s<=0)e[i]=pay[na]||0});
+  (function rec(rem,place,prob){
+    const tot=rem.reduce((a,i)=>a+stacks[i],0);
+    for(const i of rem){const p=prob*stacks[i]/tot;e[i]+=p*(pay[place]||0);if(rem.length>1)rec(rem.filter(x=>x!==i),place+1,p)}
+  })(alive,0,1);
+  return e;
+}
+
+/* ---------- jogo: estado persistente ---------- */
+const KEY="mesa-final-quest-v1";
+let G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.levels)G=Object.assign(G,s)}catch(e){}
+const saveG=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const plvl=xp=>1+Math.floor(Math.sqrt(xp/60));
+const TITLES=["Fish","Recreativo","Regular","Grinder","Reg","Shark","Crusher","High Roller","Lenda","Solver Humano"];
+const titleOf=l=>TITLES[Math.min(l-1,TITLES.length-1)];
+function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+
+/* ---------- geradores de perguntas ---------- */
+function weightedHand(diffFn,hard){
+  let pool=[];for(let k=0;k<169;k++){if(!hard||Math.abs(diffFn(k))<1.0)pool.push([k,W(k)])}
+  if(pool.length<8){pool=[];for(let k=0;k<169;k++)pool.push([k,W(k)])}
+  let t=pool.reduce((a,b)=>a+b[1],0),r=rnd()*t;
+  for(const[k,w]of pool){r-=w;if(r<=0)return k}
+  return pool[0][0];
+}
+function genSpot(specs){
+  const s0=pickA(specs),sp={table:s0.table,t:s0.t,S:ri(s0.lo,s0.hi)};
+  sp.i=Array.isArray(s0.i)?pickA(s0.i):s0.i;
+  if(s0.t==="call")sp.j=Array.isArray(s0.j)?pickA(s0.j):s0.j;
+  const k=weightedHand(k=>spotDiff(sp,k),rnd()<.65);
+  return{kind:"spot",sp,k,cards:dealCards(k)};
+}
+function mcOpts(correct,wrongs){
+  const seen=new Set([String(correct)]),w=[];
+  for(const x of wrongs){if(!seen.has(String(x))){seen.add(String(x));w.push(x)}}
+  return shuffle([{t:correct,c:true},...w.slice(0,3).map(t=>({t,c:false}))]);
+}
+function gEq(){
+  let a,b,e;
+  do{a=ri(0,168);b=ri(0,168);e=EQ(a,b)}while(a===b||e<.22||e>.78||Math.abs(a-b)<1);
+  let ca,cb,ok=false;
+  for(let n=0;n<30&&!ok;n++){ca=dealCards(a);cb=dealCards(b);const ids=new Set([...ca,...cb].map(c=>c[0]+c[1]));ok=ids.size===4}
+  const c=Math.round(e*20)*5,o=[c,c+10,c-10,c+20,c-20,c+5,c-5].filter(x=>x>=5&&x<=95);
+  const wr=shuffle(o.filter(x=>x!==c));
+  return{kind:"mc",prompt:`Qual a equity aproximada de <b>${hn(a)}</b> contra <b>${hn(b)}</b> até o river?`,cards:[ca,cb],opts:mcOpts(c+"%",wr.map(x=>x+"%")),
+    exp:`${hn(a)} tem cerca de <b>${Math.round(e*100)}%</b> contra ${hn(b)} (e ${hn(b)} tem ${Math.round((1-e)*100)}%). Pares contra duas cartas altas ficam perto de 55%, e uma mão dominada (como AKo contra AQo) fica perto de 26%.`};
+}
+function gPot(){
+  const P=pickA([30,60,90,120,150,300]),f=pickA([[1,3],[1,2],[2,3],[1,1],[3,2]]),B=P*f[0]/f[1];
+  const need=Math.round(B/(P+2*B)*100),w1=Math.round(B/(P+B)*100),w2=Math.round(B/P*100);
+  return{kind:"mc",prompt:`O pote tem <b class="num">${P}</b> e o rival aposta <b class="num">${B}</b>. Qual a equity mínima para pagar?`,
+    opts:mcOpts(need+"%",[w1+"%",Math.min(w2,95)+"%",(need+8)+"%",(need-7)+"%"]),
+    exp:`Você paga ${B} para ganhar ${P+2*B} no total (pote, aposta dele e o seu call). Equity necessária = ${B} / ${P+2*B} = <b>${need}%</b>. Esquecer o seu próprio call no pote dá ${w1}%.`};
+}
+function gOuts(){
+  const d=pickA([["Flush draw",9],["Open-ended straight draw",8],["Gutshot",4],["Flush draw + gutshot",12],["Duas overcards",6],["Open-ended + par de cartas altas",10]]);
+  const flop=rnd()<.6,m=flop?4:2,c=d[1]*m;
+  const other=d[1]*(flop?2:4);
+  return{kind:"mc",prompt:`${flop?"Flop":"Turn"}: você tem <b>${d[0]}</b> (${d[1]} outs). Equity aproximada até o river?`,
+    opts:mcOpts("≈ "+c+"%",["≈ "+other+"%","≈ "+(c+10)+"%","≈ "+Math.max(4,c-12)+"%"]),
+    exp:`${flop?"No flop faltam duas cartas: regra do 4":"No turn falta uma carta: regra do 2"}. ${d[1]} outs × ${m} = <b>${c}%</b>. A regra superestima um pouco com muitos outs (9 outs no flop são 35%, não 36%).`};
+}
+const ZONES=[["Verde",20,999],["Amarela",10,20],["Laranja",6,10],["Vermelha",0,6]];
+function gM(){
+  const bl=pickA([[100,200],[200,400],[400,800],[500,1000],[1000,2000],[1500,3000]]),n=pickA([6,9]),ante=pickA([0,bl[1]/4,bl[1]/2]);
+  const cost=bl[0]+bl[1]+n*ante,M=pickA([3,4,5,7,8,9,11,13,15,18,22,28,35])+rnd()*0.8;
+  const stack=Math.round(M*cost/100)*100,m=stack/cost,z=ZONES.find(z=>m>=z[1]&&m<z[2]);
+  return{kind:"mc",prompt:`Blinds <b class="num">${bl[0]}/${bl[1]}</b>, ante <b class="num">${ante}</b>, ${n} jogadores. Seu stack é <b class="num">${stack}</b>. Qual a sua zona de M?`,
+    opts:shuffle(ZONES.map(zz=>({t:zz[0]+(zz[0]==="Verde"?" (M ≥ 20)":zz[0]==="Amarela"?" (10 a 20)":zz[0]==="Laranja"?" (6 a 10)":" (M < 6)"),c:zz[0]===z[0]}))),
+    exp:`Custo de uma rodada = ${bl[0]} + ${bl[1]} + ${n} × ${ante} = <b class="num">${cost}</b>. M = ${stack} / ${cost} = <b class="num">${f1(m)}</b>, zona ${z[0].toLowerCase()}.`};
+}
+function gMDF(){
+  const f=pickA([[1,3],[1,2],[2,3],[3,4],[1,1],[2,1]]),fr=f[0]/f[1],m=Math.round(100/(1+fr));
+  return{kind:"mc",prompt:`O rival aposta <b>${Math.round(fr*100)}% do pote</b>. Qual a frequência mínima com que você precisa defender (MDF)?`,
+    opts:mcOpts(m+"%",[Math.round(Math.max(5,100*(1-fr)))+"%",Math.round(100*fr/(1+fr))+"%",(m+12>95?m-20:m+12)+"%",(m>30?m-15:m+20)+"%"]),
+    exp:`MDF = pote / (pote + aposta) = 1 / (1 + ${f[0]}/${f[1]}) = <b>${m}%</b>. Se você defender menos que isso, um blefe sempre dá lucro ao rival.`};
+}
+function gIcmVal(){
+  const a=ri(18,55),b=ri(12,100-a-12),c=100-a-b,st=[a,b,c],e=icm(st,[50,30,20]),v=Math.round(e[0]);
+  const alt=[v+4,v-4,v+8,v-8,v+2].filter(x=>x>0&&x<100&&x!==v);
+  return{kind:"mc",prompt:`Três jogadores, prêmios <b>50% / 30% / 20%</b>. Stacks: você <b class="num">${a}%</b>, rival B <b class="num">${b}%</b>, rival C <b class="num">${c}%</b> das fichas. Quanto vale o seu stack em % do prêmio (ICM)?`,
+    opts:mcOpts(v+"%",shuffle(alt).map(x=>x+"%")),
+    exp:`Pelo ICM você vale <b>${f1(e[0])}%</b> do prêmio (B ${f1(e[1])}%, C ${f1(e[2])}%). Fichas e dinheiro não andam juntos: ${a>33?"quem tem mais fichas que a média vale menos $ do que % de fichas":"quem tem menos fichas que a média vale mais $ do que % de fichas"}.`};
+}
+const ICMS={
+  bubble:{n:4,pay:[50,30,20,0],name:"bolha de 4 jogadores, 3 pagos"},
+  ft:{n:6,pay:[30,22,16,12,10,10],name:"mesa final de 6 jogadores"},
+  sat:{n:4,pay:[1,1,1,0],name:"satélite: 3 vagas para 4 jogadores"}
+};
+function gIcm(key){
+  const c=ICMS[key],n=c.n,tot=c.pay.reduce((a,b)=>a+b,0),pay=c.pay.map(x=>x*100/tot);
+  for(let tries=0;tries<50;tries++){
+    const H=ri(6,26),V=ri(6,26),E=Math.min(H,V),others=[];for(let q=0;q<n-2;q++)others.push(ri(5,34));
+    const S=Math.min(25,Math.max(3,E)),vf=DATA.hu.S[S].p[0].map(x=>x/100);
+    const eqs=new Array(169).fill(0);let ws=0;for(let g=0;g<169;g++)ws+=W(g)*vf[g];
+    for(let k=0;k<169;k++){let s=0;for(let g=0;g<169;g++)if(vf[g]>0)s+=W(g)*vf[g]*EQ(k,g);eqs[k]=s/ws}
+    const base=[H,V,...others];
+    const mk=(h,v)=>icm([h,v,...others],pay)[0];
+    const fold=mk(H-1,V+1),win=mk(H+E,V-E),lose=mk(H-E,V+E);
+    const needI=(fold-lose)/(win-fold+(fold-lose)),needC=(E-1)/(2*E);
+    // chance de EV: quanto mais perto do limite, mais difícil
+    let k;
+    const near=[];for(let q=0;q<169;q++){if(Math.abs(eqs[q]-needI)<.1)near.push([q,W(q)])}
+    if(near.length>=3&&rnd()<.75){let t=near.reduce((a,b)=>a+b[1],0),r=rnd()*t;k=near[0][0];for(const[q,w]of near){r-=w;if(r<=0){k=q;break}}}
+    else{let t=0;for(let q=0;q<169;q++)t+=W(q);let r=rnd()*t;k=0;for(let q=0;q<169;q++){r-=W(q);if(r<=0){k=q;break}}}
+    if(win<=fold||fold<=lose)continue;
+    const callEV=eqs[k]*win+(1-eqs[k])*lose;
+    return{kind:"icm",key,pay,H,V,E,others,k,cards:dealCards(k),eq:eqs[k],fold,win,lose,callEV,needI,needC,vpct:DATA.hu.S[S].pp[0],name:c.name};
+  }
+  return gIcm(key);
+}
+const BANK={
+ pos:[
+  {q:"Por que estar em posição (agir por último) vale tanto?",o:["Você vê a ação do rival antes de decidir em todas as ruas pós-flop","Você paga menos blinds","O baralho favorece quem está no botão","Você vê as cartas do rival no showdown antes"],e:"Informação é o ativo principal: agindo depois, você controla o tamanho do pote e blefa ou paga com mais segurança."},
+  {q:"Em mesa de 9 jogadores, o range de abertura do BTN comparado ao do UTG deve ser:",o:["Bem maior, porque restam poucos jogadores para agir depois","Igual, o range não depende da posição","Menor, porque o botão paga mais","Menor, porque há mais fold equity no UTG"],e:"Do BTN só os blinds agem depois; do UTG restam 8 jogadores. No laboratório, com 10 bb, o shove vai de cerca de 13% no UTG a cerca de 42% no BTN."},
+  {q:"Qual dessas mãos tem mais combos?",o:["AKo: 12 combos","AA: 6 combos","AKs: 4 combos","Todas têm o mesmo número"],e:"Offsuit tem 12 combos, par tem 6 e suited tem 4. É por isso que os ranges ponderam as mãos pelo número de combos."},
+  {q:"O que são blockers?",o:["Cartas na sua mão que removem combos possíveis do rival","Cartas que bloqueiam o flush no board","Fichas que você segura para blefar","Mãos que o rival nunca joga"],e:"Com um Ás na mão você reduz os combos de AA e AK do rival. Por isso A5s é bom para blefar de 3-bet."},
+  {q:"Com ante na mesa, o range de shove do botão:",o:["Aumenta, pois há mais dinheiro morto para ganhar","Diminui, pois o stack efetivo cai","Não muda","Só muda no UTG"],e:"O ante engorda o pote que você rouba, então o shove ganha mais com a mesma fold equity. As mesas de 6-max e 9-max deste app usam ante de 0,1 bb."},
+  {q:"RFI significa:",o:["Raise First In: ser o primeiro a entrar no pote com raise","Reraise final","Range de fold imediato","Raise fold inteligente"],e:"É a base dos ranges por posição: ninguém entrou ainda, então só os jogadores atrás de você importam."},
+  {q:"Por que A5s é comum como blefe de 3-bet?",o:["Tem blocker de Ás e equity quando pago","É uma mão premium","Nunca é dominada","Ganha de AA"],e:"O Ás tira combos de AA e AK do rival e a mão ainda realiza equity com flush e wheel."},
+  {q:"Contra um aumento do CO, o seu range de 3-bet deve ser em geral:",o:["Mais largo do que contra um aumento do UTG","Mais fechado do que contra o UTG","Igual","Só premium sempre"],e:"O CO abre um range maior, com mais mãos fracas, então você pode reraisar mais mãos."}],
+ post:[
+  {q:"SPR é:",o:["O stack efetivo dividido pelo pote","O pote dividido pelo stack","O número de jogadores no pote","O tamanho da aposta em relação ao pote"],e:"SPR baixo (3 ou menos) compromete pares fortes. SPR alto valoriza mãos nutridas e draws."},
+  {q:"Em um pote de 100 o rival aposta 100. Qual o MDF?",o:["50%","33%","67%","75%"],e:"MDF = pote / (pote + aposta) = 100 / 200 = 50%."},
+  {q:"Em um flop seco como K♠7♦2♣, a c-bet do agressor costuma ser:",o:["Frequente e de tamanho pequeno","Rara e grande","Sempre all-in","Nunca"],e:"O agressor tem vantagem de range e o defensor tem poucos draws. Apostas pequenas funcionam bem."},
+  {q:"Em flop molhado e conectado (9♥8♥7♦), o agressor tende a:",o:["Apostar menos vezes e maior com as mãos fortes","Apostar sempre pequeno","Apostar com 100% do range","Nunca apostar para valor"],e:"O defensor tem muita equity nesse board, então o agressor perde a vantagem de range."},
+  {q:"Pote de 100 e o rival aposta 50. Equity mínima para pagar?",o:["25%","33%","20%","50%"],e:"Você paga 50 para ganhar 200 no total: 50 / 200 = 25%."},
+  {q:"Por que semi-blefar com flush draw é forte?",o:["Ganha por fold equity e também por equity quando pago","Porque o draw sempre completa","Porque o rival sempre folda","Porque reduz o pote"],e:"São duas maneiras de ganhar: o rival folda, ou você ainda tem cerca de 35% para completar."},
+  {q:"O que é fold equity?",o:["A chance de o rival foldar à sua aposta","O valor do seu fold","A equity do rival","A equity da mão no showdown"],e:"É o motor do push/fold: quanto menor o stack, mais ela vale, porque o rival arrisca tudo para pagar."},
+  {q:"Com SPR muito baixo (cerca de 2), um top pair bom geralmente:",o:["Pode comprometer o stack","Deve foldar","Deve checar sempre","Vale menos que um draw"],e:"Quase todo o stack já está no pote; a decisão vira all-in ou fold."}],
+ ft:[
+  {q:"Na bolha, quem pode pressionar mais com segurança?",o:["O chip leader, porque perde pouco em dinheiro ao ser pago","O short stack, que nunca pode perder","Quem tem stack médio","Todos igualmente"],e:"O chip leader quase não corre risco de eliminação, e os stacks médios evitam confronto com ele."},
+  {q:"No ICM, ganhar fichas vale em dinheiro:",o:["Menos do que perder a mesma quantidade","Mais do que perder","O mesmo que perder","Depende só do stack"],e:"A curva do ICM é côncava: a perda dói mais que o ganho. Por isso pagar all-in exige mais equity do que no chip EV."},
+  {q:"Um grande salto de prêmio (payjump) logo à frente pede:",o:["Apertar calls marginais e evitar confrontos sem necessidade","Dar shove com qualquer mão","Pagar qualquer all-in","Ignorar os stacks dos rivais"],e:"O risco de ser eliminado antes do salto custa muito mais do que o ganho de fichas."},
+  {q:"Em satélite, com o stack já suficiente para garantir a vaga, o melhor é:",o:["Foldar quase tudo e deixar os outros se eliminarem","Dar all-in sempre","Pagar qualquer all-in","Jogar mais mãos"],e:"Todas as vagas valem igual, então fichas extras não valem nada e a eliminação custa tudo."},
+  {q:"No heads-up final, o ICM:",o:["Quase some: decide só 1º contra 2º e o chip EV vira boa aproximação","Fica ainda mais forte","Deixa de existir","Exige foldar quase tudo"],e:"Com dois jogadores a estratégia fica perto dos ranges de push/fold heads-up em chip EV, que você treinou no Mundo 2."},
+  {q:"Com stack médio entre dois short stacks perto da bolha, você deve:",o:["Apertar e esperar: os shorts tendem a se eliminar","Dar all-in com tudo","Pagar tudo","Não mudar nada"],e:"Você já tem a vaga quase garantida se esperar; o risco de confrontar um short não compensa."},
+  {q:"Com M abaixo de 6 e sem pressão de ICM, a jogada padrão é:",o:["Shove ou fold","Limp","Raise pequeno e fold","Esperar premium"],e:"Raise e fold desperdiça fichas que você não tem. No Mundo 2 você viu os ranges de shove em cada stack."},
+  {q:"Reshove sobre a abertura de um jogador agressivo e frequente:",o:["Pode ser mais largo, pois ele folda mais do que deveria e abre mãos fracas","Deve ser mais fechado","Só com AA","Nunca"],e:"Quanto mais largo o rival abre, mais mãos fracas ele tem e mais fold equity o seu shove ganha."}],
+ mind:[
+  {q:"Bankroll típico recomendado para MTT regular:",o:["100 buy-ins ou mais","10 buy-ins","20 buy-ins","1 buy-in"],e:"A variância dos torneios é enorme; muitos profissionais usam de 100 a 300 buy-ins."},
+  {q:"Depois de um bad beat grande, o melhor é:",o:["Fazer uma pausa e reavaliar antes de continuar","Aumentar o buy-in para recuperar","Abrir mais mesas","Seguir no automático"],e:"Tilt degrada decisões. Um stop-loss e pausas protegem seu jogo A."},
+  {q:"Resulting é:",o:["Julgar a decisão pelo resultado e não pela qualidade","Calcular o ROI","Revisar mãos","Ajustar ranges"],e:"Uma decisão correta pode perder; uma ruim pode ganhar. O que se controla é a qualidade da decisão."},
+  {q:"O que 100 torneios jogados dizem sobre o seu skill?",o:["Pouco: a variância domina amostras pequenas","Tudo","Nada, só vale depois de 10 torneios","Exatamente o seu ROI"],e:"Em MTT o ROI real só aparece depois de milhares de torneios."},
+  {q:"O melhor uso de um solver é:",o:["Entender princípios em spots específicos e revisar suas mãos","Decorar todos os ranges","Jogar no automático","Substituir o estudo"],e:"Ranges decorados quebram em situações novas; o princípio por trás (fold equity, equity necessária) generaliza."},
+  {q:"Qual hábito mais protege contra tilt?",o:["Definir stop-loss e fazer pausas","Jogar mais mesas","Dobrar o buy-in após perder","Jogar sem revisar"],e:"Regras fixas definidas antes da sessão tiram a decisão do momento emocional."},
+  {q:"Uma decisão +EV que deu errado deve ser vista como:",o:["Decisão correta com resultado ruim","Erro","Culpa só do dealer","Prova de skill baixo"],e:"O EV é uma média de longo prazo, o resultado de uma mão é um ponto dessa distribuição."},
+  {q:"A revisão de mãos serve principalmente para:",o:["Encontrar vazamentos recorrentes","Provar que você teve azar","Reviver bad beats","Escolher o horário de jogo"],e:"Padrões de erro (calls ruins, shoves apertados) aparecem na amostra, não em uma mão isolada."}]
+};
+function gConcept(cat,run){
+  if(!run.pool)run.pool=cat==="all"?shuffle(Object.values(BANK).flat()):shuffle(BANK[cat]);
+  const q=run.pool[run.i%run.pool.length];
+  return{kind:"mc",prompt:q.q,opts:shuffle(q.o.map((t,i)=>({t,c:i===0}))),exp:q.e};
+}
+const mixGen=gs=>run=>pickA(gs)(run);
+</script>
+<script>
+/* ---------- mundos e fases ---------- */
+const S_=(table,t,i,lo,hi,j)=>({table,t,i,lo,hi,j});
+const NI={hu:1};
+const lessonSpot=(title,intro,tips)=>({t:title,h:()=>`<p>${intro}</p>${tips?`<ul>${tips.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}`});
+const LV=(id,name,n,gen,lesson,o={})=>({id,name,n,gen,lesson,hearts:3,...o});
+const spotGen=specs=>()=>genSpot(specs);
+const hu=(t,i,lo,hi)=>S_("hu",t,i,lo,hi,t==="call"?1:undefined);
+const nineP=(i,lo,hi)=>S_("nine","push",i,lo,hi);
+const nineC=(j,i,lo,hi)=>S_("nine","call",i,lo,hi,j);
+const sixP=(i,lo,hi)=>S_("six","push",i,lo,hi);
+const sixC=(j,i,lo,hi)=>S_("six","call",i,lo,hi,j);
+const huPct=S=>f1(DATA.hu.S[S].pp[0]),huCall=S=>f1(DATA.hu.S[S].cp["0,1"]);
+const nPct=(S,i)=>f1(DATA.nine.S[S].pp[i]);
+const WORLDS=[
+ {id:"w1",name:"Mundo 1: Fundamentos",desc:"Equity, pot odds, outs e M. A matemática que sustenta todo o resto.",color:"#1f7a52",levels:[
+  LV("w1l1","Equity: quem está na frente?",10,gEq,{t:"Equity",h:()=>`<p>Equity é a fatia do pote que sua mão ganha, em média, se todas as cartas saírem. Todo o push/fold é equity contra o range do rival.</p><ul><li>Par maior contra par menor: cerca de 82% (AA contra KK)</li><li>Par contra duas cartas altas: cerca de 55% (QQ contra AKo), quase cara ou coroa</li><li>Mão dominada: cerca de 26% (AKo contra AQo mostra o lado da mão de baixo)</li><li>Suited conectada contra par: cerca de 45%</li></ul><p>Nas perguntas, o app usa a equity exata pré-flop calculada por simulação.</p>`}),
+  LV("w1l2","Pot odds",10,gPot,{t:"Pot odds",h:()=>`<p>Para pagar uma aposta, sua equity precisa ser maior que a fração do pote final que você paga.</p><div class="formula">equity necessária = aposta / (pote + 2 × aposta)</div><p>Pote de 100 e aposta de 50: você paga 50 para disputar 200, ou seja 25%. O pote já inclui a aposta do rival e o seu call.</p><p>Todo shove de torneio segue a mesma lógica: o shove de 10 bb contra 1 bb de blind pede só cerca de 45% de equity.</p>`}),
+  LV("w1l3","Outs e regra do 4 e 2",10,gOuts,{t:"Outs",h:()=>`<p>Outs são as cartas que completam sua mão. Para converter em equity sem calculadora:</p><ul><li><b>Flop</b> (duas cartas por vir): outs × 4</li><li><b>Turn</b> (uma carta por vir): outs × 2</li></ul><p>Draws comuns: flush draw 9 outs, open-ended 8, gutshot 4. Com 12 ou mais outs a regra superestima alguns pontos.</p>`}),
+  LV("w1l4","M e zonas de stack",10,gM,{t:"M de Harrington",h:()=>`<p>M é quantas rodadas de custo você aguenta sem jogar.</p><div class="formula">M = stack / (SB + BB + antes)</div><ul><li><b>Verde</b>: M de 20 ou mais, jogo normal</li><li><b>Amarela</b>: 10 a 20, hora de escolher spots de reshove</li><li><b>Laranja</b>: 6 a 10, quase só shove ou fold</li><li><b>Vermelha</b>: abaixo de 6, qualquer mão jogável vale um shove</li></ul>`}),
+  LV("w1b","Chefe: a Calculadora Humana",15,mixGen([gEq,gPot,gOuts,gM,gMDF]),{t:"Revisão do mundo",h:()=>`<p>Quinze perguntas misturando equity, pot odds, outs, M e a frequência mínima de defesa (MDF). Você tem 4 vidas.</p><div class="formula">MDF = pote / (pote + aposta)</div>`},{boss:true,hearts:4})
+ ]},
+ {id:"w2",name:"Mundo 2: Heads-up Push/Fold",desc:"O equilíbrio de Nash heads-up de 3 a 25 bb. Cada fase tem uma lição com exemplos resolvidos.",color:"#2a6fb0",levels:[
+  LV("w2l1","SB: shove com 3 a 6 bb",10,spotGen([hu("push",0,3,6)]),{t:"SB curto",h:()=>`<p>Com 3 a 6 bb não existe raise e fold: o blind já é uma parte enorme do seu stack. A SB empurra de <b>${huPct(6)}%</b> das mãos com 6 bb até <b>${huPct(3)}%</b> com 3 bb.</p><p>A fold equity é alta porque a BB só paga <b>${huCall(6)}%</b> das mãos com 6 bb.</p>`,ex:()=>S_("hu","push",0,5,5)}),
+  LV("w2l2","BB: call com 3 a 6 bb",10,spotGen([hu("call",0,3,6)]),{t:"BB curto contra shove",h:()=>`<p>Pagar um shove de 3 a 6 bb custa pouco, e a SB empurra mãos muito fracas. A BB paga de <b>${huCall(6)}%</b> com 6 bb a <b>${huCall(3)}%</b> com 3 bb.</p><p>Equity necessária com 5 bb: apenas (5−1)/10 = 40%.</p>`,ex:()=>S_("hu","call",0,5,5,1)}),
+  LV("w2l3","SB: shove com 7 a 10 bb",10,spotGen([hu("push",0,7,10)]),{t:"SB médio-curto",h:()=>`<p>O range cai para <b>${huPct(10)}%</b> com 10 bb. As mãos de fronteira aparecem: a BB paga <b>${huCall(10)}%</b> e o seu shove precisa de equity quando pago.</p>`,ex:()=>S_("hu","push",0,9,9)}),
+  LV("w2l4","BB: call com 7 a 10 bb",10,spotGen([hu("call",0,7,10)]),{t:"BB médio-curto",h:()=>`<p>A BB paga <b>${huCall(10)}%</b> com 10 bb. Para pagar com 10 bb você precisa de 45% de equity contra o range da SB, que ainda é largo (<b>${huPct(10)}%</b>).</p>`,ex:()=>S_("hu","call",0,10,10,1)}),
+  LV("w2l5","11 a 15 bb: os dois lados",12,spotGen([hu("push",0,11,15),hu("call",0,11,15)]),{t:"Zona amarela",h:()=>`<p>Com 15 bb a SB empurra <b>${huPct(15)}%</b> e a BB paga <b>${huCall(15)}%</b>. Acima de 12 bb o shove puro deixa de ser sempre a melhor opção, mas continua um ótimo piso para o seu jogo.</p>`,ex:()=>S_("hu","push",0,13,13)}),
+  LV("w2l6","Chipado: 16 a 25 bb",12,spotGen([hu("push",0,16,25),hu("call",0,16,25)]),{t:"Stacks maiores",h:()=>`<p>Com 25 bb a SB empurra <b>${huPct(25)}%</b> e a BB paga só <b>${huCall(25)}%</b>. O risco é maior e a fold equity rende menos, mas ainda cobre um terço das mãos.</p><p>Atenção: aqui o shove é um teto. Na prática raise pequeno e 3-bet complementam.</p>`,ex:()=>S_("hu","call",0,20,20,1)}),
+  LV("w2b","Chefe: o Shover",15,spotGen([hu("push",0,3,25),hu("call",0,3,25)]),{t:"Revisão do mundo",h:()=>`<p>Quinze spots heads-up de 3 a 25 bb, em ambas as posições. Pense em fold equity para empurrar e em equity necessária para pagar.</p>`},{boss:true,hearts:4})
+ ]},
+ {id:"w3",name:"Mundo 3: Mesa Cheia",desc:"Shove em 6-max e 9-max com ante de 0,1 bb. Quanto mais gente atrás, mais apertado.",color:"#7a4fb5",levels:[
+  LV("w3l1","BTN e CO: shove em 9-max",10,spotGen([nineP(6,5,12),nineP(5,5,12)]),{t:"Posições tardias",h:()=>`<p>No BTN com 10 bb o shove de Nash cobre cerca de <b>${nPct(10,6)}%</b> das mãos, e no CO <b>${nPct(10,5)}%</b>. Só restam os blinds para pagar.</p><p>Em mesas cheias vale a aproximação de chamador único: só o primeiro a pagar entra na conta.</p>`,ex:()=>S_("nine","push",6,10,10)}),
+  LV("w3l2","Posições iniciais: UTG a LJ",10,spotGen([nineP([0,1,2,3],6,14)]),{t:"Posições iniciais",h:()=>`<p>Com 10 bb o UTG empurra só <b>${nPct(10,0)}%</b> e o LJ <b>${nPct(10,3)}%</b>. Há muita gente para pagar atrás de você, então a fold equity cai.</p>`,ex:()=>S_("nine","push",0,10,10)}),
+  LV("w3l3","SB contra a BB em 9-max",10,spotGen([nineP(7,4,14)]),{t:"SB com todos foldados",h:()=>`<p>Com 10 bb a SB empurra <b>${nPct(10,7)}%</b> das mãos: só a BB pode pagar. É o range mais largo da mesa.</p>`,ex:()=>S_("nine","push",7,8,8)}),
+  LV("w3l4","BB defende contra BTN e CO",10,spotGen([nineC(8,[5,6],6,14)]),{t:"Defesa dos blinds",h:()=>`<p>Contra o shove do BTN, a BB já põe 1 bb e o ante, e o range do BTN é largo (<b>${nPct(10,6)}%</b> com 10 bb). A equity necessária é pequena e a BB paga bastante.</p>`,ex:()=>S_("nine","call",6,10,10,8)}),
+  LV("w3l5","SB e BB contra posições iniciais",10,spotGen([nineC(8,[0,1,2,3],6,15),nineC([7,8],[0,1,2,3],6,15)]),{t:"Respeito ao UTG",h:()=>`<p>O UTG empurra só <b>${nPct(10,0)}%</b>, um range forte. Você precisa de muito mais equity para pagar do que contra o BTN.</p>`,ex:()=>S_("nine","call",0,10,10,8)}),
+  LV("w3l6","6-max misto",12,spotGen([sixP([0,1,2,3],5,14),sixC(5,[0,1,2,3],5,14)]),{t:"6-max",h:()=>`<p>Em 6-max há menos gente atrás de você e o shove é mais largo em cada posição. Compare com o 9-max no Laboratório.</p>`,ex:()=>S_("six","push",1,10,10)}),
+  LV("w3b","Chefe: a Mesa de 9",15,spotGen([nineP([0,1,2,3,4,5,6,7],4,15),nineC(8,[0,1,2,3,4,5,6,7],4,15),sixP([0,1,2,3],4,15),sixC(5,[0,1,2,3],4,15)]),{t:"Revisão do mundo",h:()=>`<p>Spots de 6-max e 9-max em todas as posições e de 4 a 15 bb. Lembre: quanto mais jogadores atrás, mais apertado o shove.</p>`},{boss:true,hearts:4})
+ ]},
+ {id:"w4",name:"Mundo 4: ICM e Bolha",desc:"Ficha não é dinheiro. Cálculo exato de ICM e decisões de call na bolha, mesa final e satélite.",color:"#c9722b",levels:[
+  LV("w4l1","O que é ICM",8,gIcmVal,{t:"ICM",h:()=>`<p>O ICM converte fichas em valor esperado de prêmio. Com prêmios de 50/30/20, quem tem 60% das fichas vale bem menos que 60% do prêmio.</p><p>Consequência: <b>perder fichas custa mais que ganhar a mesma quantidade</b>. Por isso pagar um all-in na bolha exige mais equity do que o chip EV mostra.</p>`}),
+  LV("w4l2","Bolha: 4 jogadores, 3 pagos",10,()=>gIcm("bubble"),{t:"Bolha",h:()=>`<p>Você é a BB e a SB dá all-in. Compare a equity que você tem com a que o ICM exige.</p><div class="formula">equity necessária = ($fold − $perde) / ($ganha − $perde)</div><p>Na bolha, o valor de perder (zero) é muito pior que o ganho de fichas, então a exigência sobe muito acima do chip EV.</p>`}),
+  LV("w4l3","Mesa final: 6 jogadores",10,()=>gIcm("ft"),{t:"Mesa final",h:()=>`<p>Com prêmios mais suaves (30/22/16/12/10/10) o ICM aperta menos que na bolha, mas ainda exige mais equity que o chip EV.</p>`}),
+  LV("w4l4","Satélite",10,()=>gIcm("sat"),{t:"Satélite",h:()=>`<p>Em satélite os 3 primeiros ganham o mesmo. Fichas extras não valem nada além de garantir a vaga, e eliminação custa tudo. O ICM é o mais agressivo possível: pague só com equity enorme.</p>`}),
+  LV("w4b","Chefe: a Bolha",12,mixGen([()=>gIcm("bubble"),()=>gIcm("ft"),()=>gIcm("sat"),gIcmVal]),{t:"Revisão do mundo",h:()=>`<p>Mistura de bolha, mesa final, satélite e valor de ICM. 4 vidas.</p>`},{boss:true,hearts:4})
+ ]},
+ {id:"w5",name:"Mundo 5: Estratégia e Mente",desc:"Posição, pós-flop, mesa final e a parte mental. Conceitos com explicação a cada resposta.",color:"#b3261e",levels:[
+  LV("w5l1","Posição e ranges",8,run=>gConcept("pos",run),{t:"Posição e ranges",h:()=>`<p>Quem age por último ganha informação e pode jogar mais mãos. Todos os ranges deste app mudam com a posição pelo mesmo motivo.</p>`}),
+  LV("w5l2","Pós-flop essencial",8,run=>gConcept("post",run),{t:"Pós-flop",h:()=>`<p>SPR, MDF, texturas de board e fold equity. São as ferramentas que o solver usa e que você pode aplicar de cabeça.</p>`}),
+  LV("w5l3","Mesa final e ajustes",8,run=>gConcept("ft",run),{t:"Mesa final",h:()=>`<p>Nas fases finais as decisões dependem de stacks e prêmios, não só de cartas. Pense em quem pressiona quem.</p>`}),
+  LV("w5l4","Mente e bankroll",8,run=>gConcept("mind",run),{t:"Mente e bankroll",h:()=>`<p>Variância, tilt e gestão de bankroll decidem se você chega ao longo prazo.</p>`}),
+  LV("w5b","Chefe: o Estrategista",12,run=>gConcept("all",run),{t:"Revisão do mundo",h:()=>`<p>Perguntas dos quatro temas misturadas. 4 vidas.</p>`},{boss:true,hearts:4})
+ ]},
+ {id:"w6",name:"Final: Torneio Simulado",desc:"Tudo junto: spots de push/fold, ICM e conceitos, sem nenhuma dica.",color:"#c9962b",levels:[
+  LV("w6b","A Grande Final",20,mixGen([spotGen([hu("push",0,3,20),hu("call",0,3,20)]),spotGen([nineP([0,1,2,3,4,5,6,7],4,15),nineC(8,[0,1,2,3,4,5,6,7],4,15)]),()=>gIcm("bubble"),()=>gIcm("ft"),run=>gConcept("all",run)]),{t:"A Grande Final",h:()=>`<p>Vinte perguntas misturando heads-up, mesa cheia, ICM e conceitos. Você tem 5 vidas. Boa sorte.</p>`},{boss:true,hearts:5})
+ ]}
+];
+const ALL=WORLDS.flatMap(w=>w.levels.map(l=>({...l,world:w.id,color:w.color})));
+const levelDone=id=>(G.levels[id]||{}).stars>0;
+const unlocked=idx=>G.unlock||idx===0||levelDone(ALL[idx-1].id);
+const totalStars=()=>Object.values(G.levels).reduce((a,l)=>a+(l.stars||0),0);
+
+/* ---------- HUD e mapa ---------- */
+function drawHUD(){
+  const l=plvl(G.xp),base=60*(l-1)**2,next=60*l*l,p=Math.min(1,(G.xp-base)/(next-base));
+  $("hud").innerHTML=`<div><div class="tt">Nv ${l} · ${titleOf(l)}</div><small>${G.xp} XP</small></div>
+    <div class="xpb"><small>${next-G.xp} XP para o nível ${l+1}</small><div class="bar"><i style="width:${p*100}%"></i></div></div>
+    <div><div class="num" style="font-size:20px">★ ${totalStars()}<span style="color:var(--muted);font-size:13px"> / ${ALL.length*3}</span></div><small>estrelas</small></div>
+    <div><div class="num" style="font-size:20px">${G.bestStreak}</div><small>maior sequência</small></div>`;
+}
+const starsHTML=n=>`<span class="ns">${[1,2,3].map(i=>i<=n?"★":'<span class="off">★</span>').join("")}</span>`;
+function drawMap(){
+  const daily=dailyInfo();
+  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Desafio do dia</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px">10 spots iguais para todo mundo hoje. ${daily.done?`Feito: ${daily.stars} estrela(s). Dá para repetir sem bônus.`:"Bônus de 100 XP na primeira vez."}</p></div><button class="btn go" id="b-daily">Jogar</button></div>`;
+  let idx=0;
+  for(const w of WORLDS){
+    const st=w.levels.reduce((a,l)=>a+((G.levels[l.id]||{}).stars||0),0);
+    h+=`<div class="world" style="--wc:${w.color}"><h2>${w.name} <small>${st} / ${w.levels.length*3} ★</small></h2><p class="wd">${w.desc}</p><div class="nodes">`;
+    for(const l of w.levels){
+      const ok=unlocked(idx),s=(G.levels[l.id]||{}).stars||0;
+      h+=`<button class="node${l.boss?" boss":""}" data-id="${l.id}" ${ok?"":"disabled"}><span class="nn">${l.boss?"CHEFE":"FASE "+(l.id.slice(2).replace(/\D/g,"")||"")}${ok?"":" · bloqueada"}</span><span class="nt">${l.name}</span>${starsHTML(s)}</button>`;
+      idx++;
+    }
+    h+=`</div></div>`;
+  }
+  $("jmap").innerHTML=h;
+  $("jmap").querySelectorAll(".node").forEach(b=>b.onclick=()=>startLevel(ALL.find(l=>l.id===b.dataset.id)));
+  $("b-daily").onclick=startDaily;
+}
+
+/* ---------- desafio diário ---------- */
+const todayKey=()=>new Date().toISOString().slice(0,10);
+function dailyInfo(){const d=G.daily||{};return{done:d.date===todayKey(),stars:d.stars||0}}
+function startDaily(){
+  const key=todayKey(),seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0),7);
+  const gens=[spotGen([hu("push",0,3,20),hu("call",0,3,20)]),spotGen([nineP([0,1,2,3,4,5,6,7],4,15),nineC(8,[0,1,2,3,4,5,6,7],4,15)]),()=>gIcm("bubble"),gEq,gPot];
+  const lv={id:"daily",name:"Desafio do dia",n:10,hearts:4,gen:()=>pickA(gens)(),lesson:null,color:"#c9962b",daily:true,seed};
+  startLevel(lv);
+}
+
+/* ---------- executor de fases ---------- */
+let run=null,box=null;
+function startLevel(lv,free){
+  run={lv,i:0,hearts:free?Infinity:lv.hearts,errs:0,ok:0,xp:0,streak:0,pool:null,q:null,free:!!free,done:false,seeded:false};
+  box=free?$("frun"):$("jrun");
+  if(free){$("fsetup").style.display="none";$("frun").style.display="block"}
+  else{$("jmap").style.display="none";$("jrun").style.display="block"}
+  if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}
+  if(lv.lesson&&!free)showLesson();else nextQ();
+}
+function leave(){
+  if(run&&run.seeded)rnd=Math.random;
+  const free=run&&run.free;run=null;
+  if(free){$("frun").style.display="none";$("fsetup").style.display="block"}
+  else{$("jrun").style.display="none";$("jmap").style.display="block";drawMap()}
+  drawHUD();
+}
+const heartSVG=on=>`<svg viewBox="0 0 24 24" class="${on?"":"off"}" aria-hidden="true"><path d="M12 21s-7.5-4.8-10-9.6C.4 8.2 2.2 4.5 6 4.5c2.2 0 3.7 1.3 4.5 2.4h3C14.3 5.8 15.8 4.5 18 4.5c3.8 0 5.6 3.7 4 6.9-2.5 4.8-10 9.6-10 9.6z"/></svg>`;
+function runbar(){
+  const lv=run.lv,n=run.free?"∞":lv.n;
+  const hs=run.free?"":`<div class="hearts" role="img" aria-label="${run.hearts} vidas">${Array.from({length:lv.hearts},(_,i)=>heartSVG(i<run.hearts)).join("")}</div>`;
+  return `<div class="runbar"><button class="btn alt" id="b-leave">Sair</button><b>${esc(lv.name)}</b>${run.free?"":`<div class="bar"><i style="width:${run.i/lv.n*100}%"></i></div><span class="num">${Math.min(run.i+1,lv.n)} / ${n}</span>`}${hs}<span class="num" style="color:var(--chip)">${run.free?`${run.ok}/${run.i}`:"+"+run.xp+" XP"}</span></div>`;
+}
+function wireLeave(){const b=$("b-leave");if(b)b.onclick=()=>{if(run&&run.free&&run.i>0)showEnd();else leave()}}
+function showLesson(){
+  const lv=run.lv,ls=lv.lesson;let ex="";
+  if(ls.ex){
+    const sp0=ls.ex(),sp={...sp0,S:sp0.lo},pool=[];for(let k=0;k<169;k++)pool.push([k,spotDiff(sp,k)]);
+    const near=v=>pool.slice().sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0][0];
+    const picks=[...new Set([near(1.0),near(0),near(-.7)])];
+    const act=sp.t==="push"?"shove":"call";
+    ex=`<div class="eg"><p class="lbl">Exemplos resolvidos (${TN[sp.table]}, ${POS[sp.table][sp.i]}, ${sp.S} bb)</p>${picks.map(k=>{const d=spotDiff(sp,k);return `<details><summary>${hn(k)}: ${d>0?act:"fold"} (${sg(d)} bb contra o fold)</summary>${explainSpot(sp,k)}</details>`}).join("")}</div>`;
+  }
+  box.innerHTML=runbar().replace(/<div class="bar">.*?<\/div>/,"")+`<div class="card lesson"><p class="lbl">Lição</p><h2>${esc(ls.t)}</h2>${ls.h()}${ex}<p style="margin-top:16px"><button class="btn go" id="b-start">Começar a fase (${lv.n} perguntas, ${lv.hearts} vidas)</button></p></div>`;
+  wireLeave();$("b-start").onclick=nextQ;
+}
+function nextQ(){
+  if(run.i>=run.lv.n&&!run.free)return showEnd();
+  run.q=run.lv.gen(run);run.answered=false;
+  const q=run.q;
+  let body="";
+  if(q.kind==="spot")body=renderSpot(q);else if(q.kind==="icm")body=renderIcm(q);else body=renderMc(q);
+  box.innerHTML=runbar()+body+`<div id="fbx"></div>`;
+  wireLeave();wireQ();
+}
+function renderSpot(q){
+  const sp=q.sp,d=DATA[sp.table],nm=POS[sp.table],hero=sp.t==="push"?sp.i:sp.j,pusher=sp.t==="call"?sp.i:-1;
+  const act=sp.t==="push"?`Shove ${sp.S} bb`:`Call ${f1(sp.S-posted(sp.table,sp.j))} bb`;
+  const say=sp.t==="push"?`Todos foldaram até você no ${nm[sp.i]}.`:`O ${nm[sp.i]} deu all-in. Quem estava no meio foldou. Você é o ${nm[sp.j]}.`;
+  return `<div class="table"><div class="meta"><span class="pill">${TN[sp.table]}</span><span class="pill">Blinds <b>0,5 / 1</b></span>${d.a?`<span class="pill">Ante <b>${f1(d.a)}</b></span>`:""}<span class="pill">Stack <b>${sp.S} bb</b></span><span class="pill">M <b>${f1(mOf(sp.table,sp.S))}</b></span></div>
+    ${seatsSVG(sp.table,hero,pusher,sp.S)}<div class="cards">${q.cards.map(c=>cardHTML(c)).join("")}</div><div class="say">${say}</div>
+    <div class="acts"><button class="a1" id="q-a">${act}</button><button class="a2" id="q-f">Fold</button></div></div>`;
+}
+function renderMc(q){
+  return `<div class="card"><p style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div></div>`;
+}
+function renderIcm(q){
+  const nm=["Você (BB)","Vilão (SB)",...q.others.map((_,i)=>"Jogador "+"CDEF"[i])],st=[q.H,q.V,...q.others],mx=Math.max(...st);
+  return `<div class="table"><div class="meta"><span class="pill">${esc(q.name)}</span><span class="pill">Prêmios <b>${q.pay.map(x=>Math.round(x*10)/10).filter(x=>x>0).join(" / ")}%</b></span></div>
+    <div class="plist">${st.map((s,i)=>`<div class="prow ${i===0?"hero":i===1?"vil":""}"><span class="nm">${nm[i]}</span><span class="bx"><i style="width:${s/mx*100}%"></i></span><span class="v">${s} bb</span></div>`).join("")}</div>
+    <div class="cards">${q.cards.map(c=>cardHTML(c)).join("")}</div>
+    <div class="say">O vilão dá all-in de ${q.E} bb na SB. Os outros foldaram. Ele empurra o range de Nash heads-up (${f1(q.vpct)}% das mãos).</div>
+    <div class="acts"><button class="a1" id="q-a">Call ${q.E-1} bb</button><button class="a2" id="q-f">Fold</button></div></div>`;
+}
+function wireQ(){
+  const q=run.q;
+  if(q.kind==="mc"){box.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>answerMc(+b.dataset.i))}
+  else{$("q-a").onclick=()=>answerAct(true);$("q-f").onclick=()=>answerAct(false)}
+}
+function record(ok,loss,hand){
+  G.stats.total++;if(ok)G.stats.ok++;G.stats.loss+=loss;
+  if(hand){const h=G.hands[hand]||{n:0,loss:0};h.n++;h.loss+=loss;G.hands[hand]=h}
+}
+function after(ok,html,loss,hand,gridFn){
+  run.answered=true;run.i++;
+  if(ok){run.ok++;run.streak++;if(!run.free){const xp=10+Math.min(run.streak,10);run.xp+=xp;G.xp+=xp}G.bestStreak=Math.max(G.bestStreak,run.streak)}
+  else{run.streak=0;run.errs++;if(!run.free)run.hearts--}
+  record(ok,loss,hand);saveG();
+  const dead=!run.free&&run.hearts<=0,last=!run.free&&run.i>=run.lv.n;
+  $("fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Certo":"Errou"}${ok&&run.streak>=3?` · sequência de ${run.streak}`:""}</h3>${html}<div id="fgrid" style="max-width:420px;margin:10px 0"></div><button class="btn${ok?" go":""}" id="b-next">${dead||last?"Ver resultado":"Continuar"}</button></div>`;
+  if(gridFn)gridFn($("fgrid"));
+  $("b-next").focus();$("b-next").onclick=()=>{if(dead||last)showEnd();else nextQ()};
+  const nxt=$("b-next");nxt.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function answerMc(i){
+  if(run.answered)return;const q=run.q,ok=q.opts[i].c;
+  box.querySelectorAll(".opts button").forEach((b,x)=>{b.disabled=true;if(q.opts[x].c)b.classList.add("right");else if(x===i)b.classList.add("wrong")});
+  after(ok,`<p>${q.exp}</p>`,0,null);
+}
+function answerAct(act){
+  if(run.answered)return;const q=run.q;
+  $("q-a").disabled=$("q-f").disabled=true;
+  if(q.kind==="spot"){
+    const d=spotDiff(q.sp,q.k),loss=act?(d<0?-d:0):(d>0?d:0),ok=loss<=0.05;
+    const hand=hn(q.k)+" · "+TN[q.sp.table]+" "+POS[q.sp.table][q.sp.t==="push"?q.sp.i:q.sp.j];
+    const best=q.sp.t==="push"?(d>0?"shove":"fold"):(d>0?"call":"fold");
+    const fr=freqArr(q.sp)[q.k];
+    after(ok,`${ok?"":`<p>O melhor era <b>${best}</b>. Perda de EV: <b class="num">${f2(loss)} bb</b>.</p>`}${explainSpot(q.sp,q.k)}<p>O equilíbrio faz ${q.sp.t==="push"?"shove":"call"} com ${hn(q.k)} em <b>${pct(fr)}</b> das vezes.</p>`,loss,hand,el=>drawGrid(el,freqArr(q.sp),q.k));
+  }else{
+    const best=q.callEV>q.fold,ok=act===best||Math.abs(q.callEV-q.fold)<.1;
+    const lossPct=act?(q.fold>q.callEV?q.fold-q.callEV:0):(q.callEV>q.fold?q.callEV-q.fold:0);
+    after(ok,`<table class="brk"><tr><td>Equity de ${hn(q.k)} contra o range dele</td><td>${Math.round(q.eq*100)}%</td></tr>
+      <tr><td>Equity necessária só em fichas (chip EV)</td><td>${Math.round(q.needC*100)}%</td></tr>
+      <tr><td>Equity necessária com ICM</td><td>${Math.round(q.needI*100)}%</td></tr>
+      <tr><td>Valor do fold (% do prêmio)</td><td>${f2(q.fold)}%</td></tr>
+      <tr><td>Valor do call (equity × ganha + perde)</td><td>${f2(q.callEV)}%</td></tr></table>
+      <p>${best?"Pagar vale mais.":"Foldar vale mais."} Se ganhar você vale ${f2(q.win)}%, se perder ${f2(q.lose)}%, e foldando ${f2(q.fold)}%. Perder dói mais que ganhar, por isso o ICM exige <b>${Math.round(q.needI*100)}%</b> em vez dos ${Math.round(q.needC*100)}% do chip EV.</p>`,lossPct,"ICM · "+hn(q.k),null);
+  }
+}
+function showEnd(){
+  const lv=run.lv,free=run.free;
+  if(free){
+    box.innerHTML=`<div class="card endc"><h2>Treino encerrado</h2><p class="num" style="font-size:20px">${run.ok} acertos em ${run.i}</p><p style="color:var(--muted)">Sem XP no treino livre. As mãos entram no seu perfil.</p><button class="btn go" id="b-ok">Voltar</button></div>`;
+    $("b-ok").onclick=leave;return;
+  }
+  const passed=run.hearts>0&&run.i>=lv.n;
+  let stars=0;if(passed)stars=run.errs===0?3:run.errs<=Math.floor(lv.hearts/3)?2:1;
+  let bonus=0,msg="",newBadges=[];
+  const l0=plvl(G.xp);
+  if(passed){
+    const prev=(G.levels[lv.id]||{});
+    bonus=50+25*stars;if(lv.daily){const dd=dailyInfo();bonus=dd.done?0:100+25*stars;G.daily={date:todayKey(),stars:Math.max(stars,dd.done?dd.stars:0)}}
+    G.xp+=bonus;
+    if(!lv.daily)G.levels[lv.id]={stars:Math.max(prev.stars||0,stars),best:Math.max(prev.best||0,run.ok),runs:(prev.runs||0)+1};
+    newBadges=checkBadges(stars);
+  }
+  saveG();
+  const l1=plvl(G.xp);
+  if(l1>l0)msg=`<p><b>Subiu para o nível ${l1}: ${titleOf(l1)}.</b></p>`;
+  const idx=ALL.findIndex(l=>l.id===lv.id),nextL=idx>=0&&idx<ALL.length-1?ALL[idx+1]:null;
+  box.innerHTML=`<div class="card endc"><div class="stars">${[1,2,3].map(i=>i<=stars?"★":'<span class="off">★</span>').join("")}</div>
+    <h2>${passed?(stars===3?"Fase perfeita":"Fase concluída"):"Sem vidas"}</h2>
+    <p class="num" style="font-size:18px">${run.ok} acertos · ${run.errs} erro(s) · +${run.xp+bonus} XP</p>${msg}
+    ${passed?"":`<p style="color:var(--muted)">Reveja a lição e tente de novo. Os erros mostram o que estudar.</p>`}
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+      ${passed&&nextL&&!lv.daily?`<button class="btn go" id="e-next">Próxima fase</button>`:""}
+      <button class="btn alt" id="e-again">Jogar de novo</button>${lv.lesson?`<button class="btn alt" id="e-less">Ver lição</button>`:""}<button class="btn alt" id="e-map">Mapa</button></div></div>`;
+  const r0=run;
+  $("e-map").onclick=leave;
+  $("e-again").onclick=()=>{const l=lv;if(r0.seeded)rnd=Math.random;startLevel(l)};
+  if($("e-less"))$("e-less").onclick=()=>{run={...run,i:0,hearts:lv.hearts,errs:0,ok:0,xp:0,streak:0,pool:null};showLesson()};
+  if($("e-next"))$("e-next").onclick=()=>{startLevel(nextL)};
+  if(run.seeded){rnd=Math.random;run.seeded=false}
+  newBadges.forEach((b,i)=>setTimeout(()=>toast("Conquista: "+b),i*3300));
+  drawHUD();
+}
+
+/* ---------- conquistas ---------- */
+const BADGES=[
+ {id:"first",n:"Primeira fase",d:"Conclua qualquer fase",f:()=>Object.keys(G.levels).length>0},
+ {id:"perfect",n:"Perfeito",d:"3 estrelas em qualquer fase",f:()=>Object.values(G.levels).some(l=>l.stars===3)},
+ {id:"s10",n:"Sequência 10",d:"10 acertos seguidos",f:()=>G.bestStreak>=10},
+ {id:"s25",n:"Sequência 25",d:"25 acertos seguidos",f:()=>G.bestStreak>=25},
+ {id:"b1",n:"Calculadora Humana",d:"Vença o chefe do Mundo 1",f:()=>levelDone("w1b")},
+ {id:"b2",n:"O Shover",d:"Vença o chefe do Mundo 2",f:()=>levelDone("w2b")},
+ {id:"b3",n:"Rei da Mesa",d:"Vença o chefe do Mundo 3",f:()=>levelDone("w3b")},
+ {id:"b4",n:"Mestre da Bolha",d:"Vença o chefe do Mundo 4",f:()=>levelDone("w4b")},
+ {id:"b5",n:"Estrategista",d:"Vença o chefe do Mundo 5",f:()=>levelDone("w5b")},
+ {id:"champ",n:"Campeão",d:"Conclua A Grande Final",f:()=>levelDone("w6b")},
+ {id:"s30",n:"30 estrelas",d:"Some 30 estrelas",f:()=>totalStars()>=30},
+ {id:"vol",n:"Volume",d:"Responda 200 perguntas",f:()=>G.stats.total>=200}
+];
+function checkBadges(){
+  const out=[];for(const b of BADGES){if(!G.badges[b.id]&&b.f()){G.badges[b.id]=todayKey();out.push(b.n)}}return out;
+}
+
+/* ---------- treino livre ---------- */
+let fc={table:"nine",role:"push",zone:"7-10",hard:true};
+function seg(id,cb){const el=$(id);el.querySelectorAll("button").forEach(b=>b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v)})}
+seg("f-table",v=>fc.table=v);seg("f-role",v=>fc.role=v);seg("f-zone",v=>fc.zone=v);seg("f-hard",v=>fc.hard=v==="1");
+$("f-start").onclick=()=>{
+  const t=fc.table,N=DATA[t].N,[lo,hi]=fc.zone.split("-").map(Number),mx=MAXS[t],h=Math.min(hi,mx);
+  const specs=[];
+  if(fc.role!=="call"){for(let i=0;i<N-1;i++)specs.push(S_(t,"push",i,lo,h))}
+  if(fc.role!=="push"){for(const j of [N-2,N-1])for(let i=0;i<j;i++)specs.push(S_(t,"call",i,lo,h,j))}
+  const hard=fc.hard;
+  const lv={id:"free",name:"Treino livre · "+TN[t],n:Infinity,hearts:Infinity,gen:()=>{const g=genSpot(specs);if(!hard){g.k=weightedHand(k=>spotDiff(g.sp,k),false);g.cards=dealCards(g.k)}return g},lesson:null};
+  startLevel(lv,true);
+};
+
+/* ---------- laboratório ---------- */
+let lb={table:"nine",role:"push",pos:6,vs:0,j:8,S:10,k:66};
+function labFill(){
+  const t=lb.table,N=DATA[t].N,nm=POS[t],mx=MAXS[t];
+  $("l-s").max=mx;if(lb.S>mx)lb.S=mx;$("l-s").value=lb.S;
+  const ps=$("l-pos"),vs=$("l-vs");
+  if(lb.role==="push"){
+    $("l-plbl").textContent="Posição";$("l-vswrap").style.display="none";
+    ps.innerHTML=nm.slice(0,N-1).map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+    if(lb.pos>N-2)lb.pos=N-2;ps.value=lb.pos;
+  }else{
+    $("l-plbl").textContent="Você está no";$("l-vswrap").style.display="";
+    const js=[N-2,N-1].filter(j=>j>0);ps.innerHTML=js.map(j=>`<option value="${j}">${nm[j]}</option>`).join("");
+    if(!js.includes(lb.j))lb.j=N-1;ps.value=lb.j;
+    vs.innerHTML=nm.slice(0,lb.j).map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+    if(lb.vs>=lb.j)lb.vs=lb.j-1;vs.value=lb.vs;
+  }
+}
+function labSpec(){return lb.role==="push"?{table:lb.table,t:"push",i:lb.pos,S:lb.S}:{table:lb.table,t:"call",i:lb.vs,j:lb.j,S:lb.S}}
+function drawLab(){
+  labFill();const sp=labSpec(),k=lb.k,t=sp.table,d=DATA[t],st=d.S[sp.S],nm=POS[t];
+  $("l-sv").textContent=sp.S;
+  drawGrid($("g-lab"),freqArr(sp),k,x=>{lb.k=x;drawLab()});
+  const diff=spotDiff(sp,k),fr=freqArr(sp)[k],act=sp.t==="push"?"shove":"call";
+  const verdict=fr>=.95?`${act} sempre`:fr<=.05?"fold sempre":`${act} em ${pct(fr)} das vezes`;
+  const pctNow=sp.t==="push"?st.pp[sp.i]:(()=>{let s=0,c=0;const f=st.c[sp.i+","+sp.j];for(let q=0;q<169;q++){s+=W(q)*f[q]/100;c+=W(q)}return s/c*100})();
+  const ys=[];for(let s=3;s<=MAXS[t];s++)ys.push([s,spotDiff({...sp,S:s},k)]);
+  const posS=ys.filter(([s,v])=>v>0).map(([s])=>s);let trend;
+  if(posS.length===ys.length)trend=`${hn(k)} é ${act} em todos os stacks de 3 a ${MAXS[t]} bb.`;
+  else if(!posS.length)trend=`${hn(k)} é fold em todos os stacks de 3 a ${MAXS[t]} bb.`;
+  else{let m=3;while(posS.includes(m+1))m++;trend=posS.includes(3)?`${hn(k)} é ${act} até ${m} bb e vira fold depois disso.`:`${hn(k)} só é ${act} entre ${posS[0]} e ${posS[posS.length-1]} bb.`}
+  $("l-out").innerHTML=`<div class="verd"><span class="hand">${hn(k)}</span><span class="tag${fr<=.05?" f":""}">${verdict}</span><span class="num" style="color:var(--muted);font-size:14px">${sp.S} bb · ${TN[t]} · ${sp.t==="push"?nm[sp.i]:nm[sp.j]+" vs "+nm[sp.i]}</span></div>
+    ${explainSpot(sp,k)}<p class="lbl" style="margin-top:14px">EV do ${act} em relação ao fold, por stack (bb)</p>${chartSVG(sp,k)}<p style="font-size:14px;margin:4px 0 0">${trend}</p>`;
+  let ov="";
+  if(sp.t==="push"){
+    ov=`<p class="lbl">Shove por posição com ${sp.S} bb</p><div class="plist" style="max-width:none">${nm.slice(0,d.N-1).map((n,i)=>`<div class="prow"><span class="nm">${n}</span><span class="bx"><i style="width:${Math.min(100,st.pp[i])}%;background:var(--act)"></i></span><span class="v">${f1(st.pp[i])}%</span></div>`).join("")}</div>`;
+  }else ov=`<p class="lbl">Call contra o shove de ${nm[sp.i]}</p><p style="margin:0;font-size:14px">${nm[sp.j]} paga <b class="num">${f1(pctNow)}%</b> das mãos com ${sp.S} bb.</p>`;
+  $("l-over").innerHTML=ov;
+}
+seg("l-table",v=>{lb.table=v;lb.pos=Math.min(lb.pos,DATA[v].N-2);if(lb.role==="call"){lb.j=DATA[v].N-1;lb.vs=0}drawLab()});
+seg("l-role",v=>{lb.role=v;if(v==="call"){lb.j=DATA[lb.table].N-1;lb.vs=Math.min(lb.vs,lb.j-1)}drawLab()});
+$("l-pos").onchange=e=>{if(lb.role==="push")lb.pos=+e.target.value;else lb.j=+e.target.value;drawLab()};
+$("l-vs").onchange=e=>{lb.vs=+e.target.value;drawLab()};
+$("l-s").oninput=e=>{lb.S=+e.target.value;drawLab()};
+
+/* ---------- perfil ---------- */
+let armed=false;
+function drawPerfil(){
+  const l=plvl(G.xp),acc=G.stats.total?G.stats.ok/G.stats.total:0;
+  const wp=WORLDS.map(w=>{const s=w.levels.reduce((a,x)=>a+((G.levels[x.id]||{}).stars||0),0),m=w.levels.length*3;return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${w.name}</span><span class="num">${s} / ${m} ★</span></div><div class="bar"><i style="width:${s/m*100}%;background:${w.color}"></i></div></div>`}).join("");
+  const worst=Object.entries(G.hands).sort((a,b)=>b[1].loss-a[1].loss).slice(0,8);
+  $("pf").innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">
+    <div class="card"><p class="lbl">Nível</p><div class="big num">${l}</div><p style="margin:4px 0 0;font-size:14px">${titleOf(l)}</p></div>
+    <div class="card"><p class="lbl">Perguntas</p><div class="big num">${G.stats.total}</div></div>
+    <div class="card"><p class="lbl">Acerto</p><div class="big num">${G.stats.total?Math.round(acc*100)+"%":"–"}</div></div>
+    <div class="card"><p class="lbl">EV perdido por pergunta</p><div class="big num">${G.stats.total?f2(G.stats.loss/G.stats.total):"–"}</div></div></div>
+  <div class="cols"><div class="card"><p class="lbl">Progresso por mundo</p>${wp}</div>
+  <div class="card"><p class="lbl">Spots que mais custaram EV</p>${worst.length?`<table class="t">${worst.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${v.n}x</td><td class="num">−${f2(v.loss)}</td></tr>`).join("")}</table>`:`<p style="margin:0;color:var(--muted);font-size:14px">Jogue algumas fases para ver onde você perde mais.</p>`}</div></div>
+  <div class="card" style="margin-top:14px"><p class="lbl">Conquistas (${BADGES.filter(b=>G.badges[b.id]).length} / ${BADGES.length})</p><div class="badges">${BADGES.map(b=>`<div class="badge${G.badges[b.id]?"":" off"}"><b>${b.n}</b><span>${b.d}</span></div>`).join("")}</div></div>
+  <div class="card" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="p-unlock" ${G.unlock?"checked":""}> Liberar todas as fases</label>
+    <button class="btn alt" id="p-reset">Zerar tudo</button><span id="p-msg" style="font-size:13px;color:var(--muted)">O progresso fica salvo neste navegador.</span></div>`;
+  $("p-unlock").onchange=e=>{G.unlock=e.target.checked;saveG()};
+  $("p-reset").onclick=()=>{
+    if(!armed){armed=true;$("p-msg").textContent="Clique de novo para apagar tudo.";setTimeout(()=>{armed=false;if($("p-msg"))$("p-msg").textContent="O progresso fica salvo neste navegador."},4000);return}
+    G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false};saveG();armed=false;drawPerfil();drawHUD();
+  };
+}
+
+/* ---------- navegação e atalhos ---------- */
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.tab));
+  if(b.dataset.tab==="lab")drawLab();
+  if(b.dataset.tab==="perfil")drawPerfil();
+  if(b.dataset.tab==="jornada"&&!run)drawMap();
+});
+document.addEventListener("keydown",e=>{
+  if(!run||e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+  const nb=$("b-next");
+  if((e.key==="Enter"||e.key===" ")&&nb&&run.answered){e.preventDefault();nb.click();return}
+  if(run.answered||!run.q)return;
+  if(run.q.kind==="mc"){const i="1234".indexOf(e.key);if(i>=0&&run.q.opts[i])answerMc(i)}
+  else if(e.key==="a"||e.key==="s")answerAct(true);else if(e.key==="f"||e.key==="d")answerAct(false);
+});
+drawHUD();drawMap();
+</script>
+</body>
+</html>
