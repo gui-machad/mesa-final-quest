@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mesa Final Quest</title>
-<meta name="claude:search" content="Jogo de estudo de poker de torneio no estilo GTO Wizard. Mapa de mundos e fases com lições, XP, vidas, estrelas, chefes e conquistas: equity, pot odds, M, push/fold heads-up, 6-max e 9-max, ICM de bolha e conceitos de estratégia. Inclui laboratório de ranges e treino livre.">
+<meta name="claude:search" content="Curso de poker de torneio em formato de jogo, no estilo GTO Wizard. Cada fase tem uma lição longa em capítulos, com exemplos resolvidos, erros comuns e testes rápidos, seguida de 10 perguntas com XP, vidas e estrelas. Cobre matemática do poker, pré-flop, push/fold heads-up e mesa cheia, ICM, PKO com bounty, pós-flop e mental game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -39,13 +39,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <header style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:12px">
   <div>
     <h1 style="font-size:30px">Mesa Final Quest</h1>
-    <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Suba de nível aprendendo poker de torneio, fase por fase.</p>
+    <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Curso de torneio em níveis: primeiro a lição completa, depois 10 perguntas.</p>
   </div>
   <nav id="tabs" role="tablist" aria-label="Seções" style="display:flex;gap:4px;background:var(--cell);padding:4px;border-radius:10px;flex-wrap:wrap">
     <button role="tab" data-tab="jornada" aria-selected="true">Jornada</button>
+    <button role="tab" data-tab="guia" aria-selected="false">Curso</button>
     <button role="tab" data-tab="lab" aria-selected="false">Laboratório</button>
     <button role="tab" data-tab="livre" aria-selected="false">Treino livre</button>
-    <button role="tab" data-tab="guia" aria-selected="false">Biblioteca</button>
     <button role="tab" data-tab="perfil" aria-selected="false">Perfil</button>
   </nav>
 </header>
@@ -160,6 +160,33 @@ svg.ch text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
 .verd .hand{font-family:var(--f-display);font-size:38px;line-height:1}
 .tag{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:14px;background:var(--act);color:var(--act-ink)}
 .tag.f{background:var(--cell);color:var(--ink)}
+
+/* lição */
+.cps{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.cp{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:13px}
+.cp.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lesson .lbody{max-width:72ch}
+.lesson .lbody p,.lesson .lbody li{font-size:16px;line-height:1.65}
+.lesson .lbody table.t{margin:10px 0;font-size:14px}
+.lesson .lbody table.t td,.lesson .lbody table.t th{text-align:left}
+.lnav{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.lnav .btn:disabled{opacity:.4;cursor:default}
+.ex,.warn,.pro,.mesa{border-radius:12px;padding:12px 16px;margin:14px 0}
+.ex{background:color-mix(in srgb,var(--act) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--act) 35%,var(--line))}
+.warn{background:color-mix(in srgb,var(--bad) 8%,var(--panel));border-left:4px solid var(--bad)}
+.pro{background:color-mix(in srgb,var(--chip) 12%,var(--panel));border-left:4px solid var(--chip)}
+.mesa{background:var(--cell)}.mesa ol{margin:4px 0 0;padding-left:20px}
+.ex p:last-child,.warn p:last-child,.pro p:last-child{margin-bottom:0}
+details.chk{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:var(--bg)}
+details.chk summary{cursor:pointer;font-weight:600;font-size:15px}
+.refs ul{margin:4px 0 0;padding-left:20px}.refs a{color:var(--act)}
+.node .nr{font-size:12px;color:var(--muted)}
+#ovl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;overflow:auto;padding:16px}
+#ovl[hidden]{display:none}
+.ovl-in{max-width:860px;margin:0 auto;background:var(--panel);border-radius:14px;padding:16px 20px;border:1px solid var(--line)}
+.ovl-top{position:sticky;top:-16px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px;z-index:1}
+.ovl-in h2{font-size:22px;margin:14px 0 6px}
+.ovl-in hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </style>
 
 <div class="hud" id="hud"></div>
@@ -204,8 +231,9 @@ svg.ch text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
 
 <!-- BIBLIOTECA -->
 <section id="v-guia" class="view">
-<div class="card" style="margin-bottom:14px">
-  <h2 style="font-size:22px">Como pensar cada tamanho de stack</h2>
+<div id="curso"></div>
+<div id="guide"><div class="card" style="margin:24px 0 14px">
+  <h2 style="font-size:22px">Guia rápido: como pensar cada tamanho de stack</h2>
   <p style="margin:6px 0 0;color:var(--muted);font-size:14px">Conte stack em big blinds. M de Harrington é o stack dividido pelo custo de uma rodada (blinds mais antes).</p>
 </div>
 <div class="zg">
@@ -226,6 +254,7 @@ svg.ch text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
     <h4>Não compensa</h4><ul><li>Qualquer jogada que não seja all-in ou fold</li></ul></div>
 </div>
 <div class="callout"><b>Como os ranges foram calculados.</b> São equilíbrios de Nash de push/fold em chip EV, calculados para este app com equidade por simulação (20 mil boards por par de mãos). Em 6-max e 9-max há ante de 0,1 bb por jogador e vale a aproximação de chamador único: só o primeiro a pagar entra no cálculo, sem overcalls e sem remoção de cartas. Os ranges reais de mesa cheia ficam um pouco mais fechados. O ICM da bolha é calculado à parte, com Malmuth-Harville exato, contra o range de Nash do vilão. Acima de 12–15 bb a estratégia real mistura raise pequeno e 3-bet, então os ranges de 16–25 bb mostram só o shove puro, que é um teto.</div>
+</div>
 </section>
 
 <!-- PERFIL -->
@@ -343,16 +372,6 @@ function icm(stacks,pay){
   })(alive,0,1);
   return e;
 }
-
-/* ---------- jogo: estado persistente ---------- */
-const KEY="mesa-final-quest-v1";
-let G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.levels)G=Object.assign(G,s)}catch(e){}
-const saveG=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
-const plvl=xp=>1+Math.floor(Math.sqrt(xp/60));
-const TITLES=["Fish","Recreativo","Regular","Grinder","Reg","Shark","Crusher","High Roller","Lenda","Solver Humano"];
-const titleOf=l=>TITLES[Math.min(l-1,TITLES.length-1)];
-function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 
 /* ---------- geradores de perguntas ---------- */
 function weightedHand(diffFn,hard){
@@ -494,67 +513,941 @@ function gConcept(cat,run){
 const mixGen=gs=>run=>pickA(gs)(run);
 </script>
 <script>
-/* ---------- mundos e fases ---------- */
+/* ---------- geradores novos (v3) ---------- */
+const pct1=x=>(Math.round(x*1000)/10).toFixed(1).replace(".",",")+"%";
+const pc0=x=>Math.round(x*100)+"%";
+function numOpts(correct,cands,fmt){
+  const seen=new Set([fmt(correct)]),w=[];
+  for(const c of cands){const s=fmt(c);if(!seen.has(s)&&isFinite(c)){seen.add(s);w.push(s)}}
+  return mcOpts(fmt(correct),w);
+}
+const RNK="AKQJT98765432";
+function gCombo(){
+  const t=ri(0,3);
+  if(t===0){
+    const kinds=[["um par (ex.: 99)",6],["uma mão suited (ex.: KQs)",4],["uma mão offsuit (ex.: KQo)",12],["AK, contando suited e offsuit",16]];
+    const [n,c]=pickA(kinds);
+    return{kind:"mc",prompt:`Quantos combos existem de <b>${n}</b>, sem nenhuma carta bloqueada?`,opts:mcOpts(String(c),["4","6","12","16","8"].filter(x=>x!==String(c))),
+      exp:`Par: escolher 2 dos 4 naipes = 4×3/2 = <b>6</b>. Suited: 4 naipes possíveis = <b>4</b>. Offsuit: 4×3 = <b>12</b>. Uma mão sem par somando os dois = 16. Por isso o AK aparece 16 vezes num range e o AA só 6.`};
+  }
+  if(t===1){
+    const hi=shuffle(["A","K","Q","J"]).slice(0,2).sort((a,b)=>RNK.indexOf(a)-RNK.indexOf(b));
+    const s=shuffle(SUITS);const hand=`${hi[0]}${s[0][1]} ${hi[1]}${s[1][1]}`;
+    const other=pickA(["Q","J","T"].filter(r=>!hi.includes(r)));
+    const qs=[[`${hi[0]}${hi[0]}`,3,`Restam 3 cartas ${hi[0]}: 3×2/2 = 3 combos (eram 6).`],
+      [`${hi[0]}${hi[1]}`,9,`Restam 3 ${hi[0]} e 3 ${hi[1]}: 3×3 = 9 combos (eram 16).`],
+      [`${hi[0]}${other}`,12,`Restam 3 ${hi[0]} e 4 ${other}: 3×4 = 12 combos (eram 16).`]];
+    const [h,c,e]=pickA(qs);
+    return{kind:"mc",prompt:`Você tem <b>${hand}</b>. Quantos combos de <b>${h}</b> o rival ainda pode ter?`,opts:mcOpts(String(c),["3","6","9","12","16"].filter(x=>x!==String(c))),
+      exp:`${e} É o efeito blocker: as suas cartas tiram combos do range do rival.`};
+  }
+  const parts=[["QQ+",18],["JJ+",24],["TT+",30],["99+",36],["AKs",4],["AKo",12],["AK",16],["AQs",4],["AQ",16],["KQs",4],["AJs",4],["A5s",4],["77",6]];
+  const pick=shuffle(parts).slice(0,ri(2,3));
+  if(pick.filter(p=>p[0].includes("+")).length>1)pick.splice(1,1);
+  const tot=pick.reduce((a,p)=>a+p[1],0);
+  return{kind:"mc",prompt:`Quantos combos tem o range <b>{ ${pick.map(p=>p[0]).join(", ")} }</b>?`,opts:numOpts(tot,[tot+6,tot-4,tot+12,tot-8,tot+4],String),
+    exp:`${pick.map(p=>`${p[0]} = ${p[1]}`).join(" + ")} = <b>${tot}</b> combos. Pares valem 6 cada, suited 4, offsuit 12. De 1.326 combos possíveis, ${tot} são ${(tot/1326*100).toFixed(1).replace(".",",")}% das mãos.`};
+}
+function gEV(){
+  const e=pickA([.2,.25,.3,.35,.4,.45,.5]),P0=pickA([60,80,100,120,150,200]),B=Math.round(P0*pickA([.33,.5,.75,1])/5)*5,P=P0+B,C=B;
+  const ev=e*P-(1-e)*C;
+  const f=x=>(x>=0?"+":"−")+Math.abs(Math.round(x));
+  return{kind:"mc",prompt:`O pote tinha <b class="num">${P0}</b>, o rival apostou <b class="num">${B}</b> e você tem <b>${Math.round(e*100)}%</b> de equity. Qual o EV do call (em fichas, comparado ao fold)?`,
+    opts:numOpts(ev,[e*P-C,e*(P+C),e*P0-(1-e)*C,ev+20,ev-20],f),
+    exp:`Ganhando (${Math.round(e*100)}%) você leva o que já está no pote: ${P0} + ${B} = ${P}. Perdendo (${Math.round((1-e)*100)}%) você perde o call de ${C}. EV = ${e} × ${P} − ${(1-e).toFixed(2)} × ${C} = <b>${f(ev)}</b>. ${ev>=0?"Positivo: pagar dá lucro no longo prazo.":"Negativo: pagar perde dinheiro no longo prazo."}`};
+}
+function gFE(){
+  const P=pickA([10,20,30,100,150]),fr=pickA([.25,.33,.5,.66,.75,1,1.5]),B=Math.round(P*fr*10)/10,need=B/(P+B);
+  return{kind:"mc",prompt:`Pote de <b class="num">${P}</b>. Você aposta <b class="num">${B}</b> como blefe puro (sem chance de ganhar no showdown). Com que frequência o rival precisa foldar para o blefe empatar?`,
+    opts:numOpts(need,[B/P,P/(P+B),B/(P+2*B),need+.1],pc0),
+    exp:`Você arrisca ${B} para ganhar ${P}. Break-even = risco / (risco + prêmio) = ${B} / ${Math.round((P+B)*10)/10} = <b>${pc0(need)}</b>. Esse número também se chama <i>alpha</i>. Se o rival folda mais que isso, o blefe dá lucro mesmo com 0% de equity.`};
+}
+function gBBdef(){
+  const r=pickA([2,2.2,2.3,2.5,3]),A=pickA([1,1,0.9]),pos=pickA(["BTN","CO","HJ"]);
+  const call=r-1,pot=0.5+2*r+A,need=call/pot;
+  const ant=A===1?"BB ante (1 bb no pote)":"ante de 0,1 bb de cada um dos 9 jogadores (0,9 bb)";
+  return{kind:"mc",prompt:`Blinds 0,5/1 com ${ant}. O ${pos} abre para <b>${f1(r)} bb</b>, o SB folda e você está no BB. Qual a equity mínima para pagar?`,
+    opts:numOpts(need,[call/(0.5+r+1+A),call/(0.5+2*r),r/(0.5+2*r+A),need+.08],pc0),
+    exp:`Você já pôs 1 bb, então o call custa ${f1(r)} − 1 = <b>${f1(call)} bb</b>. Pote final = SB 0,5 + ${f1(r)} do ${pos} + ${f1(r)} seus + ${f1(A)} de ante = <b>${f1(pot)} bb</b>. Equity necessária = ${f1(call)} / ${f1(pot)} = <b>${pc0(need)}</b>. Por isso o BB defende tantas mãos: até mãos fracas costumam ter mais que isso contra um range de roubo.`};
+}
+function gReshove(){
+  const S=ri(12,25),r=pickA([2,2.2,2.5]),pos=pickA(["CO","HJ","LJ"]),dead=0.5+1+r+1,need=S/(S+dead);
+  return{kind:"mc",prompt:`O ${pos} abre para <b>${f1(r)} bb</b>. Você está no BTN com <b>${S} bb</b> e dá all-in (reshove). Blinds 0,5/1 e BB ante de 1 bb. Sem contar a equity quando é pago, com que frequência todos precisam foldar para o shove empatar?`,
+    opts:numOpts(need,[S/(S+0.5+1+1),r/(S+r),dead/(S+dead),need-.12],pc0),
+    exp:`Dinheiro morto no pote = SB 0,5 + BB 1 + ante 1 + abertura ${f1(r)} = <b>${f1(dead)} bb</b>. Você arrisca ${S} para ganhar ${f1(dead)}: fold necessário = ${S} / ${f1(S+dead)} = <b>${pc0(need)}</b>. Na prática basta menos, porque quando é pago você ainda tem equity (A5s contra AQ tem cerca de 30%). Quanto maior o stack, mais fold você precisa, por isso o reshove rende mais entre 12 e 25 bb.`};
+}
+function gSPR(){
+  const P=pickA([6,8,10,12,15,20,25]),E=pickA([10,15,20,30,40,60,90,120]),spr=E/P;
+  const cat=spr<4?"Baixo (abaixo de 4)":spr<=10?"Médio (4 a 10)":"Alto (acima de 10)";
+  if(rnd()<.5)return{kind:"mc",prompt:`No flop o pote tem <b>${P} bb</b> e o stack efetivo restante é <b>${E} bb</b>. Qual o SPR?`,
+    opts:numOpts(spr,[P/E,spr*2,spr/2,spr+3],x=>f1(x)),exp:`SPR = stack efetivo / pote = ${E} / ${P} = <b>${f1(spr)}</b>. Classificação: ${cat.toLowerCase()}.`};
+  return{kind:"mc",prompt:`Pote de <b>${P} bb</b> no flop, stack efetivo de <b>${E} bb</b>. Em que faixa está o SPR (${f1(spr)})?`,
+    opts:shuffle(["Baixo (abaixo de 4)","Médio (4 a 10)","Alto (acima de 10)"].map(t=>({t,c:t===cat}))),
+    exp:`SPR ${f1(spr)}. ${spr<4?"Com SPR baixo um top pair bom já pode ir all-in sem medo: o stack entra com poucas apostas.":spr<=10?"SPR médio: top pair forte ainda joga por stacks em muitos boards, mas com cuidado contra muita ação.":"SPR alto: pares simples perdem valor e mãos nutridas (sets, sequências, flushes) e draws ganham valor, porque há espaço para várias apostas grandes."}`};
+}
+function gBountyCall(){
+  const S=ri(8,25),Bv=pickA([2,3,4,5,6,8]),A=1,call=S-1,T=2*S+0.5+A-0.5;
+  const pot=S+S+A,need0=call/pot,need=call/(pot+Bv);
+  return{kind:"mc",prompt:`PKO. O vilão no SB, que você cobre, dá all-in de <b>${S} bb</b>. Você está no BB (BB ante de 1 bb). O bounty dele vale <b>${Bv} bb</b> para você. Qual a equity mínima para pagar?`,
+    opts:numOpts(need,[need0,call/(pot-Bv),(call-Bv)/pot,need-.06],pc0),
+    exp:`O call custa ${S} − 1 = ${call} bb. Pote final = ${S} dele + ${S} seus + 1 de ante = ${pot} bb. Sem bounty: ${call} / ${pot} = ${pc0(need0)}. Com o bounty, o prêmio cresce ${Bv} bb: ${call} / ${pot+Bv} = <b>${pc0(need)}</b>. O bounty só entra se você cobre o rival: quem é coberto não ganha bounty ao vencer a mão.`};
+}
+function gBountyPower(){
+  const t=ri(0,1);
+  if(t===0){
+    const B=pickA([10,22,50,100,215]),X=pickA([10000,20000,25000,50000]),bb=pickA([100,200,400]);
+    const direct=B/4,chips=X/4;
+    return{kind:"mc",prompt:`PKO de <b>$${B}</b> (metade vai para bounty), stack inicial de <b class="num">${X.toLocaleString("pt-BR")}</b> fichas, blinds 50/${bb}. No início, quanto vale em bb a parte que você recebe na hora ao eliminar alguém (metade do bounty inicial)?`,
+      opts:numOpts(chips/bb,[X/2/bb,X/8/bb,X/bb/10,chips/bb*1.5],x=>f1(x)+" bb"),
+      exp:`Bounty power no início = fichas em jogo / dinheiro em jogo = ${X.toLocaleString("pt-BR")} / $${B} = ${f1(X/B)} fichas por dólar. O bounty inicial é $${B/2}; você recebe metade na hora = $${f1(direct)}. Em fichas: ${f1(direct)} × ${f1(X/B)} = ${chips.toLocaleString("pt-BR")} fichas = <b>${f1(chips/bb)} bb</b>, ou 25% de um stack inicial. A outra metade vai para a sua cabeça e também tem valor, mas menos direto.`};
+  }
+  const N=pickA([500,1000,2000]),X=20000,chips=N*X,left=Math.round(N*pickA([.1,.15,.2])),PP=Math.round(N*50*pickA([.9,.95])),BP=Math.round(N*50*pickA([.35,.45,.55]));
+  const pw=chips/(PP+BP),V=pickA([60,90,120,180]),bb=pickA([1000,1500,2000]),val=(V/2)*pw/bb;
+  return{kind:"mc",prompt:`PKO $100 com ${N} jogadores e ${(chips/1e6).toLocaleString("pt-BR")} milhões de fichas em jogo. Restam <b>$${PP.toLocaleString("pt-BR")}</b> de prize pool e <b>$${BP.toLocaleString("pt-BR")}</b> de bounties. O vilão tem bounty de <b>$${V}</b> e os blinds estão em ${bb/2}/${bb}. Quanto vale em bb a parte que você recebe na hora?`,
+    opts:numOpts(val,[V*pw/bb,val/2,(V/2)*(chips/(N*100))/bb,val*1.4],x=>f1(x)+" bb"),
+    exp:`Bounty power = ${(chips/1e6).toLocaleString("pt-BR")} mi / ($${PP.toLocaleString("pt-BR")} + $${BP.toLocaleString("pt-BR")}) = ${f1(pw)} fichas por dólar. Metade do bounty sai na hora: $${V/2} × ${f1(pw)} = ${Math.round(V/2*pw).toLocaleString("pt-BR")} fichas = <b>${f1(val)} bb</b>. Conforme o dinheiro sai do torneio, cada dólar passa a valer mais fichas.`};
+}
+const mixGen2=gs=>run=>{const g=gs[run.i%gs.length];return g(run)};
+
+</script>
+<script>
+/* ---------- bancos conceituais novos (v3) ---------- */
+Object.assign(BANK,{
+ estrutura:[
+  {q:"Por que, em torneio, se mede o stack em big blinds e não em fichas?",o:["Porque o que importa é quantas rodadas e quantas apostas o stack aguenta, e os blinds sobem","Porque fichas não têm valor","Porque o site mostra assim","Porque só o BB importa"],e:"10.000 fichas com blinds 50/100 são 100 bb; com 500/1000 são 10 bb. A mesma pilha exige estratégias completamente diferentes."},
+  {q:"Na fase inicial de um MTT (stacks de 100 bb ou mais), o que mais gera lucro?",o:["Jogar pós-flop bem contra jogadores fracos e acumular fichas sem riscos desnecessários","Dar all-in pré-flop com frequência","Foldar tudo até a bolha","Pagar todos os all-ins"],e:"Stacks fundos dão espaço para jogar várias ruas. É onde a vantagem técnica pós-flop rende mais e o ICM ainda é quase irrelevante."},
+  {q:"O que é o 'dinheiro morto' que motiva o roubo de blinds?",o:["Blinds e antes que já estão no pote antes de qualquer ação voluntária","As fichas de quem foi eliminado","O rake do site","O bounty"],e:"Com BB ante, o pote começa com 2,5 bb (0,5 + 1 + 1). Ganhar isso sem disputa é o motivo de abrir tantas mãos no botão."},
+  {q:"Com a introdução do ante, o que acontece com os ranges de abertura?",o:["Ficam mais largos, porque o prêmio por roubar aumenta","Ficam mais fechados","Não mudam","Só o BB muda"],e:"Mais dinheiro no meio com o mesmo custo de abertura. O open precisa funcionar menos vezes para dar lucro."},
+  {q:"Late registration (registro tardio) com 15–20 bb exige:",o:["Jogar como short stack desde a primeira mão: shove, reshove e pouco pós-flop","Jogar como se tivesse 100 bb","Esperar AA","Limpar muito"],e:"Entrar tarde significa começar com poucas bb. A estratégia é a do Mundo 3 e 4: push/fold e reshove."},
+  {q:"O que muda quando o torneio chega 'in the money' (ITM) logo depois da bolha?",o:["A pressão diminui e os jogadores voltam a se arriscar, muitos shorts dão all-in","Nada muda","Todos foldam mais","O ICM some para sempre"],e:"Logo após a bolha há uma onda de eliminações: shorts que esperavam o prêmio mínimo passam a arriscar. A pressão volta a crescer em cada salto de prêmio e na mesa final."},
+  {q:"Qual a relação entre M e stack em bb numa mesa de 9 com BB ante?",o:["M = bb / 2,5, porque uma rodada custa 0,5 + 1 + 1 = 2,5 bb","M = bb","M = bb × 2","M = bb / 1,5"],e:"Com 25 bb e BB ante, M = 25 / 2,5 = 10. O M lembra quanto tempo você sobrevive sem jogar."},
+  {q:"Por que um shove de 10 bb é muito mais eficiente que raise e fold com 10 bb?",o:["Porque o raise e fold perde 2 bb sem chance de realizar equity, e o shove força o rival a decidir por todo o stack","Porque o shove é mais bonito","Porque o raise é proibido","Porque o rival sempre folda"],e:"Com 10 bb, abrir para 2 e foldar a um all-in queima 20% do stack. O shove recolhe a fold equity máxima e nunca é forçado a foldar."}],
+ rfi:[
+  {q:"Por que o UTG abre muito menos mãos que o BTN?",o:["Há mais jogadores para agir depois, então é mais provável alguém ter mão forte e você jogará fora de posição","Porque o UTG paga mais blind","Porque o UTG vê o flop antes","Porque o UTG tem menos fichas"],e:"Em 9-max o UTG tem 8 jogadores atrás; o BTN só tem 2 e terá posição no pós-flop. Esses dois fatores mudam o range de abertura de algo como 15% para mais de 40%."},
+  {q:"Qual tamanho de open é o padrão moderno no online, com 40 bb ou mais e ante?",o:["Entre 2 e 2,3 bb","4 bb","5 bb","Limp"],e:"Opens pequenos arriscam menos para roubar o mesmo dinheiro morto. Ao vivo se vê 2,5–3 bb, em parte porque os rivais pagam mais."},
+  {q:"Por que mãos suited e conectadas (76s, 98s) entram nos ranges de abertura de posição tardia?",o:["Realizam bem a equity pós-flop e fazem mãos fortes escondidas","Porque ganham de AK","Porque são premium","Porque nunca são dominadas"],e:"Elas fazem flushes, sequências e draws fortes, o que permite jogar várias ruas. Já mãos offsuit fracas como K4o realizam mal a equity."},
+  {q:"Qual mão é pior para abrir do UTG em 9-max: A9o ou 98s?",o:["A9o: é dominada com frequência por quem continua (AT+, AJ, AQ, AK)","98s","São iguais","Nenhuma pode ser aberta"],e:"Contra ranges fortes, ases offsuit médios sofrem dominação: quando acertam o Ás, perdem para o kicker. A suited conectada tem mais formas de ganhar pote grande."},
+  {q:"Quando o SB tem a ação foldada até ele (blind contra blind), as estratégias modernas usam:",o:["Mistura de raise e limp, muitas vezes com um range bem largo","Só all-in","Só fold","Sempre raise de 5 bb"],e:"O SB joga fora de posição contra o BB. Limpar com parte do range evita pagar caro para jogar fora de posição, e o raise vem com mãos que querem pote maior ou que roubam bem."},
+  {q:"O que significa 'abrir linear' versus 'abrir polarizado'?",o:["Linear: as melhores mãos até um ponto; polarizado: mãos fortes e alguns blefes, sem o meio","Linear é limp, polarizado é raise","São a mesma coisa","Linear é só pares"],e:"Opens (RFI) costumam ser lineares: você abre as X% melhores mãos. Polarização aparece mais em 3-bets e apostas grandes."},
+  {q:"Por que a posição vale tanto no pós-flop?",o:["Você age por último em todas as ruas e vê a ação do rival antes","Você recebe cartas melhores","Paga menos rake","Ganha os empates"],e:"Quem age por último controla o tamanho do pote, blefa com informação e realiza mais da sua equity."},
+  {q:"Na mesa há um jogador no BB que defende quase tudo e joga mal pós-flop. Como ajustar o roubo do BTN?",o:["Abrir mãos com boa jogabilidade e apostar valor mais fino pós-flop, roubando menos lixo","Abrir mais lixo para blefar","Parar de abrir","Abrir sempre para 5 bb"],e:"Contra quem nunca folda, o roubo puro rende menos e o valor rende mais. É um ajuste explorativo a partir da base GTO."},
+  {q:"O que é RFI?",o:["Raise First In: entrar no pote com raise sendo o primeiro","Reraise final","Range de fold imediato","Raise fold inteligente"],e:"É o primeiro bloco de qualquer tabela de ranges: só os jogadores atrás de você importam."},
+  {q:"Com stack de 20 bb no CO e ação foldada até você, qual a abordagem mais comum entre os bons regs?",o:["Mistura de open pequeno e shove, dependendo da mão e dos stacks atrás","Só limp","Só fold","Sempre open de 4 bb e fold"],e:"Entre 15 e 25 bb aparecem opens pequenos (que aceitam reshove) e shoves diretos com mãos que detestam ser reshovadas e jogar fora de posição."},
+  {q:"Em 9-max, o range aproximado de abertura do BTN com ante e stacks fundos fica em torno de:",o:["40% a 55% das mãos","5%","15%","90%"],e:"Com ante, os solvers abrem muito largo no botão. O UTG fica perto de 15% a 18%."},
+  {q:"Qual é o efeito de um BB muito agressivo (que dá muito 3-bet) no seu range de abertura do CO/BTN?",o:["Abrir um pouco menos de mãos fracas e preparar mãos para 4-bet ou call","Abrir mais lixo","Não mudar","Parar de abrir"],e:"Se o BB reraisa muito, o roubo com mãos fracas perde valor; mãos que aguentam o 3-bet ganham importância."}],
+ bbdef:[
+  {q:"Por que o BB defende mais mãos que qualquer outra posição?",o:["Já pôs 1 bb, recebe o melhor preço e fecha a ação pré-flop","Porque tem posição no pós-flop","Porque as cartas são melhores","Porque não paga ante"],e:"Contra um open de 2,2 com BB ante, você paga 1,2 para um pote de 5,9: precisa de cerca de 20% de equity. Mesmo mãos ruins chegam lá."},
+  {q:"Qual a desvantagem que limita a defesa do BB mesmo com preço bom?",o:["Jogar fora de posição: você realiza menos equity do que tem","Pagar o ante","Ter menos fichas","Ver o flop antes"],e:"Equity não é tudo: fora de posição você foldará mais vezes no flop e turn, perdendo parte da equity bruta. Por isso mãos offsuit desconectadas foldam."},
+  {q:"Contra um open do UTG, o BB defende:",o:["Menos mãos que contra o BTN, porque o range do UTG é muito mais forte","Mais mãos","O mesmo número","Só AA"],e:"O preço é parecido, mas a equity das suas mãos contra um range de 15% é bem menor."},
+  {q:"Que mãos o BB costuma 3-betar contra um roubo do BTN?",o:["Mãos fortes por valor e algumas mãos com blockers ou boa jogabilidade como blefe","Só AA e KK","Qualquer mão offsuit","Nenhuma"],e:"Exemplos de blefes: A5s, K9s, Q9s. Eles bloqueiam continuação do rival e têm equity quando pagos."},
+  {q:"Contra open de 3 bb em vez de 2 bb, a defesa do BB:",o:["Fica mais apertada, porque o preço piora","Fica mais larga","Não muda","Vira só all-in"],e:"Open 3 bb com BB ante: paga 2 para um pote de 7,5 = 27%. Contra 2 bb: paga 1 para 5,5 = 18%."},
+  {q:"Por que mãos suited defendem melhor que offsuit no BB?",o:["Realizam mais equity: fazem draws e flushes e conseguem continuar em mais flops","Têm mais combos","Sempre são mais fortes no pré-flop","Por causa do ante"],e:"Diferença de equity pré-flop é pequena (2–3%), mas a jogabilidade pós-flop é muito maior."}],
+ b3:[
+  {q:"O que é um 3-bet?",o:["O segundo raise pré-flop (re-raise sobre um open)","O terceiro jogador no pote","Uma aposta de 3 bb","Um call de três vezes"],e:"Blinds contam como a primeira aposta, o open é o 2-bet e o re-raise é o 3-bet."},
+  {q:"Por que 3-bet fora de posição costuma ser maior (cerca de 4x o open) do que em posição (cerca de 3x)?",o:["Para cobrar mais de quem terá posição e reduzir o SPR","Por regra do jogo","Porque o BB tem mais fichas","Para perder menos"],e:"Fora de posição você quer que o rival pague um preço pior para manter a vantagem posicional dele."},
+  {q:"Um range de 3-bet linear (merged) é mais indicado:",o:["Contra quem paga muitos 3-bets e raramente dá 4-bet","Contra quem folda muito","Sempre","Nunca"],e:"Se o rival paga, você quer mãos que ganham dele quando ele paga: AJ, KQ, pares médios. Contra quem folda muito, blefes polarizados funcionam."},
+  {q:"Um range de 3-bet polarizado tem:",o:["Mãos muito fortes e blefes, pagando com as mãos médias","Só mãos médias","Só blefes","Só pares"],e:"As mãos médias (como AQo e 99) muitas vezes pagam em vez de reraisar, para não serem forçadas a foldar a um 4-bet."},
+  {q:"O que é um reshove (3-bet shove)?",o:["All-in como resposta a um open","Um shove de quem é o primeiro","Um shove no river","Pagar um all-in"],e:"É a ferramenta principal entre 12 e 25 bb: o abridor colocou fichas no pote e precisa foldar boa parte do range de open."},
+  {q:"Por que o reshove funciona melhor contra opens de CO e BTN que contra UTG?",o:["O range do CO/BTN é mais largo e folda mais ao all-in","O UTG folda mais","O UTG tem mais fichas","Não há diferença"],e:"Contra o UTG o range já é forte; contra o BTN há muito lixo que não aguenta pagar 20 bb."},
+  {q:"Mãos como A5s e KTs são boas para reshove porque:",o:["Bloqueiam mãos que pagam (Ás ou Rei) e têm equity decente quando pagas","São premium","Nunca são pagas","Sempre dominam"],e:"Bloquear os AK, AQ e KK do rival reduz o range de call dele."},
+  {q:"Qual stack é a 'zona de reshove' mais lucrativa?",o:["Entre 12 e 25 bb","Mais de 60 bb","Menos de 4 bb","Exatamente 100 bb"],e:"Abaixo de 12 bb há pouco fold equity contra quem já investiu; acima de 25 bb você arrisca demais para o dinheiro morto."},
+  {q:"Depois de um 4-bet do rival com stacks de 40 bb, o que geralmente acontece com o 3-bettor?",o:["Vai all-in ou folda; pagar o 4-bet raramente é bom","Sempre paga","Sempre folda","Dá 5-bet pequeno"],e:"Com 40 bb o 4-bet já compromete grande parte dos stacks: o jogo vira all-in ou fold."},
+  {q:"Um 3-bet de blefe ideal precisa de:",o:["Fold equity suficiente e alguma equity quando pago","Nenhuma equity","Ser sempre com 72o","Ser all-in"],e:"Mãos sem equity alguma perdem tudo quando pagas; blockers e jogabilidade fazem diferença."}],
+ pko:[
+  {q:"Num PKO, ao eliminar alguém você recebe:",o:["Metade do bounty em dinheiro na hora e a outra metade soma ao seu próprio bounty","O bounty inteiro na hora","Nada até o fim","Só fichas"],e:"Por isso o seu bounty cresce conforme você elimina jogadores, e você vira alvo."},
+  {q:"Por que só vale considerar o bounty se você cobre o rival?",o:["Só quem elimina o rival ganha o bounty, e para eliminar você precisa ter mais fichas que ele","Porque o bounty é dividido","Porque o rival paga o bounty","Porque o site exige"],e:"Se o rival cobre você, ao ganhar a mão você só dobra; ele continua vivo e com o bounty dele."},
+  {q:"Num PKO, o efeito do bounty na equity necessária para pagar um all-in é:",o:["Diminuir a equity necessária para quem cobre","Aumentar a equity necessária","Não mudar","Depender da posição apenas"],e:"O bounty é um prêmio extra que entra no pote. Mais prêmio pelo mesmo custo = menos equity necessária."},
+  {q:"Com bounty alto em jogo, quem é coberto (short) deve:",o:["Esperar ser pago mais vezes e por isso dar shove com range mais forte que no MTT normal","Dar shove com mais lixo","Nunca dar shove","Pagar tudo"],e:"Como os stacks maiores pagam mais leve por causa do bounty, a fold equity do short cai. O ajuste é fazer shove com mãos melhores."},
+  {q:"Por que em PKO os potes multiway são mais comuns?",o:["Vários jogadores querem disputar o bounty de um short all-in","Porque o rake é menor","Porque ninguém aumenta","Porque o ICM proíbe"],e:"Quando um short vai all-in, os stacks maiores pagam mais leve, e às vezes mais de um paga."},
+  {q:"O bounty power é calculado como:",o:["Fichas em jogo / (prize pool restante + bounties restantes)","Bounty / stack","Buy-in / fichas","Jogadores / bounties"],e:"Ele diz quantas fichas vale cada dólar. Multiplicando pelo bounty, você converte o bounty em fichas e bb."},
+  {q:"Ao longo de um PKO, o bounty power tende a:",o:["Subir: o dinheiro sai do torneio mas as fichas continuam","Cair","Ficar igual","Zerar na bolha"],e:"As fichas em jogo são sempre as mesmas; o dinheiro restante diminui quando bounties são pagos. Cada dólar passa a valer mais fichas."},
+  {q:"ICM e bounties são forças:",o:["Opostas: o ICM pede cautela, o bounty pede agressão","Iguais","Que se somam para apertar","Irrelevantes"],e:"Na bolha de um PKO as duas forças se chocam; quem cobre, com bounty grande do outro lado, pode pagar bem mais largo que num MTT comum."},
+  {q:"Qual jogador tende a ser mais 'alvo' num PKO?",o:["O short com bounty grande","O chip leader sem bounty","Quem não joga mãos","O dealer"],e:"Um short com bounty grande é barato de eliminar e paga muito, então recebe calls muito leves."},
+  {q:"Na mesa final de um PKO, o peso do bounty em relação aos prêmios costuma ser:",o:["Menor do que no meio, porque os saltos de prêmio crescem muito","Maior que tudo","Igual ao início","Zero"],e:"Na mesa final os prêmios de colocação ficam enormes e o ICM volta a pesar mais. Mesmo assim, bounties grandes ainda alteram os ranges."},
+  {q:"Uma forma prática de levar o bounty para a decisão é:",o:["Converter o bounty em bb e somar ao pote na conta de pot odds","Ignorar o bounty","Dobrar o pote","Somar o bounty ao seu stack"],e:"Equity necessária = call / (pote final + bounty em bb)."}],
+ cbet:[
+  {q:"O que é vantagem de range?",o:["Seu range inteiro tem mais equity que o do rival naquele board","Ter a melhor mão","Ter mais fichas","Estar em posição"],e:"Num flop A♠K♦7♣, o abridor do UTG tem muito mais AK, AA, KK que o BB, então tem vantagem de range."},
+  {q:"O que é vantagem de nuts?",o:["Ter mais combinações das mãos mais fortes possíveis no board","Ter o maior par","Estar em posição","Ter mais blefes"],e:"Ela permite apostas grandes e overbets. Vantagem de range permite apostar com frequência."},
+  {q:"Num flop A♣8♦3♥ (abridor BTN contra BB), a estratégia típica do BTN é:",o:["C-bet pequena (cerca de 25–33% do pote) com a maior parte do range","Check com tudo","Overbet com tudo","All-in"],e:"O BTN tem mais Ases fortes e o BB tem poucos draws. Apostar pequeno com quase tudo funciona."},
+  {q:"Num flop 7♥6♥5♦ contra a defesa do BB, o abridor:",o:["Checa mais e aposta com menos frequência","Aposta sempre pequeno","Overbet com tudo","Dá all-in"],e:"Esse board acerta muito o range do BB (sequências, dois pares, draws). O abridor perde a vantagem."},
+  {q:"Por que apostas pequenas funcionam bem com vantagem de range?",o:["Porque arriscam pouco e fazem o rival foldar muitas mãos com equity pequena","Porque o rival sempre paga","Porque o pote é pequeno","Não funcionam"],e:"Com 33% do pote, o blefe precisa funcionar só 25% das vezes, e as mãos de valor são pagas por muito do range rival."},
+  {q:"O que é uma aposta de proteção (equity denial)?",o:["Apostar para fazer o rival foldar mãos que ainda poderiam virar a sua","Apostar com a nuts","Apostar para blefar no river","Check-raise"],e:"Um top pair num board com draws aposta para não dar carta grátis para overcards e draws."},
+  {q:"Num flop monótono (três cartas do mesmo naipe), em geral:",o:["As apostas são menores e menos frequentes","Sempre all-in","Sempre overbet","Ninguém aposta"],e:"Monotônicos reduzem a vantagem de quem não tem o flush e deixam as mãos sem a carta do naipe em situação ruim."},
+  {q:"Um check-raise do BB no flop geralmente representa:",o:["Um range polarizado: mãos muito fortes e draws/blefes","Só blefes","Só a nuts","Mãos médias"],e:"Com mãos médias o BB prefere pagar."},
+  {q:"Em mesa multiway (3+ jogadores) você deve:",o:["Blefar menos e apostar mais por valor","Blefar mais","Apostar sempre","Nunca apostar"],e:"Com mais jogadores, a chance de alguém ter mão aumenta, e o blefe precisa passar por todos."},
+  {q:"Quando faz sentido dar um 'delay c-bet' (check no flop e apostar no turn)?",o:["Quando o flop é ruim para você mas o turn melhora seu range ou o rival mostra fraqueza","Sempre","Nunca","Só com a nuts"],e:"Um check no flop pode controlar o pote e equilibrar o range de check; o turn traz informação nova."}],
+ river:[
+  {q:"No river, quando você está polarizado (nuts ou ar), a aposta ideal tende a ser:",o:["Grande (pote ou overbet)","Pequena","Mínima","Check sempre"],e:"Com range polarizado, você quer cobrar caro das mãos boas e dar o pior preço possível para o rival pagar."},
+  {q:"Se você aposta o pote no river, qual a proporção teórica de blefes no range de aposta?",o:["Cerca de 1/3 (1 blefe para 2 valor)","50%","10%","Nenhum"],e:"Aposta do tamanho do pote dá ao rival pot odds de 2:1 (33%). A proporção de blefe que o deixa indiferente é 1/3."},
+  {q:"Qual mão é melhor para blefar no river: uma que bloqueia o range de call do rival ou uma que bloqueia o range de fold dele?",o:["A que bloqueia o range de call","A que bloqueia o range de fold","Tanto faz","Nenhuma"],e:"Se você segura cartas que ele usaria para pagar, ele terá menos calls. Se você bloqueia os folds, ele terá mais calls."},
+  {q:"Aposta fina de valor (thin value) é:",o:["Apostar com mão boa, mas não forte, esperando ser paga por mãos piores","Apostar com a nuts","Blefar","Checar"],e:"Exemplo: second pair que ganha de muitos pares menores. Funciona melhor contra jogadores que pagam demais."},
+  {q:"Se o rival nunca blefa no river, o que fazer contra uma aposta grande dele?",o:["Foldar mais mãos médias do que o MDF sugere","Pagar sempre","Reraisar sempre","Seguir o MDF à risca"],e:"MDF supõe um rival equilibrado. Contra um rival que não blefa, foldar é o ajuste explorativo."},
+  {q:"Com mão média no river, fora de posição, a linha mais comum é:",o:["Check e decidir contra a aposta","All-in","Overbet","Fold sem ver"],e:"Apostar mão média não é pago por pior nem faz foldar melhor. O check controla o pote."},
+  {q:"O que é 'bluff catcher'?",o:["Mão que só ganha de blefes e perde para valor","Mão que blefa","A nuts","Um draw"],e:"Ela não ganha de nenhuma mão de valor, então pagar depende de quantos blefes o rival tem."},
+  {q:"Uma aposta de 50% do pote no river dá ao rival odds de:",o:["3:1, precisa de 25% para pagar","2:1","1:1","4:1"],e:"Paga 0,5 para ganhar 2 (1 de pote + 0,5 dele + 0,5 seu): 0,5 / 2 = 25%."},
+  {q:"Em posição no river, com uma mão forte mas não nuts, quando faz sentido só checar?",o:["Quando quase nenhuma mão pior pagaria uma aposta","Sempre","Nunca","Só contra jogadores fracos"],e:"Em posição o check encerra a mão. Apostar só rende se mãos piores pagarem; se só mãos melhores pagam, a aposta perde valor."},
+  {q:"Contra um jogador que paga demais, você deve:",o:["Apostar valor mais fino e blefar menos","Blefar mais","Nunca apostar","Apostar só a nuts"],e:"O ajuste explorativo mais lucrativo contra 'calling stations'."}],
+ estudo:[
+  {q:"Qual a forma mais eficiente de estudar com um solver?",o:["Escolher spots frequentes, entender o porquê das ações e treinar até virar hábito","Decorar todas as tabelas","Olhar uma vez e jogar","Usar o solver durante a partida"],e:"A memória de longo prazo vem de repetição espaçada e de entender o princípio por trás da decisão."},
+  {q:"Por que revisar mãos que você ganhou também é importante?",o:["Você pode ter ganho com uma decisão errada que vai repetir","Para comemorar","Não é importante","Para postar"],e:"Resultado não é qualidade de decisão. Revisar só derrotas cria viés."},
+  {q:"Por que os pros usam ferramentas como o GTO Wizard fora da mesa e não durante?",o:["É proibido usar solver em tempo real na maioria dos sites e o objetivo é criar intuição","Porque é lento","Porque não funciona","Porque é caro"],e:"Ferramentas de ajuda em tempo real são proibidas pelas regras de quase todos os sites. O estudo constrói a intuição que você usa ao vivo."},
+  {q:"O que significa jogar 'GTO'?",o:["Uma estratégia de equilíbrio que não pode ser explorada","Ganhar sempre","Jogar apertado","Blefar sempre"],e:"GTO é o equilíbrio de Nash: nenhum lado melhora mudando sozinho de estratégia. Contra jogadores fracos, desvios explorativos ganham mais."},
+  {q:"Quando faz sentido desviar do GTO (jogar explorativo)?",o:["Quando você tem informação confiável sobre um erro do rival","Sempre","Nunca","Só no river"],e:"Exemplo: o rival folda demais ao 3-bet. Você aumenta os blefes. Sem informação, o GTO é o ponto de partida seguro."},
+  {q:"Qual estudo deve vir primeiro para quem joga MTT de buy-in baixo?",o:["Pré-flop: ranges de open, defesa e push/fold, que aparecem em toda mão","Rivers de 3-bet pot","Overbets exóticos","Mãos multiway de 4 jogadores"],e:"Spots pré-flop são os mais frequentes e os erros neles custam em todas as mãos."},
+  {q:"Uma boa rotina semanal de estudo combina:",o:["Revisão de mãos, drills de spots e estudo de um tema","Só jogar volume","Só assistir vídeos","Só ler fóruns"],e:"Jogar sem revisar repete os erros; estudar sem jogar não testa o que você aprendeu."},
+  {q:"Como saber se o estudo está funcionando, sem olhar o resultado financeiro?",o:["Erros recorrentes diminuem nos drills e na revisão de mãos","O saldo sobe na semana","Ganhar um torneio","Não há como saber"],e:"O saldo é dominado pela variância em amostras curtas. A taxa de erros não é."},
+  {q:"Por que estudar o porquê é melhor do que decorar a ação?",o:["O princípio generaliza para spots que você nunca viu","Porque decorar é proibido","Não é melhor","Porque é mais rápido"],e:"Stacks, posições e rivais mudam toda mão. Princípios (fold equity, equity necessária, vantagem de range) valem em todas."},
+  {q:"Assistir conteúdo de pros (como streams e vídeos de revisão) rende mais quando:",o:["Você pausa, decide antes e compara com a explicação","Você assiste no 2x sem parar","Você só ouve","Você copia as jogadas sem entender"],e:"Decidir antes de ver a resposta transforma o vídeo em treino ativo."},
+  {q:"O que é um 'leak'?",o:["Um erro recorrente que custa dinheiro no longo prazo","Um bad beat","Um blefe","Uma mão premium"],e:"Exemplos: pagar demais no BB contra o UTG, ou foldar demais na bolha com o stack grande."},
+  {q:"Quantas mãos de uma sessão vale revisar de verdade?",o:["Poucas mãos difíceis e marcadas durante o jogo, com profundidade","Todas, rapidamente","Nenhuma","Só all-ins perdidos"],e:"Marcar spots duvidosos durante a sessão e revisá-los com calma rende mais do que passar por centenas de mãos fáceis."}]
+});
+
+</script>
+<script>
+/* ---------- lições: referências ---------- */
+const LES={};
+const REF={
+  rl:q=>({t:`RegLife no YouTube: vídeos sobre “${q}”`,u:`https://www.youtube.com/@RegLife/search?query=${encodeURIComponent(q)}`}),
+  rlc:{t:"Canal RegLife no YouTube",u:"https://www.youtube.com/@RegLife"},
+  gtw:{t:"Blog do GTO Wizard (artigos de teoria)",u:"https://blog.gtowizard.com/"},
+  gtwapp:{t:"GTO Wizard (solver e trainer)",u:"https://gtowizard.com/"},
+  gg:{t:"GGPoker (torneios PKO e MTT online)",u:"https://ggpoker.com/"},
+  icmtips:{t:"PokerNews: 5 dicas de ICM do GTO Wizard (risk premium)",u:"https://www.pokernews.com/strategy/crush-poker-tournaments-this-year-with-these-5-icm-tips-46532.htm"},
+  icmboost:{t:"PokerNews: como o ICM protege seu equity de torneio",u:"https://www.pokernews.com/strategy/icm-boosts-tournament-equity-minimizes-risk-46536.htm"},
+  rp:{t:"PokerStrategy: o conceito de risk premium",u:"https://www.pokerstrategy.com/strategy/sit-and-go/chip-value-risk-premium-concept/1/"},
+  bubble:{t:"PokerNews: GTO Wizard, roubar na bolha com stack curto",u:"https://www.pokernews.com/strategy/how-to-steal-on-the-bubble-with-a-short-stack-gto-wizard-49314.htm"},
+  pko1:{t:"PokerNews: guia do GTO Wizard para PKO",u:"https://www.pokernews.com/strategy/understanding-how-to-play-knockout-poker-tournaments-46530.htm"},
+  pko2:{t:"PokerNews: formatos knockout e bounty power (GTO Wizard)",u:"https://www.pokernews.com/strategy/your-guide-to-knockout-poker-formats-47675.htm"},
+  pko3:{t:"PokerListings: ICM contra bounties no PKO",u:"https://www.pokerlistings.com/poker-strategies/icm-vs-bounties-two-opposite-forces-in-pko-strategy"},
+  pko4:{t:"PokerListings: modelo prático de valor do bounty",u:"https://www.pokerlistings.com/poker-strategies/calculating-bounty-value-in-pko-tournaments-a-practical-pko-model"},
+  bbw:{t:"PokerNews: defesa do BB com ranges largos",u:"https://www.pokernews.com/strategy/getting-comfortable-with-wider-ranges-big-blind-play-29349.htm"},
+  gto:{t:"PokerNews: o que é GTO, fundamentos pelo GTO Wizard",u:"https://www.pokernews.com/strategy/what-is-gto-poker-gto-wizard-breaks-down-the-fundamentals-52001.htm"}
+};
+const ex=(t,b)=>`<div class="ex"><p class="lbl">${t}</p>${b}</div>`;
+const warn=b=>`<div class="warn"><p class="lbl">Erro comum</p>${b}</div>`;
+const pro=b=>`<div class="pro"><p class="lbl">Como os pros pensam</p>${b}</div>`;
+const chk=(q,a)=>`<details class="chk"><summary>Teste rápido: ${q}</summary><p>${a}</p></details>`;
+const mesa=items=>`<div class="mesa"><p class="lbl">Na mesa, em 10 segundos</p><ol>${items.map(x=>`<li>${x}</li>`).join("")}</ol></div>`;
+
+/* ================= MUNDO 1 ================= */
+LES.w1l1={chapters:[
+{t:"Por que contar combos",h:`
+<p>Quando um rival aposta, ele não tem “uma mão”: ele tem um <b>range</b>, o conjunto de todas as mãos que ele jogaria daquele jeito. Pensar em ranges é a primeira grande mudança entre o jogador recreativo e o profissional. O recreativo pergunta “ele tem AA?”. O profissional pergunta “de todas as mãos que ele joga assim, quantas me ganham e quantas eu ganho?”.</p>
+<p>Para responder isso, você precisa saber quantas vezes cada mão aparece. Essa contagem se chama <b>combos</b> (combinações). Não basta saber que o rival “pode ter AA ou AK”: AK aparece quase três vezes mais que AA no baralho, e isso muda completamente a decisão.</p>
+<p>Um baralho tem 52 cartas. O número de mãos iniciais diferentes de duas cartas é 52 × 51 / 2 = <b>1.326 combos</b>. A grade 13×13 que você vê no Laboratório agrupa esses 1.326 combos em 169 “tipos” de mão: 13 pares, 78 suited e 78 offsuit.</p>`},
+{t:"As três contas que você precisa decorar",h:`
+<p><b>Par (ex.: 99):</b> você escolhe 2 naipes entre 4. São 4 × 3 / 2 = <b>6 combos</b>: ♠♥, ♠♦, ♠♣, ♥♦, ♥♣, ♦♣.</p>
+<p><b>Suited (ex.: KQs):</b> as duas cartas do mesmo naipe. Há 4 naipes, então <b>4 combos</b>.</p>
+<p><b>Offsuit (ex.: KQo):</b> naipes diferentes. O K pode ter 4 naipes e a Q 3 naipes diferentes do K: 4 × 3 = <b>12 combos</b>.</p>
+<p>Somando suited e offsuit, qualquer mão sem par tem <b>16 combos</b>. Guarde a proporção: <b>par 6, suited 4, offsuit 12</b>.</p>
+${ex("Exemplo resolvido",`<p>O rival dá all-in e você acha que ele tem {AA, KK, AK}. Quantas vezes cada mão aparece?</p><table class="t"><tr><th>Mão</th><th>Combos</th><th>Fatia do range</th></tr><tr><td>AA</td><td>6</td><td>21%</td></tr><tr><td>KK</td><td>6</td><td>21%</td></tr><tr><td>AK</td><td>16</td><td>57%</td></tr><tr><td><b>Total</b></td><td>28</td><td>100%</td></tr></table><p>Mais da metade do range é AK. Com QQ você está atrás de AA e KK (cerca de 18% de equity) mas na frente de AK (cerca de 57%). Contra o range inteiro, a QQ tem cerca de 40%: bem mais do que o “ele sempre tem AA” da intuição sugere.</p>`)}
+${chk("quantos combos tem o range {TT+, AQs+}?","TT, JJ, QQ, KK, AA = 5 pares × 6 = 30. AKs e AQs = 2 × 4 = 8. Total: 38 combos.")}`},
+{t:"Blockers: as suas cartas mudam o range dele",h:`
+<p>As cartas que estão na sua mão (e no board) não podem estar na mão do rival. Isso se chama <b>remoção de cartas</b> ou efeito <b>blocker</b>.</p>
+<p>Com um Ás na mão, restam 3 Ases no baralho. O rival só pode ter AA de 3 × 2 / 2 = <b>3 combos</b> (eram 6). AK passa de 16 para 3 × 4 = <b>12</b>. Se você tem A e K, o AK dele cai para 3 × 3 = <b>9</b> e o AA e o KK para 3 cada.</p>
+${ex("Por que A5s é um blefe famoso",`<p>Você dá 3-bet com A♠5♠. O rival continua com {AA, KK, AK}. Sem blocker seriam 28 combos; com o seu Ás, AA cai para 3 e AK para 12: 3 + 6 + 12 = <b>21 combos</b>. Você removeu 25% das mãos que te pagam ou te dão 4-bet. Além disso, quando é pago, o A5s ainda faz flush e sequência baixa (wheel). Por isso ele aparece tanto nos ranges de 3-bet e de reshove.</p>`)}
+${warn(`<p>Contar blockers de forma isolada e esquecer o range todo. Um blocker muda alguns combos; ele não transforma uma decisão ruim em boa. Use como critério de desempate entre mãos parecidas.</p>`)}
+${pro(`<p>No river, antes de blefar, o reg pergunta: “minha mão bloqueia as mãos com que ele vai pagar, ou as mãos com que ele vai foldar?”. O blefe ideal bloqueia os calls (ex.: segurar um coração quando o flush é a mão que paga) e não bloqueia os folds.</p>`)}`},
+{t:"Resumo para levar",h:`
+${mesa(["Pense no range, não numa mão.","Par 6, suited 4, offsuit 12; AK inteiro 16.","Cada carta que você segura tira combos do rival: um Ás tira metade dos AA (6 → 3).","Use blockers para escolher blefes e para desempatar decisões parecidas."])}
+<p>Na prática, nas perguntas desta fase você vai contar combos de mãos, de ranges e com blockers. Faça a conta de cabeça antes de escolher: é exatamente o cálculo que você fará na mesa.</p>`}
+],refs:[REF.rl("combos blockers"),REF.gtw]};
+
+LES.w1l2={chapters:[
+{t:"O que é equity",h:`
+<p><b>Equity</b> é a parte do pote que é “sua” em média, se todas as cartas forem distribuídas até o river. Se você tem 60% de equity num pote de 100, a sua parte esperada é 60. Você nem sempre ganha 60: ganha 100 em 60% das vezes e 0 em 40%. A média de longo prazo é 60.</p>
+<p>No pré-flop, toda decisão de all-in é uma comparação entre a sua equity contra o range do rival e a equity que o preço exige. Por isso o profissional precisa ter de cabeça os confrontos típicos.</p>`},
+{t:"Os confrontos que você precisa saber",h:`
+<p>Números calculados pelo próprio app (simulação de 20 mil boards por par de mãos):</p>
+<table class="t"><tr><th>Confronto</th><th>Equity aproximada</th><th>Nome</th></tr>
+<tr><td>AA contra KK</td><td>82% contra 18%</td><td>Par maior contra par menor</td></tr>
+<tr><td>JJ contra T9s</td><td>82% contra 18%</td><td>Par contra duas cartas menores</td></tr>
+<tr><td>QQ contra AKo</td><td>57% contra 43%</td><td>“Coin flip”</td></tr>
+<tr><td>22 contra AKs</td><td>50% contra 50%</td><td>Par baixo contra overcards suited</td></tr>
+<tr><td>AKo contra AQo</td><td>74% contra 26%</td><td>Dominação (mesma carta, kicker melhor)</td></tr>
+<tr><td>AKo contra KQo</td><td>75% contra 25%</td><td>Dominação</td></tr>
+<tr><td>ATo contra KJo</td><td>60% contra 40%</td><td>Uma carta alta contra duas médias</td></tr>
+<tr><td>AA contra AKo</td><td>93% contra 7%</td><td>Par dominando</td></tr></table>
+<p>Três regras práticas saem dessa tabela:</p>
+<ol><li><b>Par contra par:</b> o maior tem cerca de 80%.</li><li><b>Par contra duas cartas maiores:</b> é quase cara ou coroa (50% a 57% para o par).</li><li><b>Dominação</b> é o pior cenário: a mão dominada fica com 25% a 30%.</li></ol>`},
+{t:"Equity contra um range",h:`
+<p>Na mesa você nunca enfrenta uma mão só. A equity contra um range é a <b>média ponderada pelos combos</b> das equities contra cada mão do range.</p>
+${ex("Exemplo resolvido",`<p>Você tem 88 e o rival dá shove com {AA, KK, QQ, AK, AQ}. Combos: pares 3 × 6 = 18; AK 16; AQ 16. Total 50.</p><p>88 tem cerca de 19% contra os pares maiores e cerca de 55% contra AK e AQ.</p><p>Equity = (18 × 19% + 32 × 55%) / 50 = (3,4 + 17,6) / 50 ≈ <b>42%</b>.</p><p>Se o rival tivesse um range mais largo, com A9, KQ e 77, a equity do 88 subiria bastante. É assim que o Laboratório calcula a equity de cada mão contra o range de Nash.</p>`)}
+${pro(`<p>O reg não tenta adivinhar a mão exata. Ele estima o range a partir da posição, do stack e do perfil do rival e pergunta: “a minha mão está na frente ou atrás da média desse range?”. Essa estimativa melhora com volume e revisão.</p>`)}
+${warn(`<p>Pensar “ele sempre tem AK quando dá all-in”. Ranges de shove com 10 bb no BTN têm mais de 40% das mãos, incluindo K8o e 54s. Subestimar a largura do range é o erro número um ao pagar all-ins.</p>`)}`},
+{t:"Equity bruta e equity realizada",h:`
+<p>A equity da tabela supõe que a mão vai até o river sem mais apostas. Com stacks fundos isso não acontece: você pode foldar no flop com uma mão que teria ganho. A parte da equity que você realmente leva se chama <b>equity realizada</b>.</p>
+<ul><li>Em posição você realiza mais que a sua equity bruta.</li><li>Fora de posição você realiza menos.</li><li>Mãos suited e conectadas realizam melhor que offsuit desconectadas.</li></ul>
+<p>Em all-in pré-flop não há decisões futuras, então equity bruta e realizada são iguais. É por isso que o push/fold é a parte do poker mais próxima de ser “resolvida” e a melhor para começar a estudar.</p>
+${mesa(["Par contra par: 80/20.","Par contra overcards: cerca de 50/50.","Dominado: 25–30%.","Contra range, faça a média pelos combos."])}`}
+],refs:[REF.rl("equity poker"),REF.gtw]};
+
+LES.w1l3={chapters:[
+{t:"Pot odds: o preço do call",h:`
+<p>Quando alguém aposta, você recebe um preço. <b>Pot odds</b> é a relação entre o que você paga e o que pode ganhar. A forma mais útil para a mesa é transformar isso direto em <b>equity necessária</b>:</p>
+<div class="formula">equity necessária = valor do call / pote final (incluindo o seu call)</div>
+${ex("Exemplo resolvido",`<p>Pote de 100, o rival aposta 50. Você paga 50. O pote final é 100 + 50 + 50 = 200. Equity necessária = 50 / 200 = <b>25%</b>.</p><p>Se você tem mais de 25% de chance de ganhar, pagar dá lucro no longo prazo.</p>`)}
+<p>Atalhos que os regs usam (sempre com o pote antes da aposta):</p>
+<table class="t"><tr><th>Aposta do rival</th><th>Equity necessária</th></tr><tr><td>25% do pote</td><td>16,7%</td></tr><tr><td>33% do pote</td><td>20%</td></tr><tr><td>50% do pote</td><td>25%</td></tr><tr><td>75% do pote</td><td>30%</td></tr><tr><td>100% do pote</td><td>33%</td></tr><tr><td>150% do pote</td><td>37,5%</td></tr><tr><td>200% do pote</td><td>40%</td></tr></table>
+${warn(`<p>Esquecer o seu próprio call no pote final. Com pote 100 e aposta 50, fazer 50 / 150 = 33% está errado; o certo é 50 / 200 = 25%.</p>`)}`},
+{t:"Valor esperado (EV)",h:`
+<p>O <b>EV</b> é o lucro médio de uma decisão se você repetisse a mesma situação infinitas vezes. Toda decisão boa de poker é a de maior EV.</p>
+<div class="formula">EV do call = (equity × o que você ganha) − (1 − equity) × o que você perde</div>
+${ex("Exemplo resolvido",`<p>Pote 100, aposta 50, você tem 30% de equity.</p><p>Ganhando, você leva 150 (100 do pote + 50 do rival). Perdendo, perde os 50 do call.</p><p>EV = 0,30 × 150 − 0,70 × 50 = 45 − 35 = <b>+10</b>.</p><p>Em mil repetições você ganharia cerca de 10.000 fichas com esse call, mesmo perdendo 700 das mil mãos.</p>`)}
+<p>A equity necessária é exatamente o ponto em que o EV é zero. Com 25% no exemplo acima: 0,25 × 150 − 0,75 × 50 = 37,5 − 37,5 = 0.</p>
+${pro(`<p>Os profissionais não ficam felizes por ganhar a mão nem tristes por perder. Eles medem se a decisão tinha EV positivo. É a base de todo o resto: GTO Wizard, solvers e ICM só calculam EV de formas mais sofisticadas.</p>`)}`},
+{t:"Pot odds em torneio: o preço do all-in",h:`
+<p>No push/fold a conta é a mesma. O rival dá all-in de S bb, você está no BB com 1 bb posto:</p>
+<div class="formula">equity necessária = (S − 1) / (2S + dinheiro morto)</div>
+<table class="t"><tr><th>Shove do SB (heads-up, sem ante)</th><th>Equity para o BB pagar</th></tr><tr><td>3 bb</td><td>33%</td></tr><tr><td>5 bb</td><td>40%</td></tr><tr><td>10 bb</td><td>45%</td></tr><tr><td>15 bb</td><td>47%</td></tr><tr><td>25 bb</td><td>48%</td></tr></table>
+<p>Quanto menor o shove, mais barato é pagar. Com 3 bb você precisa de apenas 33%: quase qualquer mão serve, porque até 72o tem cerca de 30% contra um range largo.</p>
+${chk("pote de 30, aposta de 30. Quanto de equity você precisa?","30 / (30 + 30 + 30) = 30 / 90 = 33%.")}
+${mesa(["Equity necessária = call / pote final com o seu call.","Meio pote: 25%. Pote: 33%.","EV = equity × ganho − (1 − equity) × perda.","No all-in: (S − 1) / (2S + morto)."])}`}
+],refs:[REF.rl("pot odds"),REF.gtw]};
+
+LES.w1l4={chapters:[
+{t:"Outs",h:`
+<p><b>Outs</b> são as cartas que transformam a sua mão na mais forte. Com um flush draw (4 cartas do mesmo naipe), restam 13 − 4 = <b>9 outs</b>.</p>
+<table class="t"><tr><th>Draw</th><th>Outs</th></tr><tr><td>Flush draw</td><td>9</td></tr><tr><td>Open-ended (sequência aberta dos dois lados, ex.: 8-7 em 6-5-x)</td><td>8</td></tr><tr><td>Gutshot (sequência por dentro)</td><td>4</td></tr><tr><td>Duas overcards</td><td>6</td></tr><tr><td>Flush draw + open-ended</td><td>15</td></tr><tr><td>Flush draw + gutshot</td><td>12</td></tr><tr><td>Par → trinca</td><td>2</td></tr></table>
+${warn(`<p>Contar outs “sujos”. Se você tem open-ended mas duas das cartas da sequência também completam um flush para o rival, esses outs não valem 100%. Desconte as cartas que completam a mão dele.</p>`)}`},
+{t:"Regra do 4 e do 2",h:`
+<p>Para converter outs em equity sem calculadora:</p>
+<div class="formula">Flop (2 cartas por vir): outs × 4 &nbsp;·&nbsp; Turn (1 carta por vir): outs × 2</div>
+<table class="t"><tr><th>Outs</th><th>Flop → river (regra)</th><th>Real</th><th>Turn → river (regra)</th><th>Real</th></tr>
+<tr><td>4</td><td>16%</td><td>16,5%</td><td>8%</td><td>8,7%</td></tr>
+<tr><td>8</td><td>32%</td><td>31,5%</td><td>16%</td><td>17,4%</td></tr>
+<tr><td>9</td><td>36%</td><td>35,0%</td><td>18%</td><td>19,6%</td></tr>
+<tr><td>12</td><td>48%</td><td>45,0%</td><td>24%</td><td>26,1%</td></tr>
+<tr><td>15</td><td>60%</td><td>54,1%</td><td>30%</td><td>32,6%</td></tr></table>
+<p>Com muitos outs a regra do 4 exagera. Para 12 ou mais outs, use “outs × 4 − (outs − 8)”: 15 outs viram 60 − 7 = 53%.</p>
+${warn(`<p>Usar a regra do 4 quando o rival vai apostar de novo no turn. Os 35% do flush draw só valem se você vir as duas cartas. Se o rival vai apostar no turn e você vai pagar, conte o preço das duas apostas.</p>`)}`},
+{t:"Implied odds e reverse implied odds",h:`
+<p><b>Implied odds</b> são as fichas que você espera ganhar depois de completar o draw. Elas permitem pagar mesmo sem as pot odds diretas.</p>
+${ex("Exemplo resolvido",`<p>No turn, pote 100, aposta 50. Você tem flush draw com 9 outs: cerca de 20% de equity. O preço exige 25%. Pelas pot odds, fold.</p><p>Mas se você acertar e o rival pagar mais uma aposta de 50 no river, você ganha 150 + 50 = 200 ao acertar. EV = 0,2 × 200 − 0,8 × 50 = 40 − 40 = 0. Com mais de 50 de implied odds, o call passa a ser lucrativo.</p>`)}
+<p><b>Reverse implied odds</b> são o oposto: você completa a mão e perde mais. Exemplo: completar um flush baixo quando o rival tem flush maior. Mãos como K2s e conectores pequenos offsuit sofrem muito com isso.</p>
+${pro(`<p>Em torneio, implied odds dependem do stack efetivo. Com 20 bb há pouco para ganhar depois, então draws devem ser jogados agressivamente (semi-blefe) ou foldados. Com 100 bb, o call com draw ganha valor.</p>`)}
+${mesa(["Conte os outs limpos.","Flop × 4, turn × 2.","Compare com a equity necessária.","Falta pouco? Pense nas implied odds e no stack efetivo."])}`}
+],refs:[REF.rl("outs implied odds"),REF.gtw]};
+
+LES.w1l5={chapters:[
+{t:"Fold equity: a segunda forma de ganhar",h:`
+<p>Quem aposta tem duas formas de ganhar: o rival folda (<b>fold equity</b>) ou você ganha no showdown (equity). Quem paga só tem a segunda. Essa assimetria explica por que agressão rende mais que passividade.</p>
+<div class="formula">EV da aposta = P(fold) × pote + P(call) × (equity × pote final − aposta)</div><p>O pote final inclui a sua aposta e o call do rival.</p>
+<p>A forma mais fácil de usar é o <b>blefe puro</b>: se você não tem equity nenhuma, a aposta só ganha quando o rival folda.</p>
+<div class="formula">fold necessário (alpha) = aposta / (pote + aposta)</div>
+${ex("Exemplo resolvido",`<p>Pote de 100. Você blefa 50. Alpha = 50 / 150 = <b>33%</b>. Se o rival folda mais que 1 vez a cada 3, o blefe dá lucro mesmo que nunca ganhe no showdown.</p><p>Com aposta de 100 (pote), alpha = 100 / 200 = 50%. Apostar maior exige mais fold.</p>`)}`},
+{t:"MDF: o outro lado da moeda",h:`
+<p>Se o rival consegue blefar com lucro quando você folda demais, quanto você precisa defender? É a <b>Minimum Defense Frequency (MDF)</b>:</p>
+<div class="formula">MDF = pote / (pote + aposta) = 1 − alpha</div>
+<table class="t"><tr><th>Aposta</th><th>Alpha (fold que o blefe precisa)</th><th>MDF (quanto você defende)</th></tr><tr><td>33% do pote</td><td>25%</td><td>75%</td></tr><tr><td>50%</td><td>33%</td><td>67%</td></tr><tr><td>75%</td><td>43%</td><td>57%</td></tr><tr><td>100%</td><td>50%</td><td>50%</td></tr><tr><td>200%</td><td>67%</td><td>33%</td></tr></table>
+${warn(`<p>Seguir o MDF cegamente. O MDF supõe que o rival blefa com frequência equilibrada. Contra quem quase nunca blefa, foldar mais que o MDF é o certo; contra quem blefa demais, defenda mais. O MDF também ignora que algumas mãos do seu range simplesmente não têm equity para continuar.</p>`)}`},
+{t:"Semi-blefe e push/fold",h:`
+<p>O <b>semi-blefe</b> junta as duas formas de ganhar: você aposta com um draw. Se o rival folda, ganha na hora; se paga, ainda tem os seus outs.</p>
+${ex("Exemplo resolvido",`<p>Flop, pote 20, stacks de 30. Você tem flush draw (35%). Dá all-in de 30. O rival folda 40% das vezes e, quando paga, você tem 35%.</p><p>EV = 0,4 × 20 + 0,6 × (0,35 × 80 − 30) = 8 + 0,6 × (28 − 30) = 8 − 1,2 = <b>+6,8</b>. Mesmo atrás quando pago, a fold equity torna o shove lucrativo.</p>`)}
+<p>O push/fold do Mundo 3 é exatamente isso: o shove da SB com 10 bb ganha quando a BB folda (cerca de 63% das vezes) e ainda tem equity quando ela paga. Por isso mãos como K9o são shove com 10 bb, mesmo estando atrás do range de call.</p>
+${pro(`<p>Os regs de torneio dizem “seja quem aposta, não quem paga”. É a fold equity: com stacks curtos, o primeiro a ir all-in tem a vantagem.</p>`)}
+${mesa(["Blefe puro precisa de fold = aposta / (pote + aposta).","Defenda cerca de pote / (pote + aposta), ajustando ao rival.","Semi-blefe: fold equity + outs.","Stack curto: quem dá shove primeiro tem vantagem."])}`}
+],refs:[REF.rl("fold equity"),REF.gtw,REF.gto]};
+
+LES.w1b={chapters:[{t:"Revisão do Mundo 1",h:`
+<p>O chefe mistura todos os temas do mundo. Antes de começar, confira as fórmulas:</p>
+<table class="t"><tr><th>Conceito</th><th>Fórmula</th></tr>
+<tr><td>Combos</td><td>Par 6, suited 4, offsuit 12; com um blocker o par cai para 3</td></tr>
+<tr><td>Equity necessária</td><td>call / pote final com o seu call</td></tr>
+<tr><td>EV do call</td><td>equity × ganho − (1 − equity) × call</td></tr>
+<tr><td>Outs</td><td>flop × 4, turn × 2</td></tr>
+<tr><td>Blefe puro (alpha)</td><td>aposta / (pote + aposta)</td></tr>
+<tr><td>MDF</td><td>pote / (pote + aposta)</td></tr></table>
+<p>Faça cada conta de cabeça antes de olhar as opções.</p>`}],refs:[REF.rlc]};
+
+/* ================= MUNDO 2 ================= */
+LES.w2l1={chapters:[
+{t:"Torneio não é cash game",h:`
+<p>No cash game as fichas são dinheiro e os blinds nunca mudam. No torneio:</p>
+<ol><li><b>Os blinds sobem.</b> Um stack de 100 bb vira 20 bb em algumas horas se você não ganhar potes.</li><li><b>As fichas não são dinheiro.</b> Ganhar fichas não aumenta o seu prêmio na mesma proporção (tema do Mundo 5, ICM).</li><li><b>Você não pode recomprar</b> (a partir do fim do registro). Ser eliminado custa todo o valor futuro do torneio.</li></ol>
+<p>Por isso a estratégia muda com a <b>profundidade do stack</b> e com a <b>fase do torneio</b>. Um profissional de torneio é um especialista em adaptar a estratégia a essas duas variáveis.</p>`},
+{t:"Fases do torneio",h:`
+<table class="t"><tr><th>Fase</th><th>Stacks típicos</th><th>Foco</th></tr>
+<tr><td>Início</td><td>100 bb ou mais</td><td>Jogo pós-flop, explorar jogadores fracos, sem riscos desnecessários</td></tr>
+<tr><td>Meio</td><td>25–60 bb</td><td>Abrir e roubar blinds, 3-bet, reshove; os antes deixam o pote maior</td></tr>
+<tr><td>Pré-bolha e bolha</td><td>10–40 bb</td><td>ICM: stacks grandes pressionam, médios se protegem</td></tr>
+<tr><td>Pós-bolha (ITM)</td><td>Variados</td><td>Onda de all-ins dos shorts; acumular para a mesa final</td></tr>
+<tr><td>Mesa final</td><td>Variados</td><td>ICM máximo em cada salto de prêmio</td></tr>
+<tr><td>Heads-up</td><td>Variados</td><td>Agressão máxima, ICM quase some</td></tr></table>
+${pro(`<p>Os regs de MTT dizem que o torneio se ganha no meio e no fim, mas se perde no início. Sem riscos idiotas com 100 bb, e máxima atenção quando os stacks ficam entre 10 e 40 bb, onde está a maior parte das decisões de alto valor.</p>`)}`},
+{t:"Stack em bb, M e ante",h:`
+<p>Conte o stack sempre em big blinds. 30.000 fichas com blinds 500/1.000 são <b>30 bb</b>.</p>
+<p><b>M de Harrington</b> mede quantas rodadas você sobrevive sem jogar:</p>
+<div class="formula">M = stack / (SB + BB + total de antes)</div>
+<p>Com <b>BB ante</b> (o formato padrão hoje: o BB paga um ante do tamanho do big blind para a mesa toda), uma rodada custa 0,5 + 1 + 1 = 2,5 bb. Então <b>M = bb / 2,5</b>. Com 25 bb, M = 10.</p>
+<table class="t"><tr><th>Zona</th><th>M</th><th>Estratégia</th></tr><tr><td>Verde</td><td>20 ou mais</td><td>Jogo completo: abrir, pagar, 3-bet, pós-flop</td></tr><tr><td>Amarela</td><td>10 a 20</td><td>Menos especulação, mais reshove</td></tr><tr><td>Laranja</td><td>6 a 10</td><td>Open-shove e reshove, quase nada de pós-flop</td></tr><tr><td>Vermelha</td><td>abaixo de 6</td><td>Push/fold puro e largo</td></tr></table>
+${ex("Exemplo resolvido",`<p>Blinds 1.000/2.000, ante de 250 em 9 jogadores. Seu stack: 36.000.</p><p>Custo da rodada = 1.000 + 2.000 + 9 × 250 = 5.250. M = 36.000 / 5.250 = <b>6,9</b>, zona laranja. Em bb: 18 bb. Você está no limite entre abrir pequeno e dar shove.</p>`)}
+${warn(`<p>Pensar que o M baixo pede esperar AA. É o contrário: com M baixo cada rodada leva uma parte grande do stack, então você precisa usar a fold equity antes que ela acabe.</p>`)}
+${mesa(["Converta tudo para bb.","Com BB ante, M ≈ bb / 2,5.","Abaixo de 10–12 bb: shove ou fold.","Ante = mais dinheiro morto = roubar mais."])}`}
+],refs:[REF.rl("estrutura de torneio"),REF.rlc]};
+
+LES.w2l2={chapters:[
+{t:"Por que abrir com raise",h:`
+<p>Ser o primeiro a entrar no pote com raise (<b>RFI</b>, raise first in) dá duas formas de ganhar: todos foldam e você leva o dinheiro morto, ou você joga o pote com a iniciativa. O <b>limp</b> (só pagar o BB) abre mão da fold equity e deixa o BB ver flop de graça, por isso quase não é usado fora do SB.</p>
+<p>Com BB ante, o pote começa com 2,5 bb. Um open de 2,2 bb do BTN arrisca 2,2 para ganhar 2,5. Ele só precisa funcionar 2,2 / 4,7 = <b>47%</b> das vezes para lucrar só com o fold, sem contar o pós-flop.</p>`},
+{t:"Ranges por posição",h:`
+<p>A posição define o range por dois motivos: quantos jogadores ainda vão agir (risco de alguém ter mão forte) e se você terá posição no pós-flop.</p>
+<table class="t"><tr><th>Posição (9-max, ante, 40 bb+)</th><th>Range aproximado de abertura</th><th>Exemplos de mãos de fronteira</th></tr>
+<tr><td>UTG / UTG+1</td><td>cerca de 15–18%</td><td>A9s, KTs, QJs, 66, AJo</td></tr>
+<tr><td>MP / LJ</td><td>cerca de 18–24%</td><td>A5s–A2s, K9s, T9s, 55, ATo, KQo</td></tr>
+<tr><td>HJ</td><td>cerca de 24–28%</td><td>Q9s, 98s, 44, A9o, KJo</td></tr>
+<tr><td>CO</td><td>cerca de 28–35%</td><td>K8s, 87s, 33, A8o, QJo</td></tr>
+<tr><td>BTN</td><td>cerca de 40–55%</td><td>Kxs inteiro, 65s, 22, A2o, K9o, J9o</td></tr></table>
+<p>Os valores exatos variam com o tamanho do ante, o stack e o solver usado. O formato é sempre o mesmo: o range dobra ou triplica do UTG para o BTN.</p>
+${warn(`<p>Abrir ases offsuit fracos (A7o, A5o) das primeiras posições. Contra quem continua, eles são dominados (AJ, AQ, AK). Uma suited conectada como 98s ganha potes maiores quando acerta e perde menos quando erra.</p>`)}`},
+{t:"Tamanho do open",h:`
+<ul><li><b>Online com ante:</b> 2,0 a 2,3 bb em quase todas as posições.</li><li><b>Ao vivo:</b> 2,5 a 3 bb é comum, porque os rivais pagam mais.</li><li><b>SB contra BB:</b> raise maior (2,5 a 3,5 bb) ou limp com parte do range, porque o SB joga fora de posição.</li><li><b>Stacks entre 15 e 25 bb:</b> opens menores (2 bb ou min-raise) e parte do range vira shove direto.</li></ul>
+${pro(`<p>Os regs abrem pequeno porque o objetivo principal é o dinheiro morto. Arriscar 2 bb ou 3 bb para ganhar os mesmos 2,5 bb muda muito o break-even: 2 / 4,5 = 44% contra 3 / 5,5 = 55%.</p>`)}
+${ex("Exemplo resolvido",`<p>Você está no CO com 40 bb e K9s. Folda até você. Com 5 jogadores já fora, só restam BTN, SB e BB. K9s está dentro do range de CO (cerca de 30%). Open de 2,2 bb.</p><p>Mesma mão no UTG: fold. Com 8 jogadores atrás, K9s fica dominado por KQ, KJ, KT e AK com frequência.</p>`)}`},
+{t:"Ajustes explorativos",h:`
+<p>Os ranges acima são a base. Os ajustes vêm dos jogadores atrás de você:</p>
+<ul><li><b>Blinds que foldam muito:</b> abra mais do BTN e do CO.</li><li><b>BB que defende tudo e joga mal:</b> abra mãos com boa jogabilidade e aposte valor no pós-flop.</li><li><b>Jogador agressivo que dá muito 3-bet atrás:</b> abra menos lixo e prepare 4-bets com mãos fortes e alguns blefes com blockers (A5s).</li><li><b>Short stack atrás que dá reshove muito:</b> evite abrir mãos que não aguentam pagar o all-in dele.</li></ul>
+${mesa(["Quantos jogadores ainda falam?","Terei posição no pós-flop?","Quem está nos blinds e como joga?","Open de 2–2,3 bb; com 20 bb, pense em shove."])}`}
+],refs:[REF.rl("ranges de abertura MTT"),REF.gtw]};
+
+LES.w2l3={chapters:[
+{t:"O preço do BB",h:`
+<p>O BB é a única posição que já colocou 1 bb (e muitas vezes o ante). Contra um roubo, ele recebe o melhor preço da mesa.</p>
+${ex("Exemplo resolvido",`<p>Blinds 0,5/1 com BB ante (1 bb). O BTN abre 2,2 bb e o SB folda.</p><p>Você paga 2,2 − 1 = <b>1,2 bb</b>. O pote final fica 0,5 + 2,2 + 2,2 + 1 = <b>5,9 bb</b>. Equity necessária = 1,2 / 5,9 = <b>20%</b>.</p><p>Contra um range de BTN de 45%, até mãos como 94s, T6o e 53s têm mais de 30% de equity. O preço permite defender cerca de 60% ou mais das mãos.</p>`)}
+<table class="t"><tr><th>Open (com BB ante)</th><th>Call</th><th>Pote final</th><th>Equity necessária</th></tr><tr><td>2 bb</td><td>1</td><td>5,5</td><td>18%</td></tr><tr><td>2,2 bb</td><td>1,2</td><td>5,9</td><td>20%</td></tr><tr><td>2,5 bb</td><td>1,5</td><td>6,5</td><td>23%</td></tr><tr><td>3 bb</td><td>2</td><td>7,5</td><td>27%</td></tr></table>`},
+{t:"Equity bruta não é tudo",h:`
+<p>O BB joga <b>fora de posição</b> em todo o pós-flop. Isso significa realizar menos equity que a bruta. Uma mão com 35% de equity pode realizar só 25% porque você terá de foldar no flop várias vezes em que ainda estaria na frente.</p>
+<ul><li><b>Suited</b> realiza bem: faz flush draws que continuam em várias ruas.</li><li><b>Conectadas</b> fazem sequências e draws.</li><li><b>Offsuit desconectadas</b> (T3o, 84o) realizam muito mal e foldam mesmo com preço bom.</li><li><b>Cartas altas offsuit</b> (K7o, Q8o) defendem contra posições tardias, mas sofrem dominação contra UTG.</li></ul>
+${warn(`<p>Defender o BB contra o UTG como se fosse contra o BTN. O preço é parecido, mas a sua equity contra um range de 15% é bem menor.</p>`)}`},
+{t:"Quando 3-betar do BB",h:`
+<p>Uma parte da defesa vira <b>3-bet</b>:</p>
+<ul><li><b>Por valor:</b> AA–TT, AK, AQ e mãos fortes que querem pote grande.</li><li><b>Como blefe:</b> mãos com blockers e jogabilidade, como A5s–A2s, K9s, Q9s, J9s. Elas tiram combos de continuação do rival e têm equity quando pagas.</li><li><b>Com 20–30 bb:</b> o 3-bet muitas vezes é all-in (reshove), tema da próxima fase.</li></ul>
+${pro(`<p>O BB é o “xerife” da mesa: se ele defende pouco, todos roubam com qualquer mão. Os regs defendem muito e fazem a sua parte para que o roubo tenha custo.</p>`)}
+${mesa(["Call = open − 1; pote = 0,5 + 2 × open + ante.","Contra roubo de BTN com BB ante, defenda muito.","Suited e conectadas primeiro; offsuit desconectadas foldam.","Contra o UTG, aperte bastante."])}`}
+],refs:[REF.bbw,REF.rl("defesa do big blind")]};
+
+LES.w2l4={chapters:[
+{t:"3-bet e 4-bet",h:`
+<p>O <b>3-bet</b> é o re-raise sobre um open. O <b>4-bet</b> é o re-raise sobre o 3-bet. Cada nível representa um range mais forte.</p>
+<ul><li><b>Tamanho:</b> em posição cerca de 3× o open; fora de posição cerca de 4× (BB contra BTN: 9–11 bb contra open de 2,2–2,5).</li><li><b>Linear (merged):</b> as melhores mãos até um ponto (AQ, AJs, KQs, TT). Bom contra quem paga muito.</li><li><b>Polarizado:</b> mãos muito fortes e blefes, pagando com as médias. Bom contra quem folda ou dá 4-bet muito.</li></ul>
+${ex("Exemplo resolvido",`<p>BTN abre 2,2 e você tem A4s no SB com 50 bb. A4s é fraco para pagar fora de posição, mas bom para 3-bet: bloqueia AA, AK, AQ e tem equity quando pago. 3-bet para cerca de 9,5 bb. Se o BTN der 4-bet, fold.</p>`)}`},
+{t:"Reshove: a arma dos 12 aos 25 bb",h:`
+<p>Entre 12 e 25 bb, o 3-bet normal compromete grande parte do stack. Então a resposta padrão a um open vira <b>all-in</b> ou <b>fold</b>.</p>
+<p>O reshove funciona porque o abridor já colocou fichas e tem um range largo (especialmente no CO e no BTN). Ele precisa pagar o all-in com uma parte pequena desse range e folda o resto.</p>
+${ex("Exemplo resolvido",`<p>O CO abre 2,2 bb. Você está no BTN com 18 bb. Dinheiro morto: SB 0,5 + BB 1 + ante 1 + 2,2 = 4,7 bb.</p><p>Como blefe puro, você precisa de fold = 18 / (18 + 4,7) = <b>79%</b>.</p><p>O CO abre cerca de 30% e paga um all-in de 18 bb com algo como 77+, ATs+, AJo+, KQs: 104 combos, cerca de 8% das mãos. Ele folda 1 − 8/30 = 73% do range de open. Um pouco abaixo do break-even sem equity; com a equity quando pago (A5s contra AJ tem cerca de 30%), o shove fica lucrativo.</p>`)}
+<table class="t"><tr><th>Seu stack</th><th>Fold necessário (blefe puro, 4,7 bb mortos)</th></tr><tr><td>12 bb</td><td>72%</td></tr><tr><td>15 bb</td><td>76%</td></tr><tr><td>20 bb</td><td>81%</td></tr><tr><td>25 bb</td><td>84%</td></tr></table>`},
+{t:"Que mãos reshovar",h:`
+<ul><li><b>Por valor:</b> pares médios e altos (77+), AQ+, AJs. Querem ser pagos.</li><li><b>As melhores mãos de reshove de fronteira:</b> Ax suited (A5s, A8s), KQ, KJs, QJs, pares pequenos com 12–15 bb. Elas bloqueiam ou têm equity razoável.</li><li><b>Evite reshove com</b> mãos muito fracas e sem blockers (J7o, 96s) e com stacks acima de 25 bb, onde o risco é grande demais para o dinheiro morto.</li><li><b>Contra o UTG</b> o range é forte e folda pouco: reshove só por valor.</li></ul>
+${warn(`<p>Pagar o open com 15 bb fora de posição (flat) e depois foldar no flop. Com stack curto, o flat queima fichas e desperdiça fold equity. O reshove é quase sempre melhor que o flat abaixo de 20 bb.</p>`)}
+${pro(`<p>Os regs observam a frequência de open do rival. Contra quem abre 50% no BTN, o reshove fica muito mais largo. Contra quem abre 20% (nit), ele aperta.</p>`)}
+${mesa(["Quem abriu e com que range?","Dinheiro morto + seu stack: qual fold preciso?","Minha mão bloqueia o range de call?","Acima de 25 bb: 3-bet normal, não shove."])}`}
+],refs:[REF.rl("reshove 3bet shove"),REF.gtw]};
+
+LES.w2b={chapters:[{t:"Revisão do Mundo 2",h:`
+<table class="t"><tr><th>Tema</th><th>O que lembrar</th></tr>
+<tr><td>Estrutura</td><td>Tudo em bb; M ≈ bb / 2,5 com BB ante</td></tr>
+<tr><td>Open</td><td>Range cresce do UTG (cerca de 15%) ao BTN (40%+); tamanho 2–2,3 bb</td></tr>
+<tr><td>Defesa do BB</td><td>(open − 1) / (0,5 + 2 × open + ante): contra 2,2 é 20%</td></tr>
+<tr><td>3-bet</td><td>3× em posição, 4× fora; linear contra quem paga, polarizado contra quem folda</td></tr>
+<tr><td>Reshove</td><td>12–25 bb; fold necessário = stack / (stack + dinheiro morto)</td></tr></table>`}],refs:[REF.rlc]};
+
+</script>
+<script>
+/* ================= MUNDO 3: push/fold heads-up ================= */
+const hk=h=>{const a=RNK.indexOf(h[0]),b=RNK.indexOf(h[1]);if(a===b)return a*13+a;return h[2]==="s"?a*13+b:b*13+a};
+/* maior stack (a partir de 3) em que a ação ainda é +EV de forma contínua */
+function maxS(sp,h){const k=hk(h),mx=MAXS[sp.table];let s=3,last=0;for(;s<=mx;s++){if(spotDiff({...sp,S:s},k)>0)last=s;else break}return last}
+function thrTable(sp,hands,act){
+  return `<table class="t"><tr><th>Mão</th><th>${act} até</th></tr>${hands.map(h=>{const m=maxS(sp,h);return `<tr><td>${h}</td><td>${m===0?"nunca (fold já com 3 bb)":m>=MAXS[sp.table]?"sempre (até "+MAXS[sp.table]+" bb ou mais)":m+" bb"}</td></tr>`}).join("")}</table>`;
+}
+const huRow=ss=>`<table class="t"><tr><th>Stack</th><th>SB shove</th><th>BB call</th><th>BB precisa de</th></tr>${ss.map(s=>`<tr><td>${s} bb</td><td>${f1(DATA.hu.S[s].pp[0])}%</td><td>${f1(DATA.hu.S[s].cp["0,1"])}%</td><td>${Math.round((s-1)/(2*s)*100)}%</td></tr>`).join("")}</table>`;
+const SBP={table:"hu",t:"push",i:0},BBC={table:"hu",t:"call",i:0,j:1};
+
+LES.w3l1={chapters:[
+{t:"Por que push/fold",h:()=>`
+<p>Com stack curto, o poker vira um jogo de uma decisão: <b>all-in ou fold</b>. Abrir com raise e foldar a um re-raise desperdiça uma parte grande do stack, e pagar para ver flop com 6 bb quase sempre termina em all-in de qualquer forma.</p>
+<p>Quando cada jogador só tem duas opções (shove ou fold para quem age primeiro; call ou fold para quem responde), dá para calcular a estratégia perfeita. Essa estratégia é o <b>equilíbrio de Nash</b>: o par de ranges em que nenhum dos dois ganha mudando sozinho. É o mesmo princípio que o GTO Wizard e os outros solvers usam; aqui ele é resolvido exatamente para o push/fold heads-up.</p>
+<p>Os números deste mundo são <b>chip EV</b>: supõem que cada ficha vale o mesmo. É a base de todo o push/fold. O ICM (Mundo 5) aperta esses ranges perto da bolha e da mesa final.</p>`},
+{t:"Como o SB pensa",h:()=>`
+<p>Com a ação foldada até o SB, ele tem 0,5 bb no pote, o BB tem 1 bb. Foldar custa 0,5 bb. Dar shove tem dois resultados:</p>
+<ol><li><b>O BB folda:</b> o SB ganha 1 bb (o blind dele).</li><li><b>O BB paga:</b> vira um all-in em que o SB tem a equity da mão contra o range de call do BB.</li></ol>
+<div class="formula">EV(shove) = P(fold) × 1 + P(call) × (equity × 2S − S)</div>
+${ex("Exemplo resolvido: K9o com 5 bb",`<p>Com 5 bb o BB paga ${f1(DATA.hu.S[5].cp["0,1"])}% das mãos. Ele folda os outros ${f1(100-DATA.hu.S[5].cp["0,1"])}%, e o SB ganha 1 bb nessas vezes.</p><p>Quando é pago, o K9o tem cerca de ${(()=>{const fc=DATA.hu.S[5].cp["0,1"]/100,ev=DATA.hu.S[5].pe[0][hk("K9o")]/1000;return Math.round(((ev-(1-fc))/fc+5)/10*100)})()}% contra o range de call. Ganhar dá +5 bb, perder dá −5.</p><p>O resultado: o shove vale ${sg(spotDiff({...SBP,S:5},hk("K9o")))} bb a mais que o fold. Shove.</p>`)}
+<p>Repare: mesmo atrás quando é pago, o shove ganha, porque a fold equity paga a conta. É o efeito mostrado no Mundo 1.</p>`},
+{t:"Os ranges de 3 a 8 bb",h:()=>`
+${huRow([3,4,5,6,7,8])}
+<p>Com 3 a 8 bb, o SB empurra a <b>maioria das mãos</b>. Até onde vai cada tipo de mão:</p>
+${thrTable(SBP,["A2o","K2o","Q5o","J7o","T8o","96s","54s","72o","32o"],"Shove")}
+<p>Padrões que você deve tirar da tabela:</p>
+<ul><li><b>Qualquer Ás e qualquer par</b> são shove em todos os stacks deste mundo.</li><li><b>Qualquer Rei</b> é shove até stacks bem curtos e médios.</li><li><b>Suited</b> sempre vai mais longe que a offsuit da mesma altura.</li><li><b>Cartas conectadas</b> (T9, 87) valem mais que desconectadas (T5, 83), porque fazem mais sequências.</li></ul>`},
+{t:"Ajustes explorativos e resumo",h:()=>`
+<p>O equilíbrio supõe que o BB paga corretamente. Contra rivais reais:</p>
+<ul><li><b>BB que paga pouco (nit):</b> dê shove com ainda mais mãos. A fold equity sobe.</li><li><b>BB que paga demais (calling station):</b> aperte o shove com mãos que vão mal quando pagas (offsuit baixas e desconectadas) e mantenha Ases, pares e Reis.</li></ul>
+${warn(`<p>Limpar com 5 bb “para ver o flop barato”. O limp abre mão da fold equity e deixa o BB dar all-in com o range inteiro. Com menos de 10 bb no SB, push/fold é o padrão.</p>`)}
+${pro(`<p>Os regs não decoram 169 mãos por stack. Eles decoram categorias (“todo Ás, todo par, todo Rei até 10 bb, suited conectadas até X”) e usam o trainer para ajustar as fronteiras. É o que as perguntas desta fase treinam.</p>`)}
+${mesa(["Quantas bb efetivas?","Minha mão é Ás, par, Rei ou suited conectada?","Com 3–6 bb: shove quase tudo.","Rival paga pouco? Mais largo. Paga muito? Menos lixo."])}`}
+],refs:[REF.rl("push fold"),REF.gtwapp],ex:()=>({table:"hu",t:"push",i:0,lo:6,hi:6})};
+
+LES.w3l2={chapters:[
+{t:"O lado de quem paga",h:()=>`
+<p>O BB enfrenta um shove de S bb. Ele já pôs 1 bb. Pagar custa S − 1 e o pote final é 2S. A equity necessária é:</p>
+<div class="formula">equity necessária = (S − 1) / 2S</div>
+${huRow([3,4,5,6,7,8])}
+<p>Com 3 bb você só precisa de 33%. Mesmo a pior mão do baralho (32o) tem cerca de 30% contra um range largo. Por isso o BB paga quase tudo nos stacks menores.</p>`},
+{t:"O conceito do gap",h:()=>`
+<p>Repare que, em todos os stacks, a BB paga <b>menos mãos</b> do que a SB empurra. É o <b>gap concept</b> (David Sklansky): é preciso uma mão melhor para pagar um all-in do que para dar all-in, porque quem paga não tem fold equity.</p>
+${ex("Exemplo resolvido: Q7o com 6 bb",`<p>A SB empurra ${f1(DATA.hu.S[6].pp[0])}% das mãos com 6 bb. Q7o tem cerca de ${Math.round((DATA.hu.S[6].ce["0,1"][hk("Q7o")]/1000+6)/12*100)}% contra esse range.</p><p>Equity necessária: (6 − 1) / 12 = 42%.</p><p>Call vale ${sg(spotDiff({...BBC,S:6},hk("Q7o")))} bb em relação ao fold.</p>`)}
+${thrTable(BBC,["A2o","K5o","Q7o","J8o","T9s","87s","65s","22","94o"],"Call")}`},
+{t:"Ajustes e resumo",h:()=>`
+<ul><li><b>SB que empurra largo demais:</b> pague mais largo; cartas altas ganham valor.</li><li><b>SB que só empurra mãos fortes:</b> aperte. Contra um range forte, Reis e Damas offsuit perdem muito valor.</li></ul>
+${warn(`<p>Foldar um Ás fraco contra um shove de 4 bb “porque ele pode ter um Ás maior”. Com 4 bb você precisa de 37,5% e A2o tem mais de 50% contra o range de shove largo.</p>`)}
+${pro(`<p>Contra um shove muito curto, os regs perguntam “tenho alguma razão para foldar?” em vez de “tenho razão para pagar?”. O preço manda.</p>`)}
+${mesa(["Equity necessária = (S − 1) / 2S.","Pague menos que o SB empurra (gap concept).","Ases e pares pagam quase sempre até 8 bb.","Ajuste à largura real do shove."])}`}
+],refs:[REF.rl("calling ranges all in"),REF.gtwapp],ex:()=>({table:"hu",t:"call",i:0,j:1,lo:6,hi:6})};
+
+LES.w3l3={chapters:[
+{t:"De 9 a 15 bb",h:()=>`
+${huRow([9,10,12,15])}
+<p>Com mais fichas, o shove arrisca mais para ganhar o mesmo 1 bb, e o BB precisa de mais equity para pagar (45% a 47%). As duas coisas fecham os ranges, e as mãos de fronteira passam a pesar.</p>
+${thrTable(SBP,["K5o","Q8o","J9o","T8s","86s","54s","A2o","22"],"Shove")}`},
+{t:"Por que mãos médias viram fold",h:()=>`
+<p>Com 12 bb, uma mão como J7o perde fold equity (o BB paga ${f1(DATA.hu.S[12].cp["0,1"])}%) e, quando é paga, enfrenta um range com muitos Ases, Reis e pares: equity baixa. O shove fica negativo.</p>
+<p>Pares pequenos e Ases continuam: eles têm equity razoável mesmo quando pagos (um par baixo tem cerca de 50% contra duas cartas altas).</p>
+${ex("Exemplo resolvido: 76s com 12 bb",`<p>${explainSpot({...SBP,S:12},hk("76s"))}</p>`)}`},
+{t:"Do lado do BB e resumo",h:()=>`
+${thrTable(BBC,["A7o","KTo","QJo","JTs","55","K9s"],"Call")}
+<p>Acima de 12 bb, a estratégia real deixa de ser só shove: o SB também mistura limp e min-raise, e o BB pode responder com raise. Os ranges de shove continuam sendo a sua estratégia de base e um ótimo piso.</p>
+${pro(`<p>Com 10–15 bb os regs pensam em quanto a mão sofre quando paga. A5s é shove confortável; K7o é shove em alguns stacks, mas é das primeiras a sair quando o rival paga muito.</p>`)}
+${mesa(["SB ~ 45–60% das mãos.","BB paga ~ 30–40%.","Ás, par e Rei bom: shove.","Offsuit baixa desconectada: fold."])}`}
+],refs:[REF.rl("short stack 10bb"),REF.gtwapp],ex:()=>({table:"hu",t:"push",i:0,lo:12,hi:12})};
+
+LES.w3l4={chapters:[
+{t:"De 16 a 25 bb",h:()=>`
+${huRow([16,18,20,25])}
+<p>Com 25 bb a SB ainda empurra ${f1(DATA.hu.S[25].pp[0])}% das mãos e a BB paga só ${f1(DATA.hu.S[25].cp["0,1"])}%. Mesmo com stack maior, a fold equity sustenta o shove de um terço das mãos.</p>
+<p>Atenção: aqui o shove é um <b>teto</b>, não o melhor plano. Com esse stack os solvers combinam open pequeno, limp e shove, porque arriscar 25 bb para ganhar 1 bb é ineficiente com mãos que podem jogar pós-flop.</p>`},
+{t:"Mãos que mais sofrem",h:()=>`
+${thrTable(SBP,["A5o","K9o","QTo","JTs","98s","66"],"Shove")}
+<p>Repare como Ases offsuit fracos e Reis médios param de ser shove entre 15 e 25 bb. Pares médios continuam lucrativos: são as mãos com melhor equity quando pagas.</p>
+${ex("Exemplo resolvido: BB com ATo contra shove de 20 bb",`<p>${explainSpot({...BBC,S:20},hk("ATo"))}</p>`)}`},
+{t:"Resumo do mundo",h:()=>`
+<table class="t"><tr><th>Stack</th><th>SB empurra</th><th>BB paga</th></tr>${[3,5,8,10,12,15,20,25].map(s=>`<tr><td>${s} bb</td><td>${f1(DATA.hu.S[s].pp[0])}%</td><td>${f1(DATA.hu.S[s].cp["0,1"])}%</td></tr>`).join("")}</table>
+${mesa(["Fold equity é a razão do shove.","Equity necessária é a razão do call.","O shove fica mais fechado a cada bb.","Acima de 15 bb, o shove é base; o jogo real mistura opens."])}`}
+],refs:[REF.rl("heads up push fold"),REF.gtwapp],ex:()=>({table:"hu",t:"call",i:0,j:1,lo:20,hi:20})};
+
+LES.w3b={chapters:[{t:"Revisão do Mundo 3",h:()=>`
+<p>Dez spots heads-up de 3 a 25 bb, nas duas posições. Lembre:</p>
+${huRow([3,5,10,15,20,25])}
+<p>SB: pense em fold equity. BB: pense em equity necessária.</p>`}],refs:[REF.gtwapp]};
+
+/* ================= MUNDO 4: mesa cheia ================= */
+const nineRow=ss=>`<table class="t"><tr><th>Posição</th>${ss.map(s=>`<th>${s} bb</th>`).join("")}</tr>${POS.nine.slice(0,8).map((p,i)=>`<tr><td>${p}</td>${ss.map(s=>`<td>${f1(DATA.nine.S[s].pp[i])}%</td>`).join("")}</tr>`).join("")}</table>`;
+const sixRow=ss=>`<table class="t"><tr><th>Posição</th>${ss.map(s=>`<th>${s} bb</th>`).join("")}</tr>${POS.six.slice(0,5).map((p,i)=>`<tr><td>${p}</td>${ss.map(s=>`<td>${f1(DATA.six.S[s].pp[i])}%</td>`).join("")}</tr>`).join("")}</table>`;
+function allFold(t,S,i){const d=DATA[t];let p=1;for(let j=i+1;j<d.N;j++)p*=1-d.S[S].cp[i+","+j]/100;return p}
+
+LES.w4l1={chapters:[
+{t:"Mais gente para acordar",h:()=>`
+<p>Em mesa cheia, quem dá shove precisa passar por <b>todos os jogadores atrás</b>. Cada um tem uma chance de acordar com uma mão que paga. A chance de todos foldarem é o produto das chances individuais.</p>
+${ex("Exemplo resolvido: BTN com 10 bb em 9-max",`<p>Atrás do BTN só estão o SB e o BB. Pelo solver, todos foldam ao shove do BTN em <b>${pc0(allFold("nine",10,6))}</b> das vezes. Do CO, que tem também o BTN atrás, cai para ${pc0(allFold("nine",10,5))}. Do UTG, com 8 jogadores atrás, para ${pc0(allFold("nine",10,0))}.</p>`)}
+<p>As mesas de 6-max e 9-max deste app usam <b>ante de 0,1 bb por jogador</b>. Com 9 jogadores, isso soma 0,9 bb ao pote: há 2,4 bb de dinheiro morto para roubar.</p>
+${nineRow([5,8,10,15,20])}`},
+{t:"BTN e CO",h:()=>`
+<p>O BTN e o CO são as posições de roubo. Com 10 bb, o BTN empurra cerca de ${f1(DATA.nine.S[10].pp[6])}% e o CO ${f1(DATA.nine.S[10].pp[5])}%.</p>
+${thrTable({table:"nine",t:"push",i:6},["K7o","Q9o","J9s","T8s","A2o","22","K2s"],"BTN shove")}
+${thrTable({table:"nine",t:"push",i:5},["K9o","QTo","J9s","A4o","33"],"CO shove")}
+${warn(`<p>Usar o range heads-up no BTN. Com dois jogadores atrás, o range do BTN é bem mais fechado que o da SB heads-up no mesmo stack.</p>`)}`},
+{t:"Limites do modelo e resumo",h:()=>`
+<p>Este solver usa a <b>aproximação de chamador único</b>: só o primeiro a pagar entra na conta, sem overcalls e sem remoção de cartas. Os ranges reais de mesa cheia ficam um pouco mais fechados, e o ICM aperta mais na bolha. Use os números como base, não como lei.</p>
+${pro(`<p>Os regs olham para os stacks atrás antes de dar shove no BTN. Um BB com 60 bb que paga leve corta o seu range; um BB com 8 bb que está desesperado também. Stacks entre 15 e 30 bb que tendem a foldar aumentam a fold equity.</p>`)}
+${mesa(["Quantos jogadores atrás?","BTN ~ 2x o range do UTG ou mais.","Ante = mais dinheiro morto.","Olhe os stacks e o perfil dos blinds."])}`}
+],refs:[REF.rl("shove botao"),REF.gtwapp],ex:()=>({table:"nine",t:"push",i:6,lo:10,hi:10})};
+
+LES.w4l2={chapters:[
+{t:"Posições iniciais",h:()=>`
+<p>Com 10 bb o UTG empurra só ${f1(DATA.nine.S[10].pp[0])}% das mãos. Com 8 jogadores atrás, a fold equity cai muito (todos foldam ${pc0(allFold("nine",10,0))} das vezes) e o range de quem paga é forte.</p>
+${thrTable({table:"nine",t:"push",i:0},["ATo","KQo","KJs","QJs","A5s","66","44"],"UTG shove")}
+<p>Repare que mãos como KQo, abertas sem dúvida com 40 bb do UTG, ficam exatamente na fronteira com 10 bb (ganho de ${sg(spotDiff({table:"nine",t:"push",i:0,S:10},hk("KQo")))} bb): quando são pagas, enfrentam muitos Ases e pares.</p>`},
+{t:"Por que ainda vale abrir",h:()=>`
+<p>Mesmo com range fechado, o UTG não pode esperar demais: os blinds e antes custam 2,4 bb por rodada em 9-max, ou 24% de um stack de 10 bb. Foldar tudo por várias rodadas te leva para a zona vermelha.</p>
+${ex("Exemplo resolvido: UTG com A9o e 10 bb, uma mão que muita gente empurra",`<p>${explainSpot({table:"nine",t:"push",i:0,S:10},hk("A9o"))}</p>`)}
+${mesa(["UTG com 10 bb: cerca de 12–15%.","Pares e Ases bons; nada de lixo suited.","Quanto mais à esquerda, mais largo.","Não espere AA: o blind leva 24% do stack por rodada."])}`}
+],refs:[REF.rl("UTG short stack"),REF.gtwapp],ex:()=>({table:"nine",t:"push",i:0,lo:10,hi:10})};
+
+LES.w4l3={chapters:[
+{t:"SB contra BB",h:()=>`
+<p>Quando todos foldam até o SB, só resta o BB. É a situação mais parecida com o heads-up, mas há ante no pote, então o roubo vale mais.</p>
+${thrTable({table:"nine",t:"push",i:7},["K2o","Q5o","J6o","T7o","85s","63s","92o"],"SB shove")}
+<p>Com 8 bb o SB empurra ${f1(DATA.nine.S[8].pp[7])}% das mãos em 9-max.</p>`},
+{t:"Comparação com o heads-up",h:()=>`
+<table class="t"><tr><th>Stack</th><th>SB 9-max (com ante)</th><th>SB heads-up (sem ante)</th></tr>${[5,8,10,15,20].map(s=>`<tr><td>${s} bb</td><td>${f1(DATA.nine.S[s].pp[7])}%</td><td>${f1(DATA.hu.S[s].pp[0])}%</td></tr>`).join("")}</table>
+<p>O ante deixa o roubo do SB ainda mais largo que no heads-up. A lição: <b>o dinheiro morto dita a largura do shove</b>.</p>
+${ex("Exemplo resolvido",`<p>${explainSpot({table:"nine",t:"push",i:7,S:8},hk("J5o"))}</p>`)}
+${mesa(["Só o BB atrás: o range mais largo da mesa.","Ante aumenta o prêmio.","Contra BB que paga muito, tire as piores offsuit."])}`}
+],refs:[REF.rl("blind vs blind"),REF.gtwapp],ex:()=>({table:"nine",t:"push",i:7,lo:8,hi:8})};
+
+LES.w4l4={chapters:[
+{t:"BB contra o shove de cada posição",h:()=>`
+<p>O BB precisa ajustar a quem deu shove. Contra o BTN o range é largo; contra o UTG, estreito.</p>
+<table class="t"><tr><th>Shove de 10 bb do</th><th>Range do shove</th><th>BB paga</th></tr>${[0,3,5,6,7].map(i=>`<tr><td>${POS.nine[i]}</td><td>${f1(DATA.nine.S[10].pp[i])}%</td><td>${f1(DATA.nine.S[10].cp[i+",8"])}%</td></tr>`).join("")}</table>
+<p>O preço é praticamente o mesmo em todas as linhas. O que muda é a equity das suas mãos contra cada range.</p>`},
+{t:"Exemplos resolvidos",h:()=>`
+${ex("KJo contra shove do BTN (10 bb)",`<p>${explainSpot({table:"nine",t:"call",i:6,j:8,S:10},hk("KJo"))}</p>`)}
+${ex("KJo contra shove do UTG (10 bb)",`<p>${explainSpot({table:"nine",t:"call",i:0,j:8,S:10},hk("KJo"))}</p>`)}
+${warn(`<p>Pagar shove do UTG com Ás fraco “porque o preço é bom”. Contra um range de 12%, A8o está dominado com frequência.</p>`)}
+${mesa(["Quem deu shove? Estime o range.","Preço ≈ (S − 1,1) / (2S + morto).","Equity da mão contra esse range.","UTG: aperte muito. BTN/SB: pague largo."])}`}
+],refs:[REF.rl("call all in big blind"),REF.gtwapp],ex:()=>({table:"nine",t:"call",i:6,j:8,lo:10,hi:10})};
+
+LES.w4l5={chapters:[
+{t:"6-max",h:()=>`
+<p>Em 6-max há menos jogadores atrás em cada posição, então todos os ranges ficam mais largos que no 9-max. O UTG do 6-max equivale mais ou menos ao LJ do 9-max.</p>
+${sixRow([5,8,10,15,20])}`},
+{t:"Comparação e resumo",h:()=>`
+<table class="t"><tr><th>10 bb</th><th>9-max</th><th>6-max</th></tr>
+<tr><td>UTG</td><td>${f1(DATA.nine.S[10].pp[0])}%</td><td>${f1(DATA.six.S[10].pp[0])}%</td></tr>
+<tr><td>CO</td><td>${f1(DATA.nine.S[10].pp[5])}%</td><td>${f1(DATA.six.S[10].pp[2])}%</td></tr>
+<tr><td>BTN</td><td>${f1(DATA.nine.S[10].pp[6])}%</td><td>${f1(DATA.six.S[10].pp[3])}%</td></tr>
+<tr><td>SB</td><td>${f1(DATA.nine.S[10].pp[7])}%</td><td>${f1(DATA.six.S[10].pp[4])}%</td></tr></table>
+<p>Nas posições do fim (CO, BTN, SB) a diferença é pequena, porque os jogadores atrás são os mesmos. A diferença maior está nas primeiras posições.</p>
+${ex("Exemplo resolvido",`<p>${explainSpot({table:"six",t:"push",i:1,S:10},hk("K9s"))}</p>`)}
+${mesa(["Conte os jogadores atrás, não o nome da posição.","6-max: tudo mais largo no início.","No fim da mesa, 6-max ≈ 9-max."])}`}
+],refs:[REF.rl("6 max torneio"),REF.gtwapp],ex:()=>({table:"six",t:"push",i:1,lo:10,hi:10})};
+
+LES.w4b={chapters:[{t:"Revisão do Mundo 4",h:()=>`
+${nineRow([5,10,15])}
+<p>Spots de 6-max e 9-max, de 4 a 15 bb, em todas as posições. Quanto mais jogadores atrás, mais apertado o shove; quanto mais forte o range de quem deu shove, mais apertado o call.</p>`}],refs:[REF.gtwapp]};
+
+</script>
+<script>
+/* ================= MUNDO 5: ICM ================= */
+const icmTab=(st,pay,names)=>{const e=icm(st,pay),tot=st.reduce((a,b)=>a+b,0);return `<table class="t"><tr><th>Jogador</th><th>Fichas</th><th>% das fichas</th><th>Valor ICM (% do prêmio)</th></tr>${st.map((s,i)=>`<tr><td>${names[i]}</td><td>${s}</td><td>${f1(s/tot*100)}%</td><td>${f1(e[i])}%</td></tr>`).join("")}</table>`};
+function bubbleEx(){
+  const st=[25,24,31,26],pay=[50,30,20,0],E=24;
+  const f=icm([24,25,31,26],pay)[0],w=icm([49,0,31,26],pay)[0],l=icm([1,48,31,26],pay)[0];
+  const need=(f-l)/(w-l),needC=(E-1)/(2*E);
+  return{f,w,l,need,needC};
+}
+LES.w5l1={chapters:[
+{t:"Fichas não são dinheiro",h:()=>`
+<p>No cash game, dobrar as fichas dobra o dinheiro. No torneio, não. Imagine três jogadores com prêmios de 50%, 30% e 20%. Se você tiver <b>todas</b> as fichas, ganha 50% do prêmio, não 100%. Logo, a última ficha que você ganha vale muito menos que a primeira.</p>
+<p>O <b>ICM</b> (Independent Chip Model) converte fichas em valor esperado de prêmio. O modelo mais usado é o de <b>Malmuth-Harville</b>: a chance de cada jogador terminar em 1º é proporcional às fichas; depois, entre os que sobram, a chance de 2º também, e assim por diante.</p>`},
+{t:"Calculando passo a passo",h:()=>`
+${ex("Três jogadores, prêmios 50/30/20, stacks 50/30/20",`<p><b>Chance de 1º:</b> A 50%, B 30%, C 20% (proporcional às fichas).</p><p><b>Chance de 2º para A:</b> se B ganhar (30%), A tem 50/70 de ser 2º; se C ganhar (20%), A tem 50/80. Total: 0,3 × 0,714 + 0,2 × 0,625 = 0,339.</p><p><b>Chance de 3º para A:</b> 1 − 0,5 − 0,339 = 0,161.</p><p><b>Valor de A</b> = 0,5 × 50 + 0,339 × 30 + 0,161 × 20 = 25 + 10,2 + 3,2 = <b>38,4%</b> do prêmio, com 50% das fichas.</p>`)}
+${icmTab([50,30,20],[50,30,20],["A","B","C"])}
+<p>Os números confirmam a regra geral: <b>quem tem mais fichas vale menos dinheiro do que a sua fatia de fichas; quem tem menos vale mais</b>. O short C tem 20% das fichas e vale ${f1(icm([50,30,20],[50,30,20])[2])}% do prêmio, porque já tem os 20% do 3º lugar quase garantidos.</p>`},
+{t:"A consequência: perder dói mais que ganhar",h:()=>`
+<p>Como o valor das fichas é côncavo, perder X fichas tira mais dinheiro do que ganhar X fichas acrescenta. Exemplo com os mesmos prêmios:</p>
+${(()=>{const a=icm([50,30,20],[50,30,20])[1],w=icm([30,50,20],[50,30,20])[0+1]?icm([30,50,20],[50,30,20])[1]:0,l=icm([70,10,20],[50,30,20])[1];return `<p>B tem 30 fichas e vale ${f1(a)}%. Se ganhar 20 fichas de A, passa a valer ${f1(icm([30,50,20],[50,30,20])[1])}% (+${f1(icm([30,50,20],[50,30,20])[1]-a)}). Se perder 20 para A, cai para ${f1(l)}% (−${f1(a-l)}).</p>`})()}
+<p>Por isso, num all-in com 50% de equity, B perde dinheiro no ICM mesmo empatando em fichas. Para pagar, ele precisa de <b>mais</b> equity que o chip EV pede. Esse extra é o <b>risk premium</b>, tema da próxima fase.</p>
+${pro(`<p>Os regs de torneio dizem que o ICM “pune quem paga e premia quem empurra”. Quem dá shove ainda tem fold equity; quem paga arrisca o stack sem a compensação proporcional.</p>`)}
+${mesa(["Fichas extras valem menos que as fichas que você já tem.","Big stack vale menos que a fatia de fichas; short vale mais.","Para pagar all-in no ICM, peça mais equity que no chip EV."])}`}
+],refs:[REF.icmboost,REF.rl("ICM"),REF.gtwapp]};
+
+LES.w5l2={chapters:[
+{t:"Risk premium e bubble factor",h:()=>`
+<p><b>Risk premium</b> é a equity extra, acima do chip EV, que o ICM exige para pagar um all-in. O <b>bubble factor</b> mede o mesmo de outro jeito: quanto o dinheiro perdido pesa em relação ao dinheiro ganho.</p>
+<div class="formula">equity necessária no ICM = ($ se foldar − $ se perder) / ($ se ganhar − $ se perder)</div>
+<p>Os solvers modernos (GTO Wizard, HoldemResources, ICMIZER) mostram o risk premium em cada spot. Ele <b>é diferente contra cada jogador</b>: depende de quem cobre quem.</p>`},
+{t:"Exemplo resolvido na bolha",h:()=>{const b=bubbleEx();return `
+<p>Bolha de 4 jogadores, 3 pagos (50/30/20). Stacks: você (BB) 25 bb, vilão (SB) 24 bb, outros 31 e 26. O vilão dá shove de 24 bb.</p>
+<table class="t"><tr><th>Resultado</th><th>Seu valor (% do prêmio)</th></tr><tr><td>Fold (você perde 1 bb)</td><td>${f2(b.f)}%</td></tr><tr><td>Call e ganha (49 bb)</td><td>${f2(b.w)}%</td></tr><tr><td>Call e perde (1 bb)</td><td>${f2(b.l)}%</td></tr></table>
+<p>Equity necessária no ICM = (${f2(b.f)} − ${f2(b.l)}) / (${f2(b.w)} − ${f2(b.l)}) = <b>${pc0(b.need)}</b>.</p>
+<p>No chip EV seria (24 − 1) / 48 = ${pc0(b.needC)}. O <b>risk premium</b> é de cerca de <b>${Math.round((b.need-b.needC)*100)} pontos</b>. AQo contra o range de shove do vilão fica perto dessa fronteira: um call óbvio no chip EV que vira uma decisão difícil na bolha.</p>`}},
+{t:"Quem pressiona quem",h:()=>`
+<ul><li><b>O chip leader</b> tem risk premium baixo contra os outros: perder um all-in não o elimina. Ele pode abrir e dar shove muito largo.</li><li><b>Os stacks médios</b> têm o risk premium mais alto, principalmente contra quem os cobre. Eles devem evitar confronto com o big stack.</li><li><b>O short</b> tem pouco a perder em fichas e muito a ganhar, mas já está perto do prêmio; o seu risk premium também é alto contra quem o cobre.</li><li><b>Quem é coberto</b> sofre mais pressão que quem cobre.</li></ul>
+${pro(`<p>Segundo o GTO Wizard, quando ambos os jogadores têm risk premium alto, o jogo fica cauteloso; quando só um tem, o outro pode ser muito agressivo. Na bolha, o big stack ataca os médios, e os médios evitam um ao outro.</p>`)}
+${warn(`<p>Ficar “apertado na bolha” com o chip leader. É o momento de abrir mais. Quem deve apertar são os médios que enfrentam o big stack.</p>`)}
+${mesa(["Quem cobre quem?","Se eu perder, sou eliminado ou fico short?","Equity no ICM > chip EV: peça alguns pontos a mais.","Big stack: ataque. Médio: evite o big stack."])}`}
+],refs:[REF.icmtips,REF.rp,REF.bubble,REF.rl("bolha ICM")]};
+
+LES.w5l3={chapters:[
+{t:"Saltos de prêmio",h:()=>`
+<p>Na mesa final, cada eliminação aumenta o prêmio de todos que ficam. Com prêmios 30/22/16/12/10/10 (6 jogadores), quem é eliminado em 6º leva 10% e quem passa para o 5º leva os mesmos 10%: o salto é pequeno. Já do 3º (16%) para o 2º (22%) e o 1º (30%) os saltos crescem.</p>
+${icmTab([40,25,20,15,10,10],[30,22,16,12,10,10],["Chip leader","2º","3º","4º","Short A","Short B"])}
+<p>Repare que o chip leader com 33% das fichas vale bem menos que 33% do prêmio, e os shorts com 8% das fichas valem mais de 10%.</p>`},
+{t:"Estratégia por stack",h:()=>`
+<ul><li><b>Chip leader:</b> pressione os stacks médios, que não podem pagar leve. Evite all-ins desnecessários com o 2º maior stack, que pode tirar a sua liderança.</li><li><b>Stacks médios:</b> o risk premium mais alto da mesa. Fold com mãos que pagariam no chip EV quando os shorts estão perto de cair.</li><li><b>Shorts:</b> ainda precisam usar fold equity. Push/fold, mas um pouco mais fechado quando outro short está em situação pior.</li></ul>
+${ex("Exemplo resolvido",`<p>Mesa de 6, você é stack médio com 20 bb. Dois shorts com 5 bb cada vão pagar os próximos blinds. O chip leader dá shove no seu BB. Mesmo com A9o (mão que pagaria no chip EV), o fold costuma ser certo: a chance de subir dois degraus de prêmio sem arriscar nada é grande.</p>`)}`},
+{t:"Heads-up e resumo",h:()=>`
+<p>Com dois jogadores, o ICM praticamente desaparece: sobra só a diferença entre o 1º e o 2º prêmio, e a estratégia volta ao push/fold heads-up do Mundo 3.</p>
+${pro(`<p>Os regs negociam acordos (deals) com base no ICM. Saber o seu valor ICM permite decidir se um acordo é bom. Quem acha que fichas são dinheiro aceita acordos ruins.</p>`)}
+${mesa(["Quanto falta para o próximo salto de prêmio?","Há shorts que vão cair antes de mim?","Médio contra big stack: fold leve.","Heads-up: volte ao chip EV."])}`}
+],refs:[REF.icmtips,REF.rl("mesa final ICM"),REF.gtwapp]};
+
+LES.w5l4={chapters:[
+{t:"O ICM mais extremo",h:()=>`
+<p>Num satélite, várias posições ganham o <b>mesmo prêmio</b> (a vaga para o torneio maior). Com 4 jogadores e 3 vagas, o 4º não ganha nada e os outros três ganham o mesmo.</p>
+${icmTab([45,30,15,10],[1,1,1,0],["A","B","C","D"])}
+<p>Repare que A, com 45% das fichas, vale praticamente o mesmo que B: ter mais fichas que o suficiente para a vaga não vale nada.</p>`},
+{t:"Consequências",h:()=>`
+<ul><li><b>Fichas extras valem zero.</b> Com a vaga garantida, o melhor é foldar praticamente tudo.</li><li><b>Pagar all-in exige equity enorme.</b> Em alguns spots, até AA folda, porque o fold garante a vaga e o call arrisca tudo por nada a mais.</li><li><b>Os shorts são pressionados ao máximo:</b> eles precisam dar shove, mas quem pode pagar quase nunca paga, então o shove ganha muitas vezes.</li></ul>
+${ex("Exemplo resolvido",`<p>Bolha do satélite, 4 jogadores, 3 vagas. Você tem 40% das fichas, o short tem 5%. O stack médio dá shove em você. Pagar e perder pode te deixar como o novo short; ganhar não muda o seu prêmio. Fold com quase tudo.</p>`)}
+${warn(`<p>Jogar o satélite como um MTT comum e “acumular fichas”. Não há prêmio para o chip leader.</p>`)}
+${mesa(["Com a vaga garantida, fold.","Pagar exige equity muito alta.","Short: empurre; quem tem a vaga não paga."])}`}
+],refs:[REF.rl("satelite"),REF.icmboost]};
+
+LES.w5b={chapters:[{t:"Revisão do Mundo 5",h:()=>`
+<table class="t"><tr><th>Tema</th><th>Lembre</th></tr><tr><td>ICM</td><td>Big stack vale menos que a fatia de fichas; short vale mais</td></tr><tr><td>Risk premium</td><td>Equity extra que o ICM exige para pagar</td></tr><tr><td>Fórmula</td><td>($ fold − $ perde) / ($ ganha − $ perde)</td></tr><tr><td>Bolha</td><td>Big stack ataca; médios evitam o big stack</td></tr><tr><td>Satélite</td><td>Fichas extras valem zero</td></tr></table>`}],refs:[REF.icmtips]};
+
+/* ================= MUNDO 6: PKO ================= */
+LES.w6l1={chapters:[
+{t:"Como funciona o PKO",h:()=>`
+<p>No <b>Progressive Knockout (PKO)</b>, parte do buy-in vira bounty, uma recompensa pela cabeça de cada jogador. No formato mais comum (50%): num PKO de $100, $50 vão para o prize pool e $50 viram o seu bounty inicial.</p>
+<p>Quando você elimina alguém, recebe <b>metade do bounty dele em dinheiro na hora</b> e a <b>outra metade soma ao seu próprio bounty</b>. Por isso os bounties crescem ao longo do torneio e quem elimina muita gente vira um alvo valioso.</p>
+<p>O PKO é o formato mais jogado em sites como o GGPoker, então dominá-lo é obrigatório para quem quer viver de torneio online.</p>`},
+{t:"Bounty power: transformando dólares em fichas",h:()=>`
+<p>Para usar o bounty numa decisão, você precisa convertê-lo em fichas ou bb. A ferramenta é o <b>bounty power</b>, usado pelo GTO Wizard:</p>
+<div class="formula">bounty power = fichas em jogo / (prize pool restante + bounties restantes)</div>
+<p>Ele diz quantas fichas vale cada dólar naquele momento do torneio.</p>
+${ex("Exemplo resolvido: início do torneio",`<p>PKO de $100, stack inicial 20.000. Em jogo: N × 20.000 fichas e N × $100. Bounty power = 20.000 / 100 = 200 fichas por dólar.</p><p>O bounty inicial de cada rival é $50. Você recebe metade na hora: $25 × 200 = <b>5.000 fichas</b>, ou 25% de um stack inicial. Com blinds 100/200, isso são 25 bb.</p>`)}
+<p>Ao longo do torneio, o dinheiro sai (bounties são pagos) mas as fichas continuam. O bounty power sobe: cada dólar passa a valer mais fichas.</p>
+${warn(`<p>Contar o bounty inteiro em vez da metade direta. A metade que vai para a sua cabeça também tem valor, mas bem menor e mais incerto; para decisões de mão, comece pela metade direta.</p>`)}`},
+{t:"Resumo",h:()=>`
+${mesa(["Metade do bounty é sua na hora; metade vai para a sua cabeça.","Bounty power = fichas / dinheiro restante.","No início, a parte direta vale ~25% de um stack inicial.","Bounties maiores = mais fichas de valor = calls mais leves."])}
+${pro(`<p>Os regs de PKO convertem o bounty em bb mentalmente antes de cada decisão de all-in: “o bounty dele vale uns 6 bb para mim”. Depois disso, a conta é pot odds normal.</p>`)}`}
+],refs:[REF.pko1,REF.pko2,REF.pko4,REF.gg]};
+
+LES.w6l2={chapters:[
+{t:"Pot odds com bounty",h:()=>`
+<p>Quando você cobre o rival e paga o all-in dele, ganhar a mão dá o pote <b>e</b> o bounty. O bounty entra como prêmio extra:</p>
+<div class="formula">equity necessária = call / (pote final + bounty em bb)</div>
+${ex("Exemplo resolvido",`<p>Você está no BB (BB ante 1 bb) e cobre o SB, que dá shove de 12 bb. O bounty dele vale 5 bb para você.</p><p>Call = 12 − 1 = 11 bb. Pote final = 12 + 12 + 1 = 25 bb.</p><p>Sem bounty: 11 / 25 = <b>44%</b>. Com bounty: 11 / 30 = <b>37%</b>.</p><p>Sete pontos a menos: mãos como K8o e Q9o, que foldariam num MTT normal, viram call.</p>`)}`},
+{t:"Quem cobre quem",h:()=>`
+<ul><li><b>Você cobre o rival:</b> ganhar a mão elimina o rival e dá o bounty. Pague mais leve.</li><li><b>O rival cobre você:</b> ganhar só dobra o seu stack. Sem bounty, a conta é a normal (com ICM, se houver).</li><li><b>Stacks iguais:</b> só quem tiver mais fichas no fim leva o bounty; na prática, considere o bounty com cuidado.</li></ul>
+${warn(`<p>Pagar leve um all-in de quem cobre você “por causa do bounty”. Não há bounty para você nessa mão.</p>`)}
+${mesa(["Eu cubro o rival?","Bounty em bb (metade direta × bounty power / bb).","Some ao pote e recalcule a equity necessária.","Não cubro? Ignore o bounty."])}`}
+],refs:[REF.pko4,REF.pko3,REF.rl("PKO bounty")]};
+
+LES.w6l3={chapters:[
+{t:"Ajustes de estratégia",h:()=>`
+<ul><li><b>Quem cobre joga mais solto</b> contra stacks menores: abre mais, paga mais shoves e isola mais.</li><li><b>Quem é coberto joga mais apertado:</b> como os stacks maiores pagam leve, a fold equity do short cai. Ele deve dar shove com mãos que vão bem quando pagas (pares, Ases, Broadways) e menos lixo.</li><li><b>Potes multiway são mais comuns:</b> vários jogadores querem o bounty do short.</li><li><b>Os shorts com bounty grande são alvos:</b> recebem calls muito leves.</li></ul>`},
+{t:"ICM contra bounty",h:()=>`
+<p>São forças opostas: o ICM pede cautela (perder dói mais que ganhar), o bounty pede agressão (prêmio extra por eliminar). Na bolha de um PKO, quem cobre e tem um short com bounty grande pela frente ainda pode pagar largo; quem é coberto sofre as duas pressões ao mesmo tempo.</p>
+<p>Na <b>mesa final</b>, os saltos de prêmio ficam enormes e o ICM volta a pesar mais. Mesmo assim, bounties grandes continuam alterando os ranges.</p>
+${pro(`<p>Os regs de PKO escolhem as mesas e os spots pelo tamanho dos bounties e pela cobertura de stack. Um bounty de $500 na cabeça de um short com 6 bb muda totalmente a estratégia de quem o cobre.</p>`)}
+${mesa(["Cobrir = soltar; ser coberto = apertar.","Short com bounty grande recebe call leve.","Na bolha, ICM e bounty brigam.","Na mesa final, o ICM pesa mais."])}`}
+],refs:[REF.pko1,REF.pko3,REF.gg]};
+
+LES.w6b={chapters:[{t:"Revisão do Mundo 6",h:()=>`<table class="t"><tr><th>Tema</th><th>Lembre</th></tr><tr><td>Bounty direto</td><td>Metade do bounty, na hora</td></tr><tr><td>Bounty power</td><td>fichas / (prize pool + bounties restantes)</td></tr><tr><td>Equity necessária</td><td>call / (pote + bounty em bb)</td></tr><tr><td>Cobertura</td><td>Só vale bounty se você cobre o rival</td></tr></table>`}],refs:[REF.pko2]};
+
+</script>
+<script>
+/* ================= MUNDO 7: pós-flop ================= */
+LES.w7l1={chapters:[
+{t:"SPR: o tamanho do jogo que resta",h:`
+<p><b>SPR</b> (stack-to-pot ratio) é o stack efetivo dividido pelo pote no flop. Ele diz quantas apostas cabem até o all-in e, por isso, quanto a sua mão precisa valer para ir até o fim.</p>
+<div class="formula">SPR = stack efetivo / pote no flop</div>
+${ex("Exemplo resolvido",`<p>Torneio, 25 bb efetivos. O BTN abre 2,2 e o BB paga, com BB ante. Pote no flop: 0,5 + 2,2 + 2,2 + 1 = 5,9 bb. Stack restante: 25 − 2,2 = 22,8 bb. SPR = 22,8 / 5,9 = <b>3,9</b>.</p><p>Com 100 bb efetivos, o mesmo pote dá SPR de 97,8 / 5,9 = 16,6.</p>`)}
+<table class="t"><tr><th>SPR</th><th>O que acontece</th></tr><tr><td>Abaixo de 4</td><td>Top pair bom ou overpair já pode ir all-in. Uma aposta no flop e outra no turn colocam tudo.</td></tr><tr><td>4 a 10</td><td>Top pair forte joga por stacks com cuidado; contra muita ação, pense duas vezes.</td></tr><tr><td>Acima de 10</td><td>Pares simples perdem valor. Sets, sequências, flushes e draws fortes ganham.</td></tr></table>`},
+{t:"Por que isso importa em torneio",h:`
+<p>Em torneio, a maior parte dos potes pós-flop acontece com 15 a 40 bb. Isso dá SPRs baixos e médios, muito diferentes do cash game de 100 bb. Consequências:</p>
+<ul><li><b>Overpairs e top pair forte</b> raramente foldam com SPR baixo.</li><li><b>Draws</b> devem ser jogados agressivamente (semi-blefe), porque não há implied odds para pagar e esperar.</li><li><b>3-bet pots</b> com 25–40 bb já começam com SPR perto de 1–2: quase toda mão razoável vai all-in no flop.</li><li><b>Set mining</b> (pagar com par pequeno para acertar trinca) só funciona com SPR alto.</li></ul>
+${warn(`<p>Foldar top pair com SPR 2 depois de apostar no flop. Com tão pouco atrás, você já está comprometido: o pote paga o call contra qualquer range razoável.</p>`)}
+${pro(`<p>Os regs planejam o SPR antes do flop: o tamanho do 3-bet e o stack efetivo já dizem se a mão vai ser “all-in com top pair” ou “jogo de várias ruas”.</p>`)}
+${mesa(["Calcule SPR no flop.","SPR baixo: comprometa com top pair bom.","SPR alto: valorize mãos nutridas e draws.","Em 3-bet pot curto: plano de all-in."])}`}
+],refs:[REF.rl("SPR"),REF.gtw]};
+
+LES.w7l2={chapters:[
+{t:"Vantagem de range e de nuts",h:`
+<p>No flop, os dois jogadores chegam com ranges diferentes. Quem abriu do UTG tem muito AA, KK, AK; quem defendeu o BB tem muitas mãos médias e baixas.</p>
+<ul><li><b>Vantagem de range:</b> o seu range inteiro tem mais equity que o do rival naquele board. Ela permite apostar com <b>frequência</b>.</li><li><b>Vantagem de nuts:</b> você tem mais combinações das mãos mais fortes possíveis. Ela permite apostar <b>grande</b> (pote, overbet).</li></ul>
+${ex("Três flops para o BTN que abriu contra a defesa do BB",`<p><b>A♣8♦3♥:</b> o BTN tem mais Ases fortes, e o BB tem poucos draws. Vantagem de range: c-bet pequena (25–33%) com quase tudo.</p><p><b>K♠K♦7♣:</b> board pareado e seco, pouco muda. C-bet pequena e frequente.</p><p><b>7♥6♥5♦:</b> o BB tem 98, 43, 76, 65, 75 e muitos draws. A vantagem passa para o BB. O BTN checa mais e aposta menos vezes.</p>`)}`},
+{t:"Tamanho da aposta",h:`
+<ul><li><b>Aposta pequena (25–33%):</b> boards secos onde você tem vantagem de range. Arrisca pouco, faz o rival foldar muita equity pequena e é paga por mãos piores.</li><li><b>Aposta média (50–75%):</b> boards com draws, onde você quer cobrar caro e proteger.</li><li><b>Aposta grande ou overbet:</b> quando você tem vantagem de nuts e o range está polarizado.</li><li><b>Check:</b> boards que acertam o range do rival, ou com mãos médias que querem controlar o pote.</li></ul>
+${warn(`<p>Apostar sempre 2/3 do pote em todo flop. O tamanho deve depender da textura e da vantagem de range, não do hábito.</p>`)}`},
+{t:"Multiway, proteção e check-raise",h:`
+<ul><li><b>Multiway:</b> com 3 ou mais no pote, blefe muito menos e aposte mais por valor. O blefe precisa passar por todos.</li><li><b>Proteção (equity denial):</b> mãos boas mas vulneráveis apostam para negar equity a overcards e draws.</li><li><b>Check-raise do BB:</b> normalmente polarizado: mãos muito fortes e draws/blefes. Mãos médias pagam.</li><li><b>Delay c-bet:</b> checar o flop e apostar o turn quando o turn melhora o seu range ou o rival mostra fraqueza.</li></ul>
+${pro(`<p>Os regs começam pela pergunta “de quem é este board?”. Depois escolhem frequência e tamanho. A mão exata vem por último.</p>`)}
+${mesa(["De quem é o board (range e nuts)?","Seco e favorável: aposta pequena frequente.","Molhado ou favorável ao rival: check mais.","Multiway: menos blefe."])}`}
+],refs:[REF.rl("c-bet"),REF.gtw]};
+
+LES.w7l3={chapters:[
+{t:"Responder a uma aposta",h:`
+<p>Diante de uma aposta, você tem três ferramentas do Mundo 1:</p>
+<ol><li><b>Pot odds:</b> a sua mão tem a equity que o preço pede?</li><li><b>MDF:</b> quanto do seu range você precisa defender para o rival não lucrar blefando com qualquer coisa?</li><li><b>Outs:</b> com draw, quantas cartas te salvam?</li></ol>
+<table class="t"><tr><th>Aposta</th><th>Equity para pagar</th><th>MDF</th></tr><tr><td>33% do pote</td><td>20%</td><td>75%</td></tr><tr><td>50%</td><td>25%</td><td>67%</td></tr><tr><td>75%</td><td>30%</td><td>57%</td></tr><tr><td>Pote</td><td>33%</td><td>50%</td></tr><tr><td>2× o pote</td><td>40%</td><td>33%</td></tr></table>`},
+{t:"Juntando tudo",h:`
+${ex("Exemplo resolvido",`<p>Flop K♠9♠4♦. Você está no BB com Q♠J♠ (flush draw + gutshot, 12 outs). O BTN aposta 3 bb num pote de 6.</p><p>Preço: 3 / 12 = <b>25%</b>. Equity até o river: 12 × 4 − 4 ≈ 45%. Muito acima do preço. Call é bom; check-raise de semi-blefe também, porque adiciona fold equity.</p>`)}
+${ex("Exemplo resolvido 2",`<p>River, pote 20. O rival aposta 20 (pote). Você tem um bluff catcher. Precisa de 33% e deve defender cerca de 50% do range. Se o rival é um jogador que quase não blefa no river, foldar é o ajuste certo, mesmo abaixo do MDF.</p>`)}
+${warn(`<p>Confundir MDF com regra para cada mão. O MDF é sobre o seu range inteiro, e supõe um rival equilibrado.</p>`)}
+${mesa(["Preço: aposta / pote final.","Draw: outs × 4 ou × 2.","Range: defenda perto do MDF, ajustando ao rival.","Draw forte com fold equity: considere raise."])}`}
+],refs:[REF.rl("MDF pot odds"),REF.gtw]};
+
+LES.w7l4={chapters:[
+{t:"Valor e blefe no river",h:`
+<p>No river não há mais cartas. Toda aposta é <b>valor</b> (você quer ser paga por pior) ou <b>blefe</b> (você quer que melhor folde). Mãos médias geralmente checam.</p>
+<p>Quando você aposta, o rival recebe pot odds. Para deixá-lo indiferente entre pagar e foldar, a sua proporção de blefes deve igualar a equity que ele precisa:</p>
+<table class="t"><tr><th>Aposta</th><th>Pot odds do rival</th><th>Blefes no seu range</th></tr><tr><td>50% do pote</td><td>25%</td><td>1 blefe para 3 valor</td></tr><tr><td>75%</td><td>30%</td><td>3 para 7</td></tr><tr><td>Pote</td><td>33%</td><td>1 para 2</td></tr><tr><td>2× pote</td><td>40%</td><td>2 para 3</td></tr></table>`},
+{t:"Escolhendo blefes e valor",h:`
+<ul><li><b>Bons blefes</b> bloqueiam o range de call do rival e não bloqueiam o range de fold. Ex.: num board com flush possível, segurar a carta do naipe sem ter o flush.</li><li><b>Valor fino:</b> mão boa mas não forte, esperando ser paga por pior. Rende mais contra quem paga demais.</li><li><b>Bluff catcher:</b> mão que só ganha de blefes. Pagar depende de quantos blefes o rival tem.</li><li><b>Polarizado</b> (nuts ou ar): aposte grande. <b>Merged</b> (muitas mãos médias-fortes): aposte menor.</li></ul>
+${pro(`<p>Contra jogadores de buy-in baixo, os regs fazem dois ajustes clássicos: apostam valor mais fino (o rival paga demais) e blefam menos no river (o rival não folda). Contra regs equilibrados, voltam às proporções da tabela.</p>`)}
+${mesa(["Valor, blefe ou check?","Blefe: bloqueio os calls?","Tamanho grande com range polarizado.","Contra calling station: valor fino, menos blefe."])}`}
+],refs:[REF.rl("river blefe valor"),REF.gtw]};
+
+LES.w7b={chapters:[{t:"Revisão do Mundo 7",h:`<table class="t"><tr><th>Tema</th><th>Lembre</th></tr><tr><td>SPR</td><td>stack / pote; baixo compromete top pair</td></tr><tr><td>C-bet</td><td>Vantagem de range: pequena e frequente</td></tr><tr><td>Defesa</td><td>Pot odds, MDF e outs</td></tr><tr><td>River</td><td>Pote = 1 blefe para 2 valor</td></tr></table>`}],refs:[REF.gtw]};
+
+/* ================= MUNDO 8: mente e carreira ================= */
+LES.w8l1={chapters:[
+{t:"Variância em MTT",h:`
+<p>Torneios têm a maior variância do poker. Mesmo um jogador muito vencedor passa longos períodos sem lucro, porque a maior parte do dinheiro vem de poucos resultados grandes (mesas finais).</p>
+<ul><li>Um bom reg entra no dinheiro em algo como 15% a 20% dos torneios e chega a mesas finais raramente.</li><li><b>Sequências de 100 ou mais torneios sem um resultado grande</b> são normais para quem é vencedor.</li><li>O ROI real só aparece depois de milhares de torneios.</li></ul>
+${warn(`<p>Mudar de estratégia por causa de uma semana ruim. Avalie a qualidade das decisões, não o saldo de curto prazo.</p>`)}`},
+{t:"Bankroll e tilt",h:`
+<p><b>Bankroll</b> é o dinheiro separado só para jogar. Recomendações comuns para MTT: <b>100 a 300 buy-ins</b> do torneio médio que você joga. Field grande e formatos turbo pedem o lado alto.</p>
+<p><b>Tilt</b> é jogar pior por causa de emoção: raiva após um bad beat, desespero após uma sequência ruim, excesso de confiança após uma vitória. O livro <i>The Mental Game of Poker</i>, de Jared Tendler, é a referência mais citada sobre o assunto.</p>
+<ul><li>Defina um <b>stop-loss</b> e um horário de parada antes de começar.</li><li>Faça <b>pausas</b> entre níveis e depois de mãos muito emocionais.</li><li>Separe <b>resultado</b> de <b>decisão</b>: uma decisão +EV que perdeu foi uma boa decisão.</li></ul>
+${pro(`<p>Os pros tratam o poker como uma empresa: bankroll é capital de giro, o estudo é investimento e o volume é o que transforma vantagem em lucro.</p>`)}
+${mesa(["100+ buy-ins de bankroll.","Stop-loss definido antes da sessão.","Decisão boa que perdeu = decisão boa.","Pausa após mão emocional."])}`}
+],refs:[REF.rl("bankroll"),REF.rl("mental game"),REF.rlc]};
+
+LES.w8l2={chapters:[
+{t:"Como os pros estudam",h:`
+<ol><li><b>Revisão de mãos:</b> marque spots duvidosos durante a sessão e revise com calma. Revise vitórias também.</li><li><b>Drills:</b> treine spots frequentes até a resposta virar automática (é o que este app faz). O GTO Wizard tem um trainer para isso.</li><li><b>Estudo temático:</b> um tema por semana (ex.: defesa do BB contra BTN).</li><li><b>Conteúdo de pros:</b> vídeos e streams, como os do RegLife. Pause antes da decisão, decida e depois compare.</li></ol>
+${pro(`<p>Estudar o porquê vale mais que decorar a ação. Fold equity, equity necessária, vantagem de range e risk premium resolvem spots que você nunca viu.</p>`)}`},
+{t:"GTO e jogo explorativo",h:`
+<p><b>GTO</b> é a estratégia de equilíbrio: nenhum lado melhora mudando sozinho. Ela não pode ser explorada, mas não é a que mais ganha contra rivais com erros. O <b>jogo explorativo</b> desvia do GTO para punir erros específicos.</p>
+<ul><li>Sem informação sobre o rival: comece pelo GTO.</li><li>Com informação confiável (ex.: ele folda 70% contra 3-bet): desvie para explorar.</li><li>Ferramentas de ajuda em tempo real são proibidas na maioria dos sites; o estudo é fora da mesa.</li></ul>
+${mesa(["Revise as mãos marcadas.","Treine os spots mais frequentes.","Um tema por semana.","GTO como base; explore com informação."])}`}
+],refs:[REF.gto,REF.gtwapp,REF.rlc]};
+
+LES.w8b={chapters:[{t:"Revisão do Mundo 8",h:`<p>Perguntas sobre variância, bankroll, tilt, estudo e GTO. A parte mental decide se você chega ao longo prazo em que a vantagem técnica aparece.</p>`}],refs:[REF.rlc]};
+
+LES.fin={chapters:[{t:"O Torneio Final",h:`<p>Dez perguntas misturando tudo: matemática, push/fold heads-up e de mesa cheia, ICM, PKO e conceitos. Sem dicas além da lição que você já estudou. Boa sorte.</p>`}],refs:[REF.rlc,REF.gtwapp]};
+
+</script>
+<script>
+/* ---------- motor v3: curso em níveis ---------- */
+function gConcept(cat,run){
+  const key="pool_"+(Array.isArray(cat)?cat.join("+"):cat);
+  if(!run[key]){const src=cat==="all"?Object.values(BANK).flat():Array.isArray(cat)?cat.flatMap(c=>BANK[c]):BANK[cat];run[key]=shuffle(src);run[key+"_i"]=0}
+  const q=run[key][run[key+"_i"]++%run[key].length];
+  return{kind:"mc",prompt:q.q,opts:shuffle(q.o.map((t,i)=>({t,c:i===0}))),exp:q.e};
+}
+const mixG=gs=>run=>{if(!run.order||run.order.length!==10){const o=[];for(let i=0;i<10;i++)o.push(i%gs.length);run.order=shuffle(o)}return gs[run.order[run.i%10]](run)};
+const C=cat=>run=>gConcept(cat,run);
 const S_=(table,t,i,lo,hi,j)=>({table,t,i,lo,hi,j});
-const NI={hu:1};
-const lessonSpot=(title,intro,tips)=>({t:title,h:()=>`<p>${intro}</p>${tips?`<ul>${tips.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}`});
-const LV=(id,name,n,gen,lesson,o={})=>({id,name,n,gen,lesson,hearts:3,...o});
 const spotGen=specs=>()=>genSpot(specs);
-const hu=(t,i,lo,hi)=>S_("hu",t,i,lo,hi,t==="call"?1:undefined);
+const hu=(t,lo,hi)=>S_("hu",t,0,lo,hi,t==="call"?1:undefined);
 const nineP=(i,lo,hi)=>S_("nine","push",i,lo,hi);
 const nineC=(j,i,lo,hi)=>S_("nine","call",i,lo,hi,j);
 const sixP=(i,lo,hi)=>S_("six","push",i,lo,hi);
 const sixC=(j,i,lo,hi)=>S_("six","call",i,lo,hi,j);
-const huPct=S=>f1(DATA.hu.S[S].pp[0]),huCall=S=>f1(DATA.hu.S[S].cp["0,1"]);
-const nPct=(S,i)=>f1(DATA.nine.S[S].pp[i]);
+const LV=(id,name,gen,o={})=>({id,name,gen,n:10,hearts:3,...o});
+const ALLPOS9=[0,1,2,3,4,5,6,7];
+
 const WORLDS=[
- {id:"w1",name:"Mundo 1: Fundamentos",desc:"Equity, pot odds, outs e M. A matemática que sustenta todo o resto.",color:"#1f7a52",levels:[
-  LV("w1l1","Equity: quem está na frente?",10,gEq,{t:"Equity",h:()=>`<p>Equity é a fatia do pote que sua mão ganha, em média, se todas as cartas saírem. Todo o push/fold é equity contra o range do rival.</p><ul><li>Par maior contra par menor: cerca de 82% (AA contra KK)</li><li>Par contra duas cartas altas: cerca de 55% (QQ contra AKo), quase cara ou coroa</li><li>Mão dominada: cerca de 26% (AKo contra AQo mostra o lado da mão de baixo)</li><li>Suited conectada contra par: cerca de 45%</li></ul><p>Nas perguntas, o app usa a equity exata pré-flop calculada por simulação.</p>`}),
-  LV("w1l2","Pot odds",10,gPot,{t:"Pot odds",h:()=>`<p>Para pagar uma aposta, sua equity precisa ser maior que a fração do pote final que você paga.</p><div class="formula">equity necessária = aposta / (pote + 2 × aposta)</div><p>Pote de 100 e aposta de 50: você paga 50 para disputar 200, ou seja 25%. O pote já inclui a aposta do rival e o seu call.</p><p>Todo shove de torneio segue a mesma lógica: o shove de 10 bb contra 1 bb de blind pede só cerca de 45% de equity.</p>`}),
-  LV("w1l3","Outs e regra do 4 e 2",10,gOuts,{t:"Outs",h:()=>`<p>Outs são as cartas que completam sua mão. Para converter em equity sem calculadora:</p><ul><li><b>Flop</b> (duas cartas por vir): outs × 4</li><li><b>Turn</b> (uma carta por vir): outs × 2</li></ul><p>Draws comuns: flush draw 9 outs, open-ended 8, gutshot 4. Com 12 ou mais outs a regra superestima alguns pontos.</p>`}),
-  LV("w1l4","M e zonas de stack",10,gM,{t:"M de Harrington",h:()=>`<p>M é quantas rodadas de custo você aguenta sem jogar.</p><div class="formula">M = stack / (SB + BB + antes)</div><ul><li><b>Verde</b>: M de 20 ou mais, jogo normal</li><li><b>Amarela</b>: 10 a 20, hora de escolher spots de reshove</li><li><b>Laranja</b>: 6 a 10, quase só shove ou fold</li><li><b>Vermelha</b>: abaixo de 6, qualquer mão jogável vale um shove</li></ul>`}),
-  LV("w1b","Chefe: a Calculadora Humana",15,mixGen([gEq,gPot,gOuts,gM,gMDF]),{t:"Revisão do mundo",h:()=>`<p>Quinze perguntas misturando equity, pot odds, outs, M e a frequência mínima de defesa (MDF). Você tem 4 vidas.</p><div class="formula">MDF = pote / (pote + aposta)</div>`},{boss:true,hearts:4})
- ]},
- {id:"w2",name:"Mundo 2: Heads-up Push/Fold",desc:"O equilíbrio de Nash heads-up de 3 a 25 bb. Cada fase tem uma lição com exemplos resolvidos.",color:"#2a6fb0",levels:[
-  LV("w2l1","SB: shove com 3 a 6 bb",10,spotGen([hu("push",0,3,6)]),{t:"SB curto",h:()=>`<p>Com 3 a 6 bb não existe raise e fold: o blind já é uma parte enorme do seu stack. A SB empurra de <b>${huPct(6)}%</b> das mãos com 6 bb até <b>${huPct(3)}%</b> com 3 bb.</p><p>A fold equity é alta porque a BB só paga <b>${huCall(6)}%</b> das mãos com 6 bb.</p>`,ex:()=>S_("hu","push",0,5,5)}),
-  LV("w2l2","BB: call com 3 a 6 bb",10,spotGen([hu("call",0,3,6)]),{t:"BB curto contra shove",h:()=>`<p>Pagar um shove de 3 a 6 bb custa pouco, e a SB empurra mãos muito fracas. A BB paga de <b>${huCall(6)}%</b> com 6 bb a <b>${huCall(3)}%</b> com 3 bb.</p><p>Equity necessária com 5 bb: apenas (5−1)/10 = 40%.</p>`,ex:()=>S_("hu","call",0,5,5,1)}),
-  LV("w2l3","SB: shove com 7 a 10 bb",10,spotGen([hu("push",0,7,10)]),{t:"SB médio-curto",h:()=>`<p>O range cai para <b>${huPct(10)}%</b> com 10 bb. As mãos de fronteira aparecem: a BB paga <b>${huCall(10)}%</b> e o seu shove precisa de equity quando pago.</p>`,ex:()=>S_("hu","push",0,9,9)}),
-  LV("w2l4","BB: call com 7 a 10 bb",10,spotGen([hu("call",0,7,10)]),{t:"BB médio-curto",h:()=>`<p>A BB paga <b>${huCall(10)}%</b> com 10 bb. Para pagar com 10 bb você precisa de 45% de equity contra o range da SB, que ainda é largo (<b>${huPct(10)}%</b>).</p>`,ex:()=>S_("hu","call",0,10,10,1)}),
-  LV("w2l5","11 a 15 bb: os dois lados",12,spotGen([hu("push",0,11,15),hu("call",0,11,15)]),{t:"Zona amarela",h:()=>`<p>Com 15 bb a SB empurra <b>${huPct(15)}%</b> e a BB paga <b>${huCall(15)}%</b>. Acima de 12 bb o shove puro deixa de ser sempre a melhor opção, mas continua um ótimo piso para o seu jogo.</p>`,ex:()=>S_("hu","push",0,13,13)}),
-  LV("w2l6","Chipado: 16 a 25 bb",12,spotGen([hu("push",0,16,25),hu("call",0,16,25)]),{t:"Stacks maiores",h:()=>`<p>Com 25 bb a SB empurra <b>${huPct(25)}%</b> e a BB paga só <b>${huCall(25)}%</b>. O risco é maior e a fold equity rende menos, mas ainda cobre um terço das mãos.</p><p>Atenção: aqui o shove é um teto. Na prática raise pequeno e 3-bet complementam.</p>`,ex:()=>S_("hu","call",0,20,20,1)}),
-  LV("w2b","Chefe: o Shover",15,spotGen([hu("push",0,3,25),hu("call",0,3,25)]),{t:"Revisão do mundo",h:()=>`<p>Quinze spots heads-up de 3 a 25 bb, em ambas as posições. Pense em fold equity para empurrar e em equity necessária para pagar.</p>`},{boss:true,hearts:4})
- ]},
- {id:"w3",name:"Mundo 3: Mesa Cheia",desc:"Shove em 6-max e 9-max com ante de 0,1 bb. Quanto mais gente atrás, mais apertado.",color:"#7a4fb5",levels:[
-  LV("w3l1","BTN e CO: shove em 9-max",10,spotGen([nineP(6,5,12),nineP(5,5,12)]),{t:"Posições tardias",h:()=>`<p>No BTN com 10 bb o shove de Nash cobre cerca de <b>${nPct(10,6)}%</b> das mãos, e no CO <b>${nPct(10,5)}%</b>. Só restam os blinds para pagar.</p><p>Em mesas cheias vale a aproximação de chamador único: só o primeiro a pagar entra na conta.</p>`,ex:()=>S_("nine","push",6,10,10)}),
-  LV("w3l2","Posições iniciais: UTG a LJ",10,spotGen([nineP([0,1,2,3],6,14)]),{t:"Posições iniciais",h:()=>`<p>Com 10 bb o UTG empurra só <b>${nPct(10,0)}%</b> e o LJ <b>${nPct(10,3)}%</b>. Há muita gente para pagar atrás de você, então a fold equity cai.</p>`,ex:()=>S_("nine","push",0,10,10)}),
-  LV("w3l3","SB contra a BB em 9-max",10,spotGen([nineP(7,4,14)]),{t:"SB com todos foldados",h:()=>`<p>Com 10 bb a SB empurra <b>${nPct(10,7)}%</b> das mãos: só a BB pode pagar. É o range mais largo da mesa.</p>`,ex:()=>S_("nine","push",7,8,8)}),
-  LV("w3l4","BB defende contra BTN e CO",10,spotGen([nineC(8,[5,6],6,14)]),{t:"Defesa dos blinds",h:()=>`<p>Contra o shove do BTN, a BB já põe 1 bb e o ante, e o range do BTN é largo (<b>${nPct(10,6)}%</b> com 10 bb). A equity necessária é pequena e a BB paga bastante.</p>`,ex:()=>S_("nine","call",6,10,10,8)}),
-  LV("w3l5","SB e BB contra posições iniciais",10,spotGen([nineC(8,[0,1,2,3],6,15),nineC([7,8],[0,1,2,3],6,15)]),{t:"Respeito ao UTG",h:()=>`<p>O UTG empurra só <b>${nPct(10,0)}%</b>, um range forte. Você precisa de muito mais equity para pagar do que contra o BTN.</p>`,ex:()=>S_("nine","call",0,10,10,8)}),
-  LV("w3l6","6-max misto",12,spotGen([sixP([0,1,2,3],5,14),sixC(5,[0,1,2,3],5,14)]),{t:"6-max",h:()=>`<p>Em 6-max há menos gente atrás de você e o shove é mais largo em cada posição. Compare com o 9-max no Laboratório.</p>`,ex:()=>S_("six","push",1,10,10)}),
-  LV("w3b","Chefe: a Mesa de 9",15,spotGen([nineP([0,1,2,3,4,5,6,7],4,15),nineC(8,[0,1,2,3,4,5,6,7],4,15),sixP([0,1,2,3],4,15),sixC(5,[0,1,2,3],4,15)]),{t:"Revisão do mundo",h:()=>`<p>Spots de 6-max e 9-max em todas as posições e de 4 a 15 bb. Lembre: quanto mais jogadores atrás, mais apertado o shove.</p>`},{boss:true,hearts:4})
- ]},
- {id:"w4",name:"Mundo 4: ICM e Bolha",desc:"Ficha não é dinheiro. Cálculo exato de ICM e decisões de call na bolha, mesa final e satélite.",color:"#c9722b",levels:[
-  LV("w4l1","O que é ICM",8,gIcmVal,{t:"ICM",h:()=>`<p>O ICM converte fichas em valor esperado de prêmio. Com prêmios de 50/30/20, quem tem 60% das fichas vale bem menos que 60% do prêmio.</p><p>Consequência: <b>perder fichas custa mais que ganhar a mesma quantidade</b>. Por isso pagar um all-in na bolha exige mais equity do que o chip EV mostra.</p>`}),
-  LV("w4l2","Bolha: 4 jogadores, 3 pagos",10,()=>gIcm("bubble"),{t:"Bolha",h:()=>`<p>Você é a BB e a SB dá all-in. Compare a equity que você tem com a que o ICM exige.</p><div class="formula">equity necessária = ($fold − $perde) / ($ganha − $perde)</div><p>Na bolha, o valor de perder (zero) é muito pior que o ganho de fichas, então a exigência sobe muito acima do chip EV.</p>`}),
-  LV("w4l3","Mesa final: 6 jogadores",10,()=>gIcm("ft"),{t:"Mesa final",h:()=>`<p>Com prêmios mais suaves (30/22/16/12/10/10) o ICM aperta menos que na bolha, mas ainda exige mais equity que o chip EV.</p>`}),
-  LV("w4l4","Satélite",10,()=>gIcm("sat"),{t:"Satélite",h:()=>`<p>Em satélite os 3 primeiros ganham o mesmo. Fichas extras não valem nada além de garantir a vaga, e eliminação custa tudo. O ICM é o mais agressivo possível: pague só com equity enorme.</p>`}),
-  LV("w4b","Chefe: a Bolha",12,mixGen([()=>gIcm("bubble"),()=>gIcm("ft"),()=>gIcm("sat"),gIcmVal]),{t:"Revisão do mundo",h:()=>`<p>Mistura de bolha, mesa final, satélite e valor de ICM. 4 vidas.</p>`},{boss:true,hearts:4})
- ]},
- {id:"w5",name:"Mundo 5: Estratégia e Mente",desc:"Posição, pós-flop, mesa final e a parte mental. Conceitos com explicação a cada resposta.",color:"#b3261e",levels:[
-  LV("w5l1","Posição e ranges",8,run=>gConcept("pos",run),{t:"Posição e ranges",h:()=>`<p>Quem age por último ganha informação e pode jogar mais mãos. Todos os ranges deste app mudam com a posição pelo mesmo motivo.</p>`}),
-  LV("w5l2","Pós-flop essencial",8,run=>gConcept("post",run),{t:"Pós-flop",h:()=>`<p>SPR, MDF, texturas de board e fold equity. São as ferramentas que o solver usa e que você pode aplicar de cabeça.</p>`}),
-  LV("w5l3","Mesa final e ajustes",8,run=>gConcept("ft",run),{t:"Mesa final",h:()=>`<p>Nas fases finais as decisões dependem de stacks e prêmios, não só de cartas. Pense em quem pressiona quem.</p>`}),
-  LV("w5l4","Mente e bankroll",8,run=>gConcept("mind",run),{t:"Mente e bankroll",h:()=>`<p>Variância, tilt e gestão de bankroll decidem se você chega ao longo prazo.</p>`}),
-  LV("w5b","Chefe: o Estrategista",12,run=>gConcept("all",run),{t:"Revisão do mundo",h:()=>`<p>Perguntas dos quatro temas misturadas. 4 vidas.</p>`},{boss:true,hearts:4})
- ]},
- {id:"w6",name:"Final: Torneio Simulado",desc:"Tudo junto: spots de push/fold, ICM e conceitos, sem nenhuma dica.",color:"#c9962b",levels:[
-  LV("w6b","A Grande Final",20,mixGen([spotGen([hu("push",0,3,20),hu("call",0,3,20)]),spotGen([nineP([0,1,2,3,4,5,6,7],4,15),nineC(8,[0,1,2,3,4,5,6,7],4,15)]),()=>gIcm("bubble"),()=>gIcm("ft"),run=>gConcept("all",run)]),{t:"A Grande Final",h:()=>`<p>Vinte perguntas misturando heads-up, mesa cheia, ICM e conceitos. Você tem 5 vidas. Boa sorte.</p>`},{boss:true,hearts:5})
- ]}
+ {id:"w1",name:"Mundo 1: Matemática do poker",desc:"Combos, equity, pot odds, EV, outs e fold equity. A base de qualquer decisão.",color:"#1f7a52",levels:[
+  LV("w1l1","Combos e blockers",gCombo),
+  LV("w1l2","Equity: quem está na frente",gEq),
+  LV("w1l3","Pot odds e EV",mixG([gPot,gEV])),
+  LV("w1l4","Outs e implied odds",gOuts),
+  LV("w1l5","Fold equity e MDF",mixG([gFE,gMDF])),
+  LV("w1b","Chefe: a Calculadora Humana",mixG([gCombo,gEq,gPot,gEV,gOuts,gFE,gMDF]),{boss:true})]},
+ {id:"w2",name:"Mundo 2: Torneio e pré-flop",desc:"Fases do torneio, M, abertura por posição, defesa do BB, 3-bet e reshove.",color:"#3d7f8f",levels:[
+  LV("w2l1","Como um torneio funciona",mixG([gM,C("estrutura")])),
+  LV("w2l2","Abrir o pote por posição",C("rfi")),
+  LV("w2l3","Defesa do big blind",mixG([gBBdef,C("bbdef")])),
+  LV("w2l4","3-bet, 4-bet e reshove",mixG([gReshove,C("b3")])),
+  LV("w2b","Chefe: o Ladrão de Blinds",mixG([gM,gBBdef,gReshove,C(["estrutura","rfi","bbdef","b3"])]),{boss:true})]},
+ {id:"w3",name:"Mundo 3: Push/fold heads-up",desc:"Equilíbrio de Nash de 3 a 25 bb, calculado para o app.",color:"#2a6fb0",levels:[
+  LV("w3l1","SB: shove com 3 a 8 bb",spotGen([hu("push",3,8)])),
+  LV("w3l2","BB: call com 3 a 8 bb",spotGen([hu("call",3,8)])),
+  LV("w3l3","9 a 15 bb: shove e call",spotGen([hu("push",9,15),hu("call",9,15)])),
+  LV("w3l4","16 a 25 bb: o teto do shove",spotGen([hu("push",16,25),hu("call",16,25)])),
+  LV("w3b","Chefe: o Shover",spotGen([hu("push",3,25),hu("call",3,25)]),{boss:true})]},
+ {id:"w4",name:"Mundo 4: Mesa cheia",desc:"Shove e call em 9-max e 6-max com ante. Quanto mais gente atrás, mais apertado.",color:"#7a4fb5",levels:[
+  LV("w4l1","BTN e CO",spotGen([nineP(6,5,14),nineP(5,5,14)])),
+  LV("w4l2","Posições iniciais",spotGen([nineP([0,1,2,3],6,14)])),
+  LV("w4l3","SB contra BB",spotGen([nineP(7,4,14)])),
+  LV("w4l4","BB contra shove",spotGen([nineC(8,ALLPOS9,6,14)])),
+  LV("w4l5","6-max",spotGen([sixP([0,1,2,3],5,14),sixC(5,[0,1,2,3],5,14)])),
+  LV("w4b","Chefe: a Mesa de 9",spotGen([nineP(ALLPOS9,4,15),nineC(8,ALLPOS9,4,15),sixP([0,1,2,3],4,15),sixC(5,[0,1,2,3],4,15)]),{boss:true})]},
+ {id:"w5",name:"Mundo 5: ICM",desc:"Fichas não são dinheiro: bolha, risk premium, mesa final e satélite, com ICM exato.",color:"#c9722b",levels:[
+  LV("w5l1","O que é ICM",gIcmVal),
+  LV("w5l2","Bolha e risk premium",()=>gIcm("bubble")),
+  LV("w5l3","Mesa final",mixG([()=>gIcm("ft"),C("ft")])),
+  LV("w5l4","Satélite",()=>gIcm("sat")),
+  LV("w5b","Chefe: a Bolha",mixG([()=>gIcm("bubble"),()=>gIcm("ft"),()=>gIcm("sat"),gIcmVal]),{boss:true})]},
+ {id:"w6",name:"Mundo 6: PKO e bounties",desc:"O formato mais jogado online: bounty power, pot odds com bounty e ajustes.",color:"#a0457a",levels:[
+  LV("w6l1","Como funciona o PKO",mixG([gBountyPower,C("pko")])),
+  LV("w6l2","Pagando com bounty",gBountyCall),
+  LV("w6l3","Ajustes de estratégia no PKO",mixG([C("pko"),gBountyCall])),
+  LV("w6b","Chefe: o Caçador de Bounties",mixG([gBountyPower,gBountyCall,C("pko")]),{boss:true})]},
+ {id:"w7",name:"Mundo 7: Pós-flop",desc:"SPR, vantagem de range, c-bet, defesa contra apostas e river.",color:"#b3261e",levels:[
+  LV("w7l1","SPR e compromisso",mixG([gSPR,C("post")])),
+  LV("w7l2","Vantagem de range e c-bet",C("cbet")),
+  LV("w7l3","Defender contra apostas",mixG([gMDF,gPot,gOuts,gFE])),
+  LV("w7l4","Turn e river: valor e blefe",C("river")),
+  LV("w7b","Chefe: o Estrategista",mixG([gSPR,gMDF,C(["post","cbet","river"])]),{boss:true})]},
+ {id:"w8",name:"Mundo 8: Mente e carreira",desc:"Variância, bankroll, tilt e a rotina de estudo dos profissionais.",color:"#5b6b2a",levels:[
+  LV("w8l1","Variância, bankroll e tilt",C("mind")),
+  LV("w8l2","Como os pros estudam",C("estudo")),
+  LV("w8b","Chefe: o Profissional",C(["mind","estudo","pos"]),{boss:true})]},
+ {id:"w9",name:"Final: o Torneio",desc:"Tudo junto, sem dicas.",color:"#c9962b",levels:[
+  LV("fin","O Torneio Final",mixG([spotGen([hu("push",3,20),hu("call",3,20)]),spotGen([nineP(ALLPOS9,4,15),nineC(8,ALLPOS9,4,15)]),()=>gIcm("bubble"),()=>gIcm("ft"),gBountyCall,gReshove,gBBdef,C("all"),gPot,gEq]),{boss:true})]}
 ];
-const ALL=WORLDS.flatMap(w=>w.levels.map(l=>({...l,world:w.id,color:w.color})));
+const ALL=WORLDS.flatMap(w=>w.levels.map(l=>({...l,world:w.id,color:w.color,les:LES[l.id]})));
 const levelDone=id=>(G.levels[id]||{}).stars>0;
 const unlocked=idx=>G.unlock||idx===0||levelDone(ALL[idx-1].id);
-const totalStars=()=>Object.values(G.levels).reduce((a,l)=>a+(l.stars||0),0);
+const totalStars=()=>ALL.reduce((a,l)=>a+((G.levels[l.id]||{}).stars||0),0);
+const H=h=>typeof h==="function"?h():h;
+
+/* ---------- estado ---------- */
+const KEY2="mesa-final-quest-v2";
+let G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false,read:{}};
+try{
+  const s=JSON.parse(localStorage.getItem(KEY2)||"null");
+  if(s&&s.levels)G=Object.assign(G,s);
+  else{const o=JSON.parse(localStorage.getItem("mesa-final-quest-v1")||"null");if(o&&o.stats){G.xp=o.xp||0;G.bestStreak=o.bestStreak||0;G.stats=o.stats;G.hands=o.hands||{}}}
+}catch(e){}
+const saveG=()=>{try{localStorage.setItem(KEY2,JSON.stringify(G))}catch(e){}};
+const plvl=xp=>1+Math.floor(Math.sqrt(xp/60));
+const TITLES=["Fish","Recreativo","Regular","Grinder","Reg","Shark","Crusher","High Roller","Lenda","Solver Humano"];
+const titleOf=l=>TITLES[Math.min(l-1,TITLES.length-1)];
+function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+
+/* ---------- lição em capítulos ---------- */
+function chaptersOf(lv){
+  const L=lv.les||{chapters:[]};const ch=L.chapters.slice();
+  if(L.ex){
+    const sp0=L.ex(),sp={...sp0,S:sp0.lo},pool=[];for(let k=0;k<169;k++)pool.push([k,spotDiff(sp,k)]);
+    const near=v=>pool.slice().sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0][0];
+    const picks=[...new Set([near(1.0),near(0.05),near(-0.05),near(-.7)])];
+    const act=sp.t==="push"?"shove":"call";
+    ch.push({t:"Exemplos resolvidos",h:()=>`<p>${TN[sp.table]}, ${sp.t==="push"?POS[sp.table][sp.i]:POS[sp.table][sp.j]+" contra o shove do "+POS[sp.table][sp.i]}, ${sp.S} bb. Uma mão claramente boa, duas de fronteira e uma ruim. Abra cada uma e veja a conta completa.</p>${picks.map(k=>{const d=spotDiff(sp,k);return `<details class="chk"><summary>${hn(k)}: ${d>0?act:"fold"} (${sg(d)} bb em relação ao fold)</summary>${explainSpot(sp,k)}</details>`}).join("")}<p class="lbl" style="margin-top:12px">Range de equilíbrio deste spot</p><div id="exgrid" style="max-width:420px"></div>`,after:el=>{const g=el.querySelector("#exgrid");if(g)drawGrid(g,freqArr(sp),-1)}});
+  }
+  return{ch,refs:L.refs||[]};
+}
+function lessonView(lv,i,mode){
+  const {ch,refs}=chaptersOf(lv),n=ch.length,c=ch[i];
+  const tabs=ch.map((x,j)=>`<button class="cp${j===i?" on":""}" data-j="${j}" aria-current="${j===i}">${j+1}. ${esc(x.t)}</button>`).join("");
+  const last=i===n-1;
+  const refHTML=last&&refs.length?`<div class="refs"><p class="lbl">Para aprofundar</p><ul>${refs.map(r=>`<li><a href="${r.u}" target="_blank" rel="noopener">${esc(r.t)}</a></li>`).join("")}</ul></div>`:"";
+  const startBtn=mode==="play"?`<button class="btn go" id="l-start">Começar a prática: ${lv.n} perguntas</button>`:(mode==="read"?`<button class="btn go" id="l-play">Praticar esta fase</button>`:"");
+  return `<div class="card lesson"><p class="lbl">Lição · ${esc(lv.name)}</p><nav class="cps" aria-label="Capítulos">${tabs}</nav>
+    <h2>${esc(c.t)}</h2><div class="lbody">${H(c.h)}</div>${refHTML}
+    <div class="lnav"><button class="btn alt" id="l-prev" ${i===0?"disabled":""}>Anterior</button><span class="num" style="color:var(--muted)">${i+1} / ${n}</span>${last?startBtn:`<button class="btn" id="l-next">Próximo capítulo</button>`}</div></div>`;
+}
+function mountLesson(el,lv,i,mode,onStart){
+  const {ch}=chaptersOf(lv);
+  el.innerHTML=(mode==="play"?runbar(true):"")+lessonView(lv,i,mode);
+  if(ch[i].after)ch[i].after(el);
+  const go=j=>{mountLesson(el,lv,j,mode,onStart);el.scrollIntoView({block:"start",behavior:"smooth"})};
+  el.querySelectorAll(".cp").forEach(b=>b.onclick=()=>go(+b.dataset.j));
+  const p=el.querySelector("#l-prev"),nx=el.querySelector("#l-next");
+  if(p)p.onclick=()=>go(i-1);if(nx)nx.onclick=()=>go(i+1);
+  if(i===ch.length-1){G.read[lv.id]=1;saveG()}
+  const s=el.querySelector("#l-start");if(s)s.onclick=onStart;
+  const pl=el.querySelector("#l-play");if(pl)pl.onclick=onStart;
+  if(mode==="play")wireLeave();
+}
+function openOverlay(lv){
+  const {ch,refs}=chaptersOf(lv),o=$("ovl");
+  o.innerHTML=`<div class="ovl-in" role="dialog" aria-modal="true" aria-label="Lição"><div class="ovl-top"><b>${esc(lv.name)}</b><button class="btn alt" id="ovl-x">Voltar à pergunta</button></div>
+    ${ch.map(c=>`<section class="lesson"><h2>${esc(c.t)}</h2><div class="lbody">${H(c.h)}</div></section>`).join("<hr>")}</div>`;
+  o.hidden=false;ch.forEach(c=>{if(c.after)c.after(o)});
+  $("ovl-x").onclick=()=>{o.hidden=true};$("ovl-x").focus();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ovl").hidden)$("ovl").hidden=true},true);
 
 /* ---------- HUD e mapa ---------- */
 function drawHUD(){
@@ -567,14 +1460,16 @@ function drawHUD(){
 const starsHTML=n=>`<span class="ns">${[1,2,3].map(i=>i<=n?"★":'<span class="off">★</span>').join("")}</span>`;
 function drawMap(){
   const daily=dailyInfo();
-  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Desafio do dia</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px">10 spots iguais para todo mundo hoje. ${daily.done?`Feito: ${daily.stars} estrela(s). Dá para repetir sem bônus.`:"Bônus de 100 XP na primeira vez."}</p></div><button class="btn go" id="b-daily">Jogar</button></div>`;
+  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Como funciona</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch">Cada fase começa com uma lição completa, dividida em capítulos. Leia com calma, abra os testes rápidos e só então faça as 10 perguntas. Durante a prática, o botão “Rever lição” abre o conteúdo de novo.</p></div></div>
+  <div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Desafio do dia</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px">10 spots iguais para todo mundo hoje. ${daily.done?`Feito: ${daily.stars} estrela(s). Dá para repetir sem bônus.`:"Bônus de 100 XP na primeira vez."}</p></div><button class="btn go" id="b-daily">Jogar</button></div>`;
   let idx=0;
   for(const w of WORLDS){
     const st=w.levels.reduce((a,l)=>a+((G.levels[l.id]||{}).stars||0),0);
     h+=`<div class="world" style="--wc:${w.color}"><h2>${w.name} <small>${st} / ${w.levels.length*3} ★</small></h2><p class="wd">${w.desc}</p><div class="nodes">`;
+    let f=1;
     for(const l of w.levels){
-      const ok=unlocked(idx),s=(G.levels[l.id]||{}).stars||0;
-      h+=`<button class="node${l.boss?" boss":""}" data-id="${l.id}" ${ok?"":"disabled"}><span class="nn">${l.boss?"CHEFE":"FASE "+(l.id.slice(2).replace(/\D/g,"")||"")}${ok?"":" · bloqueada"}</span><span class="nt">${l.name}</span>${starsHTML(s)}</button>`;
+      const ok=unlocked(idx),s=(G.levels[l.id]||{}).stars||0,lab=l.boss?(l.id==="fin"?"FINAL":"CHEFE"):"FASE "+(f++);
+      h+=`<button class="node${l.boss?" boss":""}" data-id="${l.id}" ${ok?"":"disabled"}><span class="nn">${lab}${ok?"":" · bloqueada"}</span><span class="nt">${l.name}</span><span class="nr">${(LES[l.id]?chaptersOf(ALL[idx]).ch.length:0)} capítulos · 10 perguntas</span>${starsHTML(s)}</button>`;
       idx++;
     }
     h+=`</div></div>`;
@@ -589,53 +1484,45 @@ const todayKey=()=>new Date().toISOString().slice(0,10);
 function dailyInfo(){const d=G.daily||{};return{done:d.date===todayKey(),stars:d.stars||0}}
 function startDaily(){
   const key=todayKey(),seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0),7);
-  const gens=[spotGen([hu("push",0,3,20),hu("call",0,3,20)]),spotGen([nineP([0,1,2,3,4,5,6,7],4,15),nineC(8,[0,1,2,3,4,5,6,7],4,15)]),()=>gIcm("bubble"),gEq,gPot];
-  const lv={id:"daily",name:"Desafio do dia",n:10,hearts:4,gen:()=>pickA(gens)(),lesson:null,color:"#c9962b",daily:true,seed};
-  startLevel(lv);
+  const gens=[spotGen([hu("push",3,20),hu("call",3,20)]),spotGen([nineP(ALLPOS9,4,15),nineC(8,ALLPOS9,4,15)]),()=>gIcm("bubble"),gEq,gPot,gBBdef,gBountyCall,gReshove];
+  startLevel({id:"daily",name:"Desafio do dia",n:10,hearts:3,gen:()=>pickA(gens)(),les:null,color:"#c9962b",daily:true,seed});
 }
 
-/* ---------- executor de fases ---------- */
+/* ---------- executor ---------- */
 let run=null,box=null;
 function startLevel(lv,free){
-  run={lv,i:0,hearts:free?Infinity:lv.hearts,errs:0,ok:0,xp:0,streak:0,pool:null,q:null,free:!!free,done:false,seeded:false};
+  run={lv,i:0,hearts:free?Infinity:lv.hearts,errs:0,ok:0,xp:0,streak:0,q:null,free:!!free,seeded:false};
   box=free?$("frun"):$("jrun");
   if(free){$("fsetup").style.display="none";$("frun").style.display="block"}
   else{$("jmap").style.display="none";$("jrun").style.display="block"}
   if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}
-  if(lv.lesson&&!free)showLesson();else nextQ();
+  if(lv.les&&!free)mountLesson(box,lv,0,"play",()=>nextQ());else nextQ();
+  window.scrollTo({top:0});
 }
 function leave(){
   if(run&&run.seeded)rnd=Math.random;
-  const free=run&&run.free;run=null;
+  const free=run&&run.free;run=null;$("ovl").hidden=true;
   if(free){$("frun").style.display="none";$("fsetup").style.display="block"}
   else{$("jrun").style.display="none";$("jmap").style.display="block";drawMap()}
   drawHUD();
 }
 const heartSVG=on=>`<svg viewBox="0 0 24 24" class="${on?"":"off"}" aria-hidden="true"><path d="M12 21s-7.5-4.8-10-9.6C.4 8.2 2.2 4.5 6 4.5c2.2 0 3.7 1.3 4.5 2.4h3C14.3 5.8 15.8 4.5 18 4.5c3.8 0 5.6 3.7 4 6.9-2.5 4.8-10 9.6-10 9.6z"/></svg>`;
-function runbar(){
-  const lv=run.lv,n=run.free?"∞":lv.n;
+function runbar(lessonMode){
+  const lv=run.lv;
   const hs=run.free?"":`<div class="hearts" role="img" aria-label="${run.hearts} vidas">${Array.from({length:lv.hearts},(_,i)=>heartSVG(i<run.hearts)).join("")}</div>`;
-  return `<div class="runbar"><button class="btn alt" id="b-leave">Sair</button><b>${esc(lv.name)}</b>${run.free?"":`<div class="bar"><i style="width:${run.i/lv.n*100}%"></i></div><span class="num">${Math.min(run.i+1,lv.n)} / ${n}</span>`}${hs}<span class="num" style="color:var(--chip)">${run.free?`${run.ok}/${run.i}`:"+"+run.xp+" XP"}</span></div>`;
+  const prog=run.free||lessonMode?"":`<div class="bar"><i style="width:${run.i/lv.n*100}%"></i></div><span class="num">${Math.min(run.i+1,lv.n)} / ${lv.n}</span>`;
+  const rev=!lessonMode&&lv.les?`<button class="btn alt" id="b-rev">Rever lição</button>`:"";
+  return `<div class="runbar"><button class="btn alt" id="b-leave">Sair</button><b>${esc(lv.name)}</b>${prog}${rev}${lessonMode?"":hs}<span class="num" style="color:var(--chip)">${run.free?`${run.ok}/${run.i}`:lessonMode?"":"+"+run.xp+" XP"}</span></div>`;
 }
-function wireLeave(){const b=$("b-leave");if(b)b.onclick=()=>{if(run&&run.free&&run.i>0)showEnd();else leave()}}
-function showLesson(){
-  const lv=run.lv,ls=lv.lesson;let ex="";
-  if(ls.ex){
-    const sp0=ls.ex(),sp={...sp0,S:sp0.lo},pool=[];for(let k=0;k<169;k++)pool.push([k,spotDiff(sp,k)]);
-    const near=v=>pool.slice().sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0][0];
-    const picks=[...new Set([near(1.0),near(0),near(-.7)])];
-    const act=sp.t==="push"?"shove":"call";
-    ex=`<div class="eg"><p class="lbl">Exemplos resolvidos (${TN[sp.table]}, ${POS[sp.table][sp.i]}, ${sp.S} bb)</p>${picks.map(k=>{const d=spotDiff(sp,k);return `<details><summary>${hn(k)}: ${d>0?act:"fold"} (${sg(d)} bb contra o fold)</summary>${explainSpot(sp,k)}</details>`}).join("")}</div>`;
-  }
-  box.innerHTML=runbar().replace(/<div class="bar">.*?<\/div>/,"")+`<div class="card lesson"><p class="lbl">Lição</p><h2>${esc(ls.t)}</h2>${ls.h()}${ex}<p style="margin-top:16px"><button class="btn go" id="b-start">Começar a fase (${lv.n} perguntas, ${lv.hearts} vidas)</button></p></div>`;
-  wireLeave();$("b-start").onclick=nextQ;
+function wireLeave(){
+  const b=$("b-leave");if(b)b.onclick=()=>{if(run&&run.free&&run.i>0)showEnd();else leave()};
+  const r=$("b-rev");if(r)r.onclick=()=>openOverlay(run.lv);
 }
 function nextQ(){
   if(run.i>=run.lv.n&&!run.free)return showEnd();
   run.q=run.lv.gen(run);run.answered=false;
   const q=run.q;
-  let body="";
-  if(q.kind==="spot")body=renderSpot(q);else if(q.kind==="icm")body=renderIcm(q);else body=renderMc(q);
+  const body=q.kind==="spot"?renderSpot(q):q.kind==="icm"?renderIcm(q):renderMc(q);
   box.innerHTML=runbar()+body+`<div id="fbx"></div>`;
   wireLeave();wireQ();
 }
@@ -648,7 +1535,7 @@ function renderSpot(q){
     <div class="acts"><button class="a1" id="q-a">${act}</button><button class="a2" id="q-f">Fold</button></div></div>`;
 }
 function renderMc(q){
-  return `<div class="card"><p style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div></div>`;
+  return `<div class="card"><p style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><span class="num" style="color:var(--muted);margin-right:8px">${i+1}</span>${o.t}</button>`).join("")}</div></div>`;
 }
 function renderIcm(q){
   const nm=["Você (BB)","Vilão (SB)",...q.others.map((_,i)=>"Jogador "+"CDEF"[i])],st=[q.H,q.V,...q.others],mx=Math.max(...st);
@@ -660,7 +1547,7 @@ function renderIcm(q){
 }
 function wireQ(){
   const q=run.q;
-  if(q.kind==="mc"){box.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>answerMc(+b.dataset.i))}
+  if(q.kind==="mc")box.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>answerMc(+b.dataset.i));
   else{$("q-a").onclick=()=>answerAct(true);$("q-f").onclick=()=>answerAct(false)}
 }
 function record(ok,loss,hand){
@@ -675,8 +1562,8 @@ function after(ok,html,loss,hand,gridFn){
   const dead=!run.free&&run.hearts<=0,last=!run.free&&run.i>=run.lv.n;
   $("fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Certo":"Errou"}${ok&&run.streak>=3?` · sequência de ${run.streak}`:""}</h3>${html}<div id="fgrid" style="max-width:420px;margin:10px 0"></div><button class="btn${ok?" go":""}" id="b-next">${dead||last?"Ver resultado":"Continuar"}</button></div>`;
   if(gridFn)gridFn($("fgrid"));
-  $("b-next").focus();$("b-next").onclick=()=>{if(dead||last)showEnd();else nextQ()};
-  const nxt=$("b-next");nxt.scrollIntoView({block:"nearest",behavior:"smooth"});
+  const nb=$("b-next");nb.focus({preventScroll:true});nb.onclick=()=>{if(dead||last)showEnd();else nextQ()};
+  $("fbx").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function answerMc(i){
   if(run.answered)return;const q=run.q,ok=q.opts[i].c;
@@ -698,8 +1585,9 @@ function answerAct(act){
     after(ok,`<table class="brk"><tr><td>Equity de ${hn(q.k)} contra o range dele</td><td>${Math.round(q.eq*100)}%</td></tr>
       <tr><td>Equity necessária só em fichas (chip EV)</td><td>${Math.round(q.needC*100)}%</td></tr>
       <tr><td>Equity necessária com ICM</td><td>${Math.round(q.needI*100)}%</td></tr>
+      <tr><td>Risk premium</td><td>${Math.round((q.needI-q.needC)*100)} pontos</td></tr>
       <tr><td>Valor do fold (% do prêmio)</td><td>${f2(q.fold)}%</td></tr>
-      <tr><td>Valor do call (equity × ganha + perde)</td><td>${f2(q.callEV)}%</td></tr></table>
+      <tr><td>Valor do call (média de ganhar e perder)</td><td>${f2(q.callEV)}%</td></tr></table>
       <p>${best?"Pagar vale mais.":"Foldar vale mais."} Se ganhar você vale ${f2(q.win)}%, se perder ${f2(q.lose)}%, e foldando ${f2(q.fold)}%. Perder dói mais que ganhar, por isso o ICM exige <b>${Math.round(q.needI*100)}%</b> em vez dos ${Math.round(q.needC*100)}% do chip EV.</p>`,lossPct,"ICM · "+hn(q.k),null);
   }
 }
@@ -710,54 +1598,63 @@ function showEnd(){
     $("b-ok").onclick=leave;return;
   }
   const passed=run.hearts>0&&run.i>=lv.n;
-  let stars=0;if(passed)stars=run.errs===0?3:run.errs<=Math.floor(lv.hearts/3)?2:1;
+  const stars=passed?(run.errs===0?3:run.errs===1?2:1):0;
   let bonus=0,msg="",newBadges=[];
   const l0=plvl(G.xp);
   if(passed){
-    const prev=(G.levels[lv.id]||{});
-    bonus=50+25*stars;if(lv.daily){const dd=dailyInfo();bonus=dd.done?0:100+25*stars;G.daily={date:todayKey(),stars:Math.max(stars,dd.done?dd.stars:0)}}
-    G.xp+=bonus;
-    if(!lv.daily)G.levels[lv.id]={stars:Math.max(prev.stars||0,stars),best:Math.max(prev.best||0,run.ok),runs:(prev.runs||0)+1};
-    newBadges=checkBadges(stars);
+    const prev=G.levels[lv.id]||{};
+    bonus=50+25*stars;
+    if(lv.daily){const dd=dailyInfo();bonus=dd.done?0:100+25*stars;G.daily={date:todayKey(),stars:Math.max(stars,dd.done?dd.stars:0)}}
+    else G.levels[lv.id]={stars:Math.max(prev.stars||0,stars),best:Math.max(prev.best||0,run.ok),runs:(prev.runs||0)+1};
+    G.xp+=bonus;newBadges=checkBadges();
   }
   saveG();
-  const l1=plvl(G.xp);
-  if(l1>l0)msg=`<p><b>Subiu para o nível ${l1}: ${titleOf(l1)}.</b></p>`;
+  const l1=plvl(G.xp);if(l1>l0)msg=`<p><b>Subiu para o nível ${l1}: ${titleOf(l1)}.</b></p>`;
   const idx=ALL.findIndex(l=>l.id===lv.id),nextL=idx>=0&&idx<ALL.length-1?ALL[idx+1]:null;
   box.innerHTML=`<div class="card endc"><div class="stars">${[1,2,3].map(i=>i<=stars?"★":'<span class="off">★</span>').join("")}</div>
     <h2>${passed?(stars===3?"Fase perfeita":"Fase concluída"):"Sem vidas"}</h2>
     <p class="num" style="font-size:18px">${run.ok} acertos · ${run.errs} erro(s) · +${run.xp+bonus} XP</p>${msg}
-    ${passed?"":`<p style="color:var(--muted)">Reveja a lição e tente de novo. Os erros mostram o que estudar.</p>`}
+    ${passed?"":`<p style="color:var(--muted)">Releia a lição, principalmente os capítulos ligados às perguntas que você errou, e tente de novo.</p>`}
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
       ${passed&&nextL&&!lv.daily?`<button class="btn go" id="e-next">Próxima fase</button>`:""}
-      <button class="btn alt" id="e-again">Jogar de novo</button>${lv.lesson?`<button class="btn alt" id="e-less">Ver lição</button>`:""}<button class="btn alt" id="e-map">Mapa</button></div></div>`;
-  const r0=run;
-  $("e-map").onclick=leave;
-  $("e-again").onclick=()=>{const l=lv;if(r0.seeded)rnd=Math.random;startLevel(l)};
-  if($("e-less"))$("e-less").onclick=()=>{run={...run,i:0,hearts:lv.hearts,errs:0,ok:0,xp:0,streak:0,pool:null};showLesson()};
-  if($("e-next"))$("e-next").onclick=()=>{startLevel(nextL)};
+      <button class="btn alt" id="e-again">Praticar de novo</button>${lv.les?`<button class="btn alt" id="e-less">Reler a lição</button>`:""}<button class="btn alt" id="e-map">Mapa</button></div></div>`;
   if(run.seeded){rnd=Math.random;run.seeded=false}
+  $("e-map").onclick=leave;
+  $("e-again").onclick=()=>{run={...run,i:0,hearts:lv.hearts,errs:0,ok:0,xp:0,streak:0,order:null};Object.keys(run).filter(k=>k.startsWith("pool_")).forEach(k=>delete run[k]);if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}nextQ()};
+  if($("e-less"))$("e-less").onclick=()=>startLevel(lv);
+  if($("e-next"))$("e-next").onclick=()=>startLevel(nextL);
   newBadges.forEach((b,i)=>setTimeout(()=>toast("Conquista: "+b),i*3300));
   drawHUD();
 }
 
 /* ---------- conquistas ---------- */
 const BADGES=[
+ {id:"read1",n:"Estudante",d:"Leia uma lição até o fim",f:()=>Object.keys(G.read||{}).length>0},
+ {id:"read10",n:"Rato de biblioteca",d:"Leia 10 lições até o fim",f:()=>Object.keys(G.read||{}).length>=10},
  {id:"first",n:"Primeira fase",d:"Conclua qualquer fase",f:()=>Object.keys(G.levels).length>0},
  {id:"perfect",n:"Perfeito",d:"3 estrelas em qualquer fase",f:()=>Object.values(G.levels).some(l=>l.stars===3)},
  {id:"s10",n:"Sequência 10",d:"10 acertos seguidos",f:()=>G.bestStreak>=10},
  {id:"s25",n:"Sequência 25",d:"25 acertos seguidos",f:()=>G.bestStreak>=25},
- {id:"b1",n:"Calculadora Humana",d:"Vença o chefe do Mundo 1",f:()=>levelDone("w1b")},
- {id:"b2",n:"O Shover",d:"Vença o chefe do Mundo 2",f:()=>levelDone("w2b")},
- {id:"b3",n:"Rei da Mesa",d:"Vença o chefe do Mundo 3",f:()=>levelDone("w3b")},
- {id:"b4",n:"Mestre da Bolha",d:"Vença o chefe do Mundo 4",f:()=>levelDone("w4b")},
- {id:"b5",n:"Estrategista",d:"Vença o chefe do Mundo 5",f:()=>levelDone("w5b")},
- {id:"champ",n:"Campeão",d:"Conclua A Grande Final",f:()=>levelDone("w6b")},
- {id:"s30",n:"30 estrelas",d:"Some 30 estrelas",f:()=>totalStars()>=30},
- {id:"vol",n:"Volume",d:"Responda 200 perguntas",f:()=>G.stats.total>=200}
+ ...WORLDS.filter(w=>w.id!=="w9").map((w,i)=>({id:"b"+(i+1),n:["Calculadora Humana","Ladrão de Blinds","O Shover","Rei da Mesa","Mestre da Bolha","Caçador de Bounties","Estrategista","Profissional"][i],d:"Vença o chefe do "+w.name.split(":")[0],f:()=>levelDone(w.levels[w.levels.length-1].id)})),
+ {id:"champ",n:"Campeão",d:"Vença o Torneio Final",f:()=>levelDone("fin")},
+ {id:"s60",n:"60 estrelas",d:"Some 60 estrelas",f:()=>totalStars()>=60},
+ {id:"vol",n:"Volume",d:"Responda 300 perguntas",f:()=>G.stats.total>=300}
 ];
-function checkBadges(){
-  const out=[];for(const b of BADGES){if(!G.badges[b.id]&&b.f()){G.badges[b.id]=todayKey();out.push(b.n)}}return out;
+function checkBadges(){const out=[];for(const b of BADGES){if(!G.badges[b.id]&&b.f()){G.badges[b.id]=todayKey();out.push(b.n)}}return out}
+
+/* ---------- curso (leitura livre) ---------- */
+function drawCurso(id){
+  const el=$("curso");$("guide").style.display=id?"none":"";
+  if(id){
+    const lv=ALL.find(l=>l.id===id),idx=ALL.indexOf(lv);
+    el.innerHTML=`<p><button class="btn alt" id="c-back">Voltar ao índice</button></p><div id="c-les"></div>`;
+    $("c-back").onclick=()=>drawCurso();
+    mountLesson($("c-les"),lv,0,unlocked(idx)?"read":"",()=>{document.querySelector('#tabs button[data-tab="jornada"]').click();startLevel(lv)});
+    return;
+  }
+  el.innerHTML=`<div class="card" style="margin-bottom:14px"><h2 style="font-size:22px">Curso completo</h2><p style="margin:6px 0 0;color:var(--muted);font-size:14px;max-width:65ch">Todas as lições, para ler quando quiser, sem precisar liberar a fase. A prática de cada fase continua na Jornada.</p></div>`+
+  WORLDS.map(w=>`<div class="world" style="--wc:${w.color}"><h2>${w.name}</h2><p class="wd">${w.desc}</p><div class="nodes">${w.levels.filter(l=>LES[l.id]).map(l=>`<button class="node" data-id="${l.id}"><span class="nn">${G.read&&G.read[l.id]?"LIDA":"LIÇÃO"}</span><span class="nt">${l.name}</span><span class="nr">${chaptersOf(ALL.find(x=>x.id===l.id)).ch.length} capítulos</span></button>`).join("")}</div></div>`).join("");
+  el.querySelectorAll(".node").forEach(b=>b.onclick=()=>{drawCurso(b.dataset.id);window.scrollTo({top:0})});
 }
 
 /* ---------- treino livre ---------- */
@@ -765,13 +1662,12 @@ let fc={table:"nine",role:"push",zone:"7-10",hard:true};
 function seg(id,cb){const el=$(id);el.querySelectorAll("button").forEach(b=>b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v)})}
 seg("f-table",v=>fc.table=v);seg("f-role",v=>fc.role=v);seg("f-zone",v=>fc.zone=v);seg("f-hard",v=>fc.hard=v==="1");
 $("f-start").onclick=()=>{
-  const t=fc.table,N=DATA[t].N,[lo,hi]=fc.zone.split("-").map(Number),mx=MAXS[t],h=Math.min(hi,mx);
+  const t=fc.table,N=DATA[t].N,[lo,hi]=fc.zone.split("-").map(Number),h=Math.min(hi,MAXS[t]);
   const specs=[];
-  if(fc.role!=="call"){for(let i=0;i<N-1;i++)specs.push(S_(t,"push",i,lo,h))}
-  if(fc.role!=="push"){for(const j of [N-2,N-1])for(let i=0;i<j;i++)specs.push(S_(t,"call",i,lo,h,j))}
+  if(fc.role!=="call")for(let i=0;i<N-1;i++)specs.push(S_(t,"push",i,lo,h));
+  if(fc.role!=="push")for(const j of [N-2,N-1].filter(j=>j>0))for(let i=0;i<j;i++)specs.push(S_(t,"call",i,lo,h,j));
   const hard=fc.hard;
-  const lv={id:"free",name:"Treino livre · "+TN[t],n:Infinity,hearts:Infinity,gen:()=>{const g=genSpot(specs);if(!hard){g.k=weightedHand(k=>spotDiff(g.sp,k),false);g.cards=dealCards(g.k)}return g},lesson:null};
-  startLevel(lv,true);
+  startLevel({id:"free",name:"Treino livre · "+TN[t],n:Infinity,hearts:Infinity,les:null,gen:()=>{const g=genSpot(specs);if(!hard){g.k=weightedHand(k=>spotDiff(g.sp,k),false);g.cards=dealCards(g.k)}return g}},true);
 };
 
 /* ---------- laboratório ---------- */
@@ -797,9 +1693,8 @@ function drawLab(){
   labFill();const sp=labSpec(),k=lb.k,t=sp.table,d=DATA[t],st=d.S[sp.S],nm=POS[t];
   $("l-sv").textContent=sp.S;
   drawGrid($("g-lab"),freqArr(sp),k,x=>{lb.k=x;drawLab()});
-  const diff=spotDiff(sp,k),fr=freqArr(sp)[k],act=sp.t==="push"?"shove":"call";
+  const fr=freqArr(sp)[k],act=sp.t==="push"?"shove":"call";
   const verdict=fr>=.95?`${act} sempre`:fr<=.05?"fold sempre":`${act} em ${pct(fr)} das vezes`;
-  const pctNow=sp.t==="push"?st.pp[sp.i]:(()=>{let s=0,c=0;const f=st.c[sp.i+","+sp.j];for(let q=0;q<169;q++){s+=W(q)*f[q]/100;c+=W(q)}return s/c*100})();
   const ys=[];for(let s=3;s<=MAXS[t];s++)ys.push([s,spotDiff({...sp,S:s},k)]);
   const posS=ys.filter(([s,v])=>v>0).map(([s])=>s);let trend;
   if(posS.length===ys.length)trend=`${hn(k)} é ${act} em todos os stacks de 3 a ${MAXS[t]} bb.`;
@@ -808,9 +1703,8 @@ function drawLab(){
   $("l-out").innerHTML=`<div class="verd"><span class="hand">${hn(k)}</span><span class="tag${fr<=.05?" f":""}">${verdict}</span><span class="num" style="color:var(--muted);font-size:14px">${sp.S} bb · ${TN[t]} · ${sp.t==="push"?nm[sp.i]:nm[sp.j]+" vs "+nm[sp.i]}</span></div>
     ${explainSpot(sp,k)}<p class="lbl" style="margin-top:14px">EV do ${act} em relação ao fold, por stack (bb)</p>${chartSVG(sp,k)}<p style="font-size:14px;margin:4px 0 0">${trend}</p>`;
   let ov="";
-  if(sp.t==="push"){
-    ov=`<p class="lbl">Shove por posição com ${sp.S} bb</p><div class="plist" style="max-width:none">${nm.slice(0,d.N-1).map((n,i)=>`<div class="prow"><span class="nm">${n}</span><span class="bx"><i style="width:${Math.min(100,st.pp[i])}%;background:var(--act)"></i></span><span class="v">${f1(st.pp[i])}%</span></div>`).join("")}</div>`;
-  }else ov=`<p class="lbl">Call contra o shove de ${nm[sp.i]}</p><p style="margin:0;font-size:14px">${nm[sp.j]} paga <b class="num">${f1(pctNow)}%</b> das mãos com ${sp.S} bb.</p>`;
+  if(sp.t==="push")ov=`<p class="lbl">Shove por posição com ${sp.S} bb</p><div class="plist" style="max-width:none">${nm.slice(0,d.N-1).map((n,i)=>`<div class="prow"><span class="nm">${n}</span><span class="bx"><i style="width:${Math.min(100,st.pp[i])}%;background:var(--act)"></i></span><span class="v">${f1(st.pp[i])}%</span></div>`).join("")}</div>`;
+  else ov=`<p class="lbl">Call contra o shove de ${nm[sp.i]}</p><p style="margin:0;font-size:14px">${nm[sp.j]} paga <b class="num">${f1(st.cp[sp.i+","+sp.j])}%</b> das mãos com ${sp.S} bb.</p>`;
   $("l-over").innerHTML=ov;
 }
 seg("l-table",v=>{lb.table=v;lb.pos=Math.min(lb.pos,DATA[v].N-2);if(lb.role==="call"){lb.j=DATA[v].N-1;lb.vs=0}drawLab()});
@@ -827,9 +1721,9 @@ function drawPerfil(){
   const worst=Object.entries(G.hands).sort((a,b)=>b[1].loss-a[1].loss).slice(0,8);
   $("pf").innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px">
     <div class="card"><p class="lbl">Nível</p><div class="big num">${l}</div><p style="margin:4px 0 0;font-size:14px">${titleOf(l)}</p></div>
+    <div class="card"><p class="lbl">Lições lidas</p><div class="big num">${Object.keys(G.read||{}).length}<span style="font-size:18px;color:var(--muted)"> / ${Object.keys(LES).length}</span></div></div>
     <div class="card"><p class="lbl">Perguntas</p><div class="big num">${G.stats.total}</div></div>
-    <div class="card"><p class="lbl">Acerto</p><div class="big num">${G.stats.total?Math.round(acc*100)+"%":"–"}</div></div>
-    <div class="card"><p class="lbl">EV perdido por pergunta</p><div class="big num">${G.stats.total?f2(G.stats.loss/G.stats.total):"–"}</div></div></div>
+    <div class="card"><p class="lbl">Acerto</p><div class="big num">${G.stats.total?Math.round(acc*100)+"%":"–"}</div></div></div>
   <div class="cols"><div class="card"><p class="lbl">Progresso por mundo</p>${wp}</div>
   <div class="card"><p class="lbl">Spots que mais custaram EV</p>${worst.length?`<table class="t">${worst.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${v.n}x</td><td class="num">−${f2(v.loss)}</td></tr>`).join("")}</table>`:`<p style="margin:0;color:var(--muted);font-size:14px">Jogue algumas fases para ver onde você perde mais.</p>`}</div></div>
   <div class="card" style="margin-top:14px"><p class="lbl">Conquistas (${BADGES.filter(b=>G.badges[b.id]).length} / ${BADGES.length})</p><div class="badges">${BADGES.map(b=>`<div class="badge${G.badges[b.id]?"":" off"}"><b>${b.n}</b><span>${b.d}</span></div>`).join("")}</div></div>
@@ -838,20 +1732,21 @@ function drawPerfil(){
   $("p-unlock").onchange=e=>{G.unlock=e.target.checked;saveG()};
   $("p-reset").onclick=()=>{
     if(!armed){armed=true;$("p-msg").textContent="Clique de novo para apagar tudo.";setTimeout(()=>{armed=false;if($("p-msg"))$("p-msg").textContent="O progresso fica salvo neste navegador."},4000);return}
-    G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false};saveG();armed=false;drawPerfil();drawHUD();
+    G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false,read:{}};saveG();armed=false;drawPerfil();drawHUD();
   };
 }
 
-/* ---------- navegação e atalhos ---------- */
+/* ---------- navegação ---------- */
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.tab));
   if(b.dataset.tab==="lab")drawLab();
   if(b.dataset.tab==="perfil")drawPerfil();
+  if(b.dataset.tab==="guia")drawCurso();
   if(b.dataset.tab==="jornada"&&!run)drawMap();
 });
 document.addEventListener("keydown",e=>{
-  if(!run||e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+  if(!run||!$("ovl").hidden||e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
   const nb=$("b-next");
   if((e.key==="Enter"||e.key===" ")&&nb&&run.answered){e.preventDefault();nb.click();return}
   if(run.answered||!run.q)return;
@@ -859,6 +1754,9 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="a"||e.key==="s")answerAct(true);else if(e.key==="f"||e.key==="d")answerAct(false);
 });
 drawHUD();drawMap();
+
 </script>
+
+<div id="ovl" hidden></div>
 </body>
 </html>
