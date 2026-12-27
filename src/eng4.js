@@ -370,8 +370,9 @@ $("f-start").onclick=()=>{
 /* ---------- laboratório ---------- */
 let lb={table:"nine",role:"push",pos:6,vs:0,j:8,S:10,k:66};
 function labFill(){
-  const t=lb.table,N=DATA[t].N,nm=POS[t],mx=MAXS[t];
-  $("l-s").max=mx;if(lb.S>mx)lb.S=mx;$("l-s").value=lb.S;
+  const t=lb.table,N=DATA[t].N,nm=POS[t],ls=labStacks(t);
+  if(!ls.includes(lb.S))lb.S=ls.reduce((a,b)=>Math.abs(b-lb.S)<Math.abs(a-lb.S)?b:a);
+  $("l-s").max=ls.length-1;$("l-s").value=ls.indexOf(lb.S);
   const ps=$("l-pos"),vs=$("l-vs");
   if(lb.role==="push"){
     $("l-plbl").textContent="Posição";$("l-vswrap").style.display="none";
@@ -388,17 +389,18 @@ function labFill(){
 function labSpec(){return lb.role==="push"?{table:lb.table,t:"push",i:lb.pos,S:lb.S}:{table:lb.table,t:"call",i:lb.vs,j:lb.j,S:lb.S}}
 function drawLab(){
   labFill();const sp=labSpec(),k=lb.k,t=sp.table,d=DATA[t],st=d.S[sp.S],nm=POS[t];
-  $("l-sv").textContent=sp.S;
+  if(document.activeElement!==$("l-sn"))$("l-sn").value=sp.S;
+  $("l-snote").textContent=(lb.ask&&lb.ask!==sp.S?`Usando ${sp.S} bb, o cálculo mais próximo de ${lb.ask} bb. `:"")+(sp.S>MAXS[t]?"Com stack grande, na mesa real o normal é abrir com um raise pequeno. Aqui as únicas opções são all-in ou fold.":"");
   drawGrid($("g-lab"),freqArr(sp),k,x=>{lb.k=x;drawLab()});
   const fr=freqArr(sp)[k],act=sp.t==="push"?"shove":"call";
   const verdict=fr>=.95?`${act} sempre`:fr<=.05?"fold sempre":`${act} em ${pct(fr)} das vezes`;
-  const ys=[];for(let s=3;s<=MAXS[t];s++)ys.push([s,spotDiff({...sp,S:s},k)]);
-  const posS=ys.filter(([s,v])=>v>0).map(([s])=>s);let trend;
-  if(posS.length===ys.length)trend=`${hn(k)} é ${act} em todos os stacks de 3 a ${MAXS[t]} bb.`;
-  else if(!posS.length)trend=`${hn(k)} é fold em todos os stacks de 3 a ${MAXS[t]} bb.`;
-  else{let m=3;while(posS.includes(m+1))m++;trend=posS.includes(3)?`${hn(k)} é ${act} até ${m} bb e vira fold depois disso.`:`${hn(k)} só é ${act} entre ${posS[0]} e ${posS[posS.length-1]} bb.`}
+  const ls=labStacks(t),pos=ls.map(s=>spotDiff({...sp,S:s},k)>0),mxS=ls[ls.length-1];let trend;
+  if(pos.every(x=>x))trend=`${hn(k)} é ${act} em todos os stacks de 3 a ${mxS} bb.`;
+  else if(!pos.some(x=>x))trend=`${hn(k)} é fold em todos os stacks de 3 a ${mxS} bb.`;
+  else if(pos[0]){const m=pos.indexOf(false);trend=`${hn(k)} é ${act} até ${ls[m-1]} bb e vira fold depois disso.`}
+  else trend=`${hn(k)} só é ${act} entre ${ls[pos.indexOf(true)]} e ${ls[pos.lastIndexOf(true)]} bb.`;
   $("l-out").innerHTML=`<div class="verd"><span class="hand">${hn(k)}</span><span class="tag${fr<=.05?" f":""}">${verdict}</span><span class="num" style="color:var(--muted);font-size:14px">${sp.S} bb · ${TN[t]} · ${sp.t==="push"?nm[sp.i]:nm[sp.j]+" vs "+nm[sp.i]}</span></div>
-    <div id="l-ex">${explainSpot(sp,k)}</div><p class="lbl" style="margin-top:14px">${isS()?"Quanto rende a mais que desistir, por tamanho de stack (bb)":`EV do ${act} em relação ao fold, por stack (bb)`}</p>${chartSVG(sp,k)}<p style="font-size:14px;margin:4px 0 0">${trend}</p>`;
+    <div id="l-ex">${explainSpot(sp,k)}</div><p class="lbl" style="margin-top:14px">${isS()?"Quanto rende a mais que desistir, por tamanho de stack (bb)":`EV do ${act} em relação ao fold, por stack (bb)`}</p>${chartSVG(sp,k,ls)}<p style="font-size:14px;margin:4px 0 0">${trend}</p>`;
   let ov="";
   if(sp.t==="push")ov=`<p class="lbl">Shove por posição com ${sp.S} bb</p><div class="plist" style="max-width:none">${nm.slice(0,d.N-1).map((n,i)=>`<div class="prow"><span class="nm">${n}</span><span class="bx"><i style="width:${Math.min(100,st.pp[i])}%;background:var(--act)"></i></span><span class="v">${f1(st.pp[i])}%</span></div>`).join("")}</div>`;
   else ov=`<p class="lbl">Call contra o shove de ${nm[sp.i]}</p><p style="margin:0;font-size:14px">${nm[sp.j]} paga <b class="num">${f1(st.cp[sp.i+","+sp.j])}%</b> das mãos com ${sp.S} bb.</p>`;
@@ -408,7 +410,9 @@ seg("l-table",v=>{lb.table=v;lb.pos=Math.min(lb.pos,DATA[v].N-2);if(lb.role==="c
 seg("l-role",v=>{lb.role=v;if(v==="call"){lb.j=DATA[lb.table].N-1;lb.vs=Math.min(lb.vs,lb.j-1)}drawLab()});
 $("l-pos").onchange=e=>{if(lb.role==="push")lb.pos=+e.target.value;else lb.j=+e.target.value;drawLab()};
 $("l-vs").onchange=e=>{lb.vs=+e.target.value;drawLab()};
-$("l-s").oninput=e=>{lb.S=+e.target.value;drawLab()};
+$("l-s").oninput=e=>{lb.S=labStacks(lb.table)[+e.target.value];lb.ask=0;drawLab()};
+$("l-sn").oninput=e=>{const v=Math.round(+e.target.value);if(v>=3&&v<=LABMAX){lb.S=lb.ask=v;drawLab()}};
+$("l-sn").onblur=e=>{const v=Math.min(LABMAX,Math.max(3,Math.round(+e.target.value)||lb.S));if(v!==lb.S&&v!==lb.ask)lb.S=lb.ask=v;drawLab()};
 
 /* ---------- perfil ---------- */
 let armed=false;

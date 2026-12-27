@@ -59,6 +59,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .ctrls{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:14px;align-items:end}
 select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--act)}
+#l-sn{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
 .btn{border:0;background:var(--ink);color:var(--bg);border-radius:9px;padding:10px 18px;font-weight:600}
 .btn.alt{background:var(--cell);color:var(--ink)}
 .btn.go{background:var(--act);color:var(--act-ink)}
@@ -221,7 +222,7 @@ details.chk summary{cursor:pointer;font-weight:600;font-size:15px}
     <div><p class="lbl">Ação</p><div class="seg" id="l-role"><button data-v="push" aria-pressed="true">All-in (todos desistiram)</button><button data-v="call" aria-pressed="false">Pagar all-in</button></div></div>
     <div><p class="lbl" id="l-plbl">Posição</p><select id="l-pos" aria-label="Posição"></select></div>
     <div id="l-vswrap"><p class="lbl">Contra o all-in de</p><select id="l-vs" aria-label="Contra shove de"></select></div>
-    <div style="flex:1;min-width:200px"><p class="lbl">Stack efetivo: <span class="num" id="l-sv">10</span> bb</p><input type="range" id="l-s" min="3" max="20" step="1" value="10" aria-label="Stack efetivo em big blinds"></div>
+    <div style="flex:1;min-width:220px"><p class="lbl">Stack efetivo (bb)</p><div style="display:flex;gap:10px;align-items:center"><input type="number" id="l-sn" min="3" max="150" step="1" value="10" inputmode="numeric" aria-label="Stack efetivo em big blinds" style="width:80px"><input type="range" id="l-s" min="0" max="10" step="1" value="0" aria-label="Escolher stack pela barra" style="flex:1"></div><p id="l-snote" style="margin:6px 0 0;font-size:13px;color:var(--muted)"></p></div>
   </div>
   <div class="cols">
     <div class="card"><p class="lbl">Toque numa mão para ver a explicação</p><div class="grid" id="g-lab"></div>
@@ -289,6 +290,8 @@ const SUITS=[["s","♠"],["h","♥"],["d","♦"],["c","♣"]];
 const POS={hu:["SB","BB"],six:["UTG","HJ","CO","BTN","SB","BB"],nine:["UTG","UTG+1","MP","LJ","HJ","CO","BTN","SB","BB"]};
 const TN={hu:"Heads-up",six:"6-max",nine:"9-max"};
 const MAXS={hu:25,six:20,nine:20};
+const LABMAX=150;
+const labStacks=t=>Object.keys(DATA[t].S).map(Number).filter(s=>s<=LABMAX).sort((a,b)=>a-b);
 const $=id=>document.getElementById(id);
 const hn=k=>{const i=Math.floor(k/13),j=k%13;return i===j?R[i]+R[j]:(i<j?R[i]+R[j]+"s":R[j]+R[i]+"o")};
 const W=k=>{const i=Math.floor(k/13),j=k%13;return i===j?6:(i<j?4:12)};
@@ -362,14 +365,13 @@ function explainSpot(sp,k){
   <tr><td><b>EV do call</b> em relação ao fold</td><td class="${diff>=0?"pos":"neg"}">${sg(diff)}</td></tr></table>
   <p>${have>=need?`Você tem ${Math.round((have-need)*100)} ponto(s) a mais do que precisa, então paga.`:`Faltam ${Math.round((need-have)*100)} ponto(s) de equity, então foldar é melhor.`} ${Math.abs(diff)<.1?"Mão de fronteira.":""}</p>`;
 }
-function chartSVG(sp,k){
-  const mx0=MAXS[sp.table],xs=[],ys=[];
-  for(let s=3;s<=mx0;s++){xs.push(s);ys.push(spotDiff({...sp,S:s},k))}
+function chartSVG(sp,k,list){
+  const xs=list||Array.from({length:MAXS[sp.table]-2},(_,i)=>i+3),mx0=xs[xs.length-1],ys=xs.map(s=>spotDiff({...sp,S:s},k));
   const Wd=520,H=170,L=38,Rr=10,T=10,B=24;
   let mn=Math.min(0,...ys),mx=Math.max(0,...ys);if(mx-mn<.2){mx+=.1;mn-=.1}
-  const X=s=>L+(s-3)/(mx0-3)*(Wd-L-Rr),Y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
+  const lg=mx0>30?Math.log:x=>x,X=s=>L+(lg(s)-lg(3))/(lg(mx0)-lg(3))*(Wd-L-Rr),Y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
   const pts=xs.map((s,i)=>X(s)+","+Y(ys[i])).join(" ");
-  const tk=[3,5,10,15,20,25].filter(s=>s<=mx0).map(s=>`<text x="${X(s)}" y="${H-6}" text-anchor="middle">${s}</text>`).join("");
+  const tk=(mx0>30?[3,5,10,20,40,80,150]:[3,5,10,15,20,25]).filter(s=>s<=mx0).map(s=>`<text x="${X(s)}" y="${H-6}" text-anchor="middle">${s}</text>`).join("");
   return `<svg class="ch" viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="EV em relação ao fold por stack">
     <line x1="${L}" x2="${Wd-Rr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>
     <text x="${L-6}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${L-6}" y="${Y(mx)+4}" text-anchor="end">${f1(mx)}</text><text x="${L-6}" y="${Y(mn)+4}" text-anchor="end">${f1(mn)}</text>
