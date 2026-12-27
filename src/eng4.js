@@ -1,6 +1,6 @@
 /* ---------- motor v3: curso em níveis ---------- */
 function gConcept(cat,run){
-  const key="pool_"+(Array.isArray(cat)?cat.join("+"):cat);
+  const BANK=isS()?BANKS:window.BANK_FULL;const key="pool_"+(Array.isArray(cat)?cat.join("+"):cat);
   if(!run[key]){const src=cat==="all"?Object.values(BANK).flat():Array.isArray(cat)?cat.flatMap(c=>BANK[c]):BANK[cat];run[key]=shuffle(src);run[key+"_i"]=0}
   const q=run[key][run[key+"_i"]++%run[key].length];
   return{kind:"mc",prompt:q.q,opts:shuffle(q.o.map((t,i)=>({t,c:i===0}))),exp:q.e};
@@ -76,7 +76,7 @@ const H=h=>typeof h==="function"?h():h;
 
 /* ---------- estado ---------- */
 const KEY2="mesa-final-quest-v2";
-let G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false,read:{}};
+let G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false,read:{},mode:"easy"};
 try{
   const s=JSON.parse(localStorage.getItem(KEY2)||"null");
   if(s&&s.levels)G=Object.assign(G,s);
@@ -90,13 +90,13 @@ function toast(msg){const t=document.createElement("div");t.className="toast";t.
 
 /* ---------- lição em capítulos ---------- */
 function chaptersOf(lv){
-  const L=lv.les||{chapters:[]};const ch=L.chapters.slice();
+  const L=(isS()?LESS[lv.id]:lv.les)||lv.les||{chapters:[]};const ch=L.chapters.slice();
   if(L.ex){
     const sp0=L.ex(),sp={...sp0,S:sp0.lo},pool=[];for(let k=0;k<169;k++)pool.push([k,spotDiff(sp,k)]);
     const near=v=>pool.slice().sort((a,b)=>Math.abs(a[1]-v)-Math.abs(b[1]-v))[0][0];
     const picks=[...new Set([near(1.0),near(0.05),near(-0.05),near(-.7)])];
     const act=sp.t==="push"?"shove":"call";
-    ch.push({t:"Exemplos resolvidos",h:()=>`<p>${TN[sp.table]}, ${sp.t==="push"?POS[sp.table][sp.i]:POS[sp.table][sp.j]+" contra o shove do "+POS[sp.table][sp.i]}, ${sp.S} bb. Uma mão claramente boa, duas de fronteira e uma ruim. Abra cada uma e veja a conta completa.</p>${picks.map(k=>{const d=spotDiff(sp,k);return `<details class="chk"><summary>${hn(k)}: ${d>0?act:"fold"} (${sg(d)} bb em relação ao fold)</summary>${explainSpot(sp,k)}</details>`}).join("")}<p class="lbl" style="margin-top:12px">Range de equilíbrio deste spot</p><div id="exgrid" style="max-width:420px"></div>`,after:el=>{const g=el.querySelector("#exgrid");if(g)drawGrid(g,freqArr(sp),-1)}});
+    ch.push({t:"Exemplos resolvidos",h:()=>`<p>${TN[sp.table]}, ${sp.t==="push"?POS[sp.table][sp.i]:POS[sp.table][sp.j]+" contra o shove do "+POS[sp.table][sp.i]}, ${sp.S} bb. ${isS()?"Uma mão boa, duas no limite e uma ruim. Toque em cada uma e tente responder antes de abrir.":"Uma mão claramente boa, duas de fronteira e uma ruim. Abra cada uma e veja a conta completa."}</p>${picks.map(k=>{const d=spotDiff(sp,k);return `<details class="chk"><summary>${isS()?`${hn(k)}: joga ou desiste?`:`${hn(k)}: ${d>0?act:"fold"} (${sg(d)} bb em relação ao fold)`}</summary>${explainSpot(sp,k)}</details>`}).join("")}<p class="lbl" style="margin-top:12px">${isS()?"Todas as mãos: verde joga, cinza desiste":"Range de equilíbrio deste spot"}</p><div id="exgrid" style="max-width:420px"></div>`,after:el=>{const g=el.querySelector("#exgrid");if(g)drawGrid(g,freqArr(sp),-1)}});
   }
   return{ch,refs:L.refs||[]};
 }
@@ -106,14 +106,15 @@ function lessonView(lv,i,mode){
   const last=i===n-1;
   const refHTML=last&&refs.length?`<div class="refs"><p class="lbl">Para aprofundar</p><ul>${refs.map(r=>`<li><a href="${r.u}" target="_blank" rel="noopener">${esc(r.t)}</a></li>`).join("")}</ul></div>`:"";
   const startBtn=mode==="play"?`<button class="btn go" id="l-start">Começar a prática: ${lv.n} perguntas</button>`:(mode==="read"?`<button class="btn go" id="l-play">Praticar esta fase</button>`:"");
-  return `<div class="card lesson"><p class="lbl">Lição · ${esc(lv.name)}</p><nav class="cps" aria-label="Capítulos">${tabs}</nav>
+  return `<div class="card lesson"><div class="lhead"><p class="lbl">Lição · ${esc(lv.name)}</p><div class="seg" role="group" aria-label="Tipo de explicação"><button type="button" data-m="easy" aria-pressed="${isS()}">Simples</button><button type="button" data-m="full" aria-pressed="${!isS()}">Detalhada</button></div></div>${isS()&&i===0?`<p class="tip">Toque nas palavras sublinhadas pra ver o que elas querem dizer.</p>`:""}<nav class="cps" aria-label="Capítulos">${tabs}</nav>
     <h2>${esc(c.t)}</h2><div class="lbody">${H(c.h)}</div>${refHTML}
     <div class="lnav"><button class="btn alt" id="l-prev" ${i===0?"disabled":""}>Anterior</button><span class="num" style="color:var(--muted)">${i+1} / ${n}</span>${last?startBtn:`<button class="btn" id="l-next">Próximo capítulo</button>`}</div></div>`;
 }
 function mountLesson(el,lv,i,mode,onStart){
   const {ch}=chaptersOf(lv);
   el.innerHTML=(mode==="play"?runbar(true):"")+lessonView(lv,i,mode);
-  if(ch[i].after)ch[i].after(el);
+  if(ch[i].after)ch[i].after(el);linkTerms(el.querySelector(".lbody"));
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{G.mode=b.dataset.m;saveG();if(run&&run.i===0)run.hearts=heartsOf(run.lv);mountLesson(el,lv,0,mode,onStart)});
   const go=j=>{mountLesson(el,lv,j,mode,onStart);el.scrollIntoView({block:"start",behavior:"smooth"})};
   el.querySelectorAll(".cp").forEach(b=>b.onclick=()=>go(+b.dataset.j));
   const p=el.querySelector("#l-prev"),nx=el.querySelector("#l-next");
@@ -127,7 +128,7 @@ function openOverlay(lv){
   const {ch,refs}=chaptersOf(lv),o=$("ovl");
   o.innerHTML=`<div class="ovl-in" role="dialog" aria-modal="true" aria-label="Lição"><div class="ovl-top"><b>${esc(lv.name)}</b><button class="btn alt" id="ovl-x">Voltar à pergunta</button></div>
     ${ch.map(c=>`<section class="lesson"><h2>${esc(c.t)}</h2><div class="lbody">${H(c.h)}</div></section>`).join("<hr>")}</div>`;
-  o.hidden=false;ch.forEach(c=>{if(c.after)c.after(o)});
+  o.hidden=false;ch.forEach(c=>{if(c.after)c.after(o)});o.querySelectorAll(".lbody").forEach(linkTerms);
   $("ovl-x").onclick=()=>{o.hidden=true};$("ovl-x").focus();
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ovl").hidden)$("ovl").hidden=true},true);
@@ -143,7 +144,7 @@ function drawHUD(){
 const starsHTML=n=>`<span class="ns">${[1,2,3].map(i=>i<=n?"★":'<span class="off">★</span>').join("")}</span>`;
 function drawMap(){
   const daily=dailyInfo();
-  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Como funciona</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch">Cada fase começa com uma lição completa, dividida em capítulos. Leia com calma, abra os testes rápidos e só então faça as 10 perguntas. Durante a prática, o botão “Rever lição” abre o conteúdo de novo.</p></div></div>
+  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Como funciona</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch">Cada fase começa com uma lição completa, dividida em capítulos. Leia com calma e só então faça as 10 perguntas. Travou? Use a Dica ou “Rever lição”. Não entendeu uma palavra? Toque nela.</p></div></div>
   <div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Desafio do dia</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px">10 spots iguais para todo mundo hoje. ${daily.done?`Feito: ${daily.stars} estrela(s). Dá para repetir sem bônus.`:"Bônus de 100 XP na primeira vez."}</p></div><button class="btn go" id="b-daily">Jogar</button></div>`;
   let idx=0;
   for(const w of WORLDS){
@@ -173,8 +174,10 @@ function startDaily(){
 
 /* ---------- executor ---------- */
 let run=null,box=null;
+const heartsOf=lv=>isS()?5:lv.hearts;
 function startLevel(lv,free){
-  run={lv,i:0,hearts:free?Infinity:lv.hearts,errs:0,ok:0,xp:0,streak:0,q:null,free:!!free,seeded:false};
+  document.body.classList.add("jogando");
+  run={lv,i:0,hearts:free?Infinity:heartsOf(lv),errs:0,ok:0,xp:0,streak:0,q:null,free:!!free,seeded:false};
   box=free?$("frun"):$("jrun");
   if(free){$("fsetup").style.display="none";$("frun").style.display="block"}
   else{$("jmap").style.display="none";$("jrun").style.display="block"}
@@ -183,6 +186,7 @@ function startLevel(lv,free){
   window.scrollTo({top:0});
 }
 function leave(){
+  document.body.classList.remove("jogando");
   if(run&&run.seeded)rnd=Math.random;
   const free=run&&run.free;run=null;$("ovl").hidden=true;
   if(free){$("frun").style.display="none";$("fsetup").style.display="block"}
@@ -192,7 +196,7 @@ function leave(){
 const heartSVG=on=>`<svg viewBox="0 0 24 24" class="${on?"":"off"}" aria-hidden="true"><path d="M12 21s-7.5-4.8-10-9.6C.4 8.2 2.2 4.5 6 4.5c2.2 0 3.7 1.3 4.5 2.4h3C14.3 5.8 15.8 4.5 18 4.5c3.8 0 5.6 3.7 4 6.9-2.5 4.8-10 9.6-10 9.6z"/></svg>`;
 function runbar(lessonMode){
   const lv=run.lv;
-  const hs=run.free?"":`<div class="hearts" role="img" aria-label="${run.hearts} vidas">${Array.from({length:lv.hearts},(_,i)=>heartSVG(i<run.hearts)).join("")}</div>`;
+  const hs=run.free?"":`<div class="hearts" role="img" aria-label="${run.hearts} vidas">${Array.from({length:Math.max(run.hearts,heartsOf(lv))},(_,i)=>heartSVG(i<run.hearts)).join("")}</div>`;
   const prog=run.free||lessonMode?"":`<div class="bar"><i style="width:${run.i/lv.n*100}%"></i></div><span class="num">${Math.min(run.i+1,lv.n)} / ${lv.n}</span>`;
   const rev=!lessonMode&&lv.les?`<button class="btn alt" id="b-rev">Rever lição</button>`:"";
   return `<div class="runbar"><button class="btn alt" id="b-leave">Sair</button><b>${esc(lv.name)}</b>${prog}${rev}${lessonMode?"":hs}<span class="num" style="color:var(--chip)">${run.free?`${run.ok}/${run.i}`:lessonMode?"":"+"+run.xp+" XP"}</span></div>`;
@@ -206,27 +210,31 @@ function nextQ(){
   run.q=run.lv.gen(run);run.answered=false;
   const q=run.q;
   const body=q.kind==="spot"?renderSpot(q):q.kind==="icm"?renderIcm(q):renderMc(q);
-  box.innerHTML=runbar()+body+`<div id="fbx"></div>`;
+  const hint=q.hint||(q.kind==="spot"?spotHint(q):q.kind==="icm"?icmHint(q):"");
+  box.innerHTML=runbar()+body+(hint?`<div id="hbx"><button type="button" class="btn alt" id="b-hint">Dica</button></div>`:"")+`<div id="fbx"></div>`;
+  if(hint)$("b-hint").onclick=()=>{$("hbx").innerHTML=`<div class="pro"><p class="lbl">Dica</p><p>${hint}</p></div>`;linkTerms($("hbx"))};
+  linkTerms(box.querySelector(".qp"));linkTerms(box.querySelector(".say"));
   wireLeave();wireQ();
 }
 function renderSpot(q){
   const sp=q.sp,d=DATA[sp.table],nm=POS[sp.table],hero=sp.t==="push"?sp.i:sp.j,pusher=sp.t==="call"?sp.i:-1;
-  const act=sp.t==="push"?`Shove ${sp.S} bb`:`Call ${f1(sp.S-posted(sp.table,sp.j))} bb`;
-  const say=sp.t==="push"?`Todos foldaram até você no ${nm[sp.i]}.`:`O ${nm[sp.i]} deu all-in. Quem estava no meio foldou. Você é o ${nm[sp.j]}.`;
-  return `<div class="table"><div class="meta"><span class="pill">${TN[sp.table]}</span><span class="pill">Blinds <b>0,5 / 1</b></span>${d.a?`<span class="pill">Ante <b>${f1(d.a)}</b></span>`:""}<span class="pill">Stack <b>${sp.S} bb</b></span><span class="pill">M <b>${f1(mOf(sp.table,sp.S))}</b></span></div>
+  const E=isS(),pn=x=>E?PNAME[x]:x;
+  const act=sp.t==="push"?(E?`All-in (${sp.S} bb)`:`Shove ${sp.S} bb`):`${E?"Pagar":"Call"} ${f1(sp.S-posted(sp.table,sp.j))} bb`;
+  const say=E?(sp.t==="push"?`Todos antes de você desistiram. Você está no ${pn(nm[sp.i])} com ${sp.S} bb. O que faz?`:`O ${pn(nm[sp.i])} foi all-in de ${sp.S} bb. Só falta você, no ${pn(nm[sp.j])}. O que faz?`):sp.t==="push"?`Todos foldaram até você no ${nm[sp.i]}.`:`O ${nm[sp.i]} deu all-in. Quem estava no meio foldou. Você é o ${nm[sp.j]}.`;
+  return `<div class="table"><div class="meta"><span class="pill">${TN[sp.table]}</span><span class="pill">Blinds <b>0,5 / 1</b></span>${d.a?`<span class="pill">Ante <b>${f1(d.a)}</b></span>`:""}<span class="pill">Stack <b>${sp.S} bb</b></span>${isS()?"":`<span class="pill">M <b>${f1(mOf(sp.table,sp.S))}</b></span>`}</div>
     ${seatsSVG(sp.table,hero,pusher,sp.S)}<div class="cards">${q.cards.map(c=>cardHTML(c)).join("")}</div><div class="say">${say}</div>
-    <div class="acts"><button class="a1" id="q-a">${act}</button><button class="a2" id="q-f">Fold</button></div></div>`;
+    <div class="acts"><button class="a1" id="q-a">${act}</button><button class="a2" id="q-f">${isS()?"Desistir":"Fold"}</button></div></div>`;
 }
 function renderMc(q){
-  return `<div class="card"><p style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><span class="num" style="color:var(--muted);margin-right:8px">${i+1}</span>${o.t}</button>`).join("")}</div></div>`;
+  return `<div class="card"><p class="qp" style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><span class="num" style="color:var(--muted);margin-right:8px">${i+1}</span>${o.t}</button>`).join("")}</div></div>`;
 }
 function renderIcm(q){
   const nm=["Você (BB)","Vilão (SB)",...q.others.map((_,i)=>"Jogador "+"CDEF"[i])],st=[q.H,q.V,...q.others],mx=Math.max(...st);
   return `<div class="table"><div class="meta"><span class="pill">${esc(q.name)}</span><span class="pill">Prêmios <b>${q.pay.map(x=>Math.round(x*10)/10).filter(x=>x>0).join(" / ")}%</b></span></div>
     <div class="plist">${st.map((s,i)=>`<div class="prow ${i===0?"hero":i===1?"vil":""}"><span class="nm">${nm[i]}</span><span class="bx"><i style="width:${s/mx*100}%"></i></span><span class="v">${s} bb</span></div>`).join("")}</div>
     <div class="cards">${q.cards.map(c=>cardHTML(c)).join("")}</div>
-    <div class="say">O vilão dá all-in de ${q.E} bb na SB. Os outros foldaram. Ele empurra o range de Nash heads-up (${f1(q.vpct)}% das mãos).</div>
-    <div class="acts"><button class="a1" id="q-a">Call ${q.E-1} bb</button><button class="a2" id="q-f">Fold</button></div></div>`;
+    <div class="say">${isS()?`O small blind foi all-in de ${q.E} bb. Os outros desistiram. Ele faz isso com umas ${Math.round(q.vpct)} de cada 100 mãos. Você paga?`:`O vilão dá all-in de ${q.E} bb na SB. Os outros foldaram. Ele empurra o range de Nash heads-up (${f1(q.vpct)}% das mãos).`}</div>
+    <div class="acts"><button class="a1" id="q-a">${isS()?"Pagar":"Call"} ${q.E-1} bb</button><button class="a2" id="q-f">${isS()?"Desistir":"Fold"}</button></div></div>`;
 }
 function wireQ(){
   const q=run.q;
@@ -238,13 +246,13 @@ function record(ok,loss,hand){
   if(hand){const h=G.hands[hand]||{n:0,loss:0};h.n++;h.loss+=loss;G.hands[hand]=h}
 }
 function after(ok,html,loss,hand,gridFn){
-  run.answered=true;run.i++;
+  run.answered=true;run.i++;if($("b-hint"))$("hbx").remove();
   if(ok){run.ok++;run.streak++;if(!run.free){const xp=10+Math.min(run.streak,10);run.xp+=xp;G.xp+=xp}G.bestStreak=Math.max(G.bestStreak,run.streak)}
   else{run.streak=0;run.errs++;if(!run.free)run.hearts--}
   record(ok,loss,hand);saveG();
   const dead=!run.free&&run.hearts<=0,last=!run.free&&run.i>=run.lv.n;
   $("fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Certo":"Errou"}${ok&&run.streak>=3?` · sequência de ${run.streak}`:""}</h3>${html}<div id="fgrid" style="max-width:420px;margin:10px 0"></div><button class="btn${ok?" go":""}" id="b-next">${dead||last?"Ver resultado":"Continuar"}</button></div>`;
-  if(gridFn)gridFn($("fgrid"));
+  if(gridFn){const g=$("fgrid");g.insertAdjacentHTML("beforebegin",isS()?`<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Verde: joga. Cinza: desiste. Contorno amarelo: sua mão.</p>`:"");gridFn(g)}linkTerms($("fbx").querySelector(".fb"));
   const nb=$("b-next");nb.focus({preventScroll:true});nb.onclick=()=>{if(dead||last)showEnd();else nextQ()};
   $("fbx").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
@@ -253,18 +261,21 @@ function answerMc(i){
   box.querySelectorAll(".opts button").forEach((b,x)=>{b.disabled=true;if(q.opts[x].c)b.classList.add("right");else if(x===i)b.classList.add("wrong")});
   after(ok,`<p>${q.exp}</p>`,0,null);
 }
+function icmHint(q){return `Só pela conta de fichas você precisaria ganhar uns <b>${Math.round(q.needC*100)}%</b>. ${q.key==="sat"?"Num satélite, exija muito mais que isso.":"Perto do prêmio, exija mais: conte uns 5 a 20 pontos extras, conforme as suas fichas e as dos outros."} ${q.H<=q.V?"Se perder, você cai do torneio.":"Se perder, ainda sobram "+(q.H-q.E)+" bb."}`}
 function answerAct(act){
   if(run.answered)return;const q=run.q;
   $("q-a").disabled=$("q-f").disabled=true;
   if(q.kind==="spot"){
-    const d=spotDiff(q.sp,q.k),loss=act?(d<0?-d:0):(d>0?d:0),ok=loss<=0.05;
+    const d=spotDiff(q.sp,q.k),loss=act?(d<0?-d:0):(d>0?d:0),ok=loss<=(isS()?0.1:0.05);
     const hand=hn(q.k)+" · "+TN[q.sp.table]+" "+POS[q.sp.table][q.sp.t==="push"?q.sp.i:q.sp.j];
     const best=q.sp.t==="push"?(d>0?"shove":"fold"):(d>0?"call":"fold");
     const fr=freqArr(q.sp)[q.k];
-    after(ok,`${ok?"":`<p>O melhor era <b>${best}</b>. Perda de EV: <b class="num">${f2(loss)} bb</b>.</p>`}${explainSpot(q.sp,q.k)}<p>O equilíbrio faz ${q.sp.t==="push"?"shove":"call"} com ${hn(q.k)} em <b>${pct(fr)}</b> das vezes.</p>`,loss,hand,el=>drawGrid(el,freqArr(q.sp),q.k));
+    after(ok,`${isS()?explainSpot(q.sp,q.k):`${ok?"":`<p>O melhor era <b>${best}</b>. Perda de EV: <b class="num">${f2(loss)} bb</b>.</p>`}${explainSpot(q.sp,q.k)}<p>O equilíbrio faz ${q.sp.t==="push"?"shove":"call"} com ${hn(q.k)} em <b>${pct(fr)}</b> das vezes.</p>`}`,loss,hand,el=>drawGrid(el,freqArr(q.sp),q.k));
   }else{
     const best=q.callEV>q.fold,ok=act===best||Math.abs(q.callEV-q.fold)<.1;
     const lossPct=act?(q.fold>q.callEV?q.fold-q.callEV:0):(q.callEV>q.fold?q.callEV-q.fold:0);
+    if(isS()){after(ok,`<p><b>${best?"Pagar é melhor aqui.":"Desistir é melhor aqui."}</b></p><table class="brk"><tr><td>Chance de ${hn(q.k)} ganhar</td><td>${Math.round(q.eq*100)}%</td></tr><tr><td>Precisaria, contando só fichas</td><td>${Math.round(q.needC*100)}%</td></tr><tr><td>Precisa <b>de verdade</b>, contando o prêmio</td><td>${Math.round(q.needI*100)}%</td></tr></table>
+      <p>${q.key==="sat"?"No satélite todas as vagas valem igual, então ganhar fichas ajuda pouco e cair custa tudo.":`Se cada prêmio fosse uma parte de $100: desistindo, suas fichas valem $${f1(q.fold)}. Se pagar e ganhar, $${f1(q.win)}. Se pagar e perder, $${f1(q.lose)}. Você pode subir $${f1(q.win-q.fold)} ou cair $${f1(q.fold-q.lose)}.`}${Math.abs(q.callEV-q.fold)<.1?" É uma mão de limite: as duas jogadas dão quase no mesmo.":""}</p>`,lossPct,"ICM · "+hn(q.k),null);return}
     after(ok,`<table class="brk"><tr><td>Equity de ${hn(q.k)} contra o range dele</td><td>${Math.round(q.eq*100)}%</td></tr>
       <tr><td>Equity necessária só em fichas (chip EV)</td><td>${Math.round(q.needC*100)}%</td></tr>
       <tr><td>Equity necessária com ICM</td><td>${Math.round(q.needI*100)}%</td></tr>
@@ -281,7 +292,7 @@ function showEnd(){
     $("b-ok").onclick=leave;return;
   }
   const passed=run.hearts>0&&run.i>=lv.n;
-  const stars=passed?(run.errs===0?3:run.errs===1?2:1):0;
+  const stars=passed?(run.errs===0?3:run.errs<=(isS()?2:1)?2:1):0;
   let bonus=0,msg="",newBadges=[];
   const l0=plvl(G.xp);
   if(passed){
@@ -303,7 +314,7 @@ function showEnd(){
       <button class="btn alt" id="e-again">Praticar de novo</button>${lv.les?`<button class="btn alt" id="e-less">Reler a lição</button>`:""}<button class="btn alt" id="e-map">Mapa</button></div></div>`;
   if(run.seeded){rnd=Math.random;run.seeded=false}
   $("e-map").onclick=leave;
-  $("e-again").onclick=()=>{run={...run,i:0,hearts:lv.hearts,errs:0,ok:0,xp:0,streak:0,order:null};Object.keys(run).filter(k=>k.startsWith("pool_")).forEach(k=>delete run[k]);if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}nextQ()};
+  $("e-again").onclick=()=>{run={...run,i:0,hearts:heartsOf(lv),errs:0,ok:0,xp:0,streak:0,order:null};Object.keys(run).filter(k=>k.startsWith("pool_")).forEach(k=>delete run[k]);if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}nextQ()};
   if($("e-less"))$("e-less").onclick=()=>startLevel(lv);
   if($("e-next"))$("e-next").onclick=()=>startLevel(nextL);
   newBadges.forEach((b,i)=>setTimeout(()=>toast("Conquista: "+b),i*3300));
@@ -337,6 +348,9 @@ function drawCurso(id){
   }
   el.innerHTML=`<div class="card" style="margin-bottom:14px"><h2 style="font-size:22px">Curso completo</h2><p style="margin:6px 0 0;color:var(--muted);font-size:14px;max-width:65ch">Todas as lições, para ler quando quiser, sem precisar liberar a fase. A prática de cada fase continua na Jornada.</p></div>`+
   WORLDS.map(w=>`<div class="world" style="--wc:${w.color}"><h2>${w.name}</h2><p class="wd">${w.desc}</p><div class="nodes">${w.levels.filter(l=>LES[l.id]).map(l=>`<button class="node" data-id="${l.id}"><span class="nn">${G.read&&G.read[l.id]?"LIDA":"LIÇÃO"}</span><span class="nt">${l.name}</span><span class="nr">${chaptersOf(ALL.find(x=>x.id===l.id)).ch.length} capítulos</span></button>`).join("")}</div></div>`).join("");
+  const gl=GLOS.slice().sort((a,b)=>a[0].localeCompare(b[0],"pt-BR"));
+  el.insertAdjacentHTML("beforeend",`<div class="card" id="dic"><h2 style="font-size:22px">Dicionário</h2><p style="color:var(--muted);font-size:14px;margin:4px 0 10px">Todas as palavras difíceis do app, explicadas em uma linha.</p><input id="dic-q" type="search" placeholder="Buscar palavra" aria-label="Buscar palavra"><dl id="dic-l"></dl></div>`);
+  const dl=()=>{const v=$("dic-q").value.toLowerCase();$("dic-l").innerHTML=gl.filter(g=>(g[0]+" "+g[1]+" "+(g[3]||"")).toLowerCase().includes(v)).map(g=>`<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}${g[2]?` <span>Exemplo: ${esc(g[2])}</span>`:""}</dd></div>`).join("")||"<p>Nenhuma palavra encontrada.</p>"};$("dic-q").oninput=dl;dl();
   el.querySelectorAll(".node").forEach(b=>b.onclick=()=>{drawCurso(b.dataset.id);window.scrollTo({top:0})});
 }
 
@@ -384,11 +398,11 @@ function drawLab(){
   else if(!posS.length)trend=`${hn(k)} é fold em todos os stacks de 3 a ${MAXS[t]} bb.`;
   else{let m=3;while(posS.includes(m+1))m++;trend=posS.includes(3)?`${hn(k)} é ${act} até ${m} bb e vira fold depois disso.`:`${hn(k)} só é ${act} entre ${posS[0]} e ${posS[posS.length-1]} bb.`}
   $("l-out").innerHTML=`<div class="verd"><span class="hand">${hn(k)}</span><span class="tag${fr<=.05?" f":""}">${verdict}</span><span class="num" style="color:var(--muted);font-size:14px">${sp.S} bb · ${TN[t]} · ${sp.t==="push"?nm[sp.i]:nm[sp.j]+" vs "+nm[sp.i]}</span></div>
-    ${explainSpot(sp,k)}<p class="lbl" style="margin-top:14px">EV do ${act} em relação ao fold, por stack (bb)</p>${chartSVG(sp,k)}<p style="font-size:14px;margin:4px 0 0">${trend}</p>`;
+    <div id="l-ex">${explainSpot(sp,k)}</div><p class="lbl" style="margin-top:14px">${isS()?"Quanto rende a mais que desistir, por tamanho de stack (bb)":`EV do ${act} em relação ao fold, por stack (bb)`}</p>${chartSVG(sp,k)}<p style="font-size:14px;margin:4px 0 0">${trend}</p>`;
   let ov="";
   if(sp.t==="push")ov=`<p class="lbl">Shove por posição com ${sp.S} bb</p><div class="plist" style="max-width:none">${nm.slice(0,d.N-1).map((n,i)=>`<div class="prow"><span class="nm">${n}</span><span class="bx"><i style="width:${Math.min(100,st.pp[i])}%;background:var(--act)"></i></span><span class="v">${f1(st.pp[i])}%</span></div>`).join("")}</div>`;
   else ov=`<p class="lbl">Call contra o shove de ${nm[sp.i]}</p><p style="margin:0;font-size:14px">${nm[sp.j]} paga <b class="num">${f1(st.cp[sp.i+","+sp.j])}%</b> das mãos com ${sp.S} bb.</p>`;
-  $("l-over").innerHTML=ov;
+  $("l-over").innerHTML=ov;linkTerms($("l-ex"));
 }
 seg("l-table",v=>{lb.table=v;lb.pos=Math.min(lb.pos,DATA[v].N-2);if(lb.role==="call"){lb.j=DATA[v].N-1;lb.vs=0}drawLab()});
 seg("l-role",v=>{lb.role=v;if(v==="call"){lb.j=DATA[lb.table].N-1;lb.vs=Math.min(lb.vs,lb.j-1)}drawLab()});
@@ -410,12 +424,19 @@ function drawPerfil(){
   <div class="cols"><div class="card"><p class="lbl">Progresso por mundo</p>${wp}</div>
   <div class="card"><p class="lbl">Spots que mais custaram EV</p>${worst.length?`<table class="t">${worst.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${v.n}x</td><td class="num">−${f2(v.loss)}</td></tr>`).join("")}</table>`:`<p style="margin:0;color:var(--muted);font-size:14px">Jogue algumas fases para ver onde você perde mais.</p>`}</div></div>
   <div class="card" style="margin-top:14px"><p class="lbl">Conquistas (${BADGES.filter(b=>G.badges[b.id]).length} / ${BADGES.length})</p><div class="badges">${BADGES.map(b=>`<div class="badge${G.badges[b.id]?"":" off"}"><b>${b.n}</b><span>${b.d}</span></div>`).join("")}</div></div>
+  <div class="card" style="margin-top:14px"><p class="lbl">Explicações</p><div class="seg" id="p-mode"><button data-v="easy" aria-pressed="${isS()}">Simples (5 vidas)</button><button data-v="full" aria-pressed="${!isS()}">Detalhada (3 vidas)</button></div></div>
+  <div class="card" style="margin-top:14px"><p class="lbl">Levar o progresso pra outro aparelho</p><p style="font-size:14px;margin:0 0 8px">Copie o código aqui e cole no app do outro aparelho.</p><textarea id="p-code" rows="3" aria-label="Código de progresso" spellcheck="false"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn alt" id="p-exp">Gerar código</button><button class="btn alt" id="p-imp">Usar o código colado</button><span id="p-cmsg" role="status" style="font-size:13px;color:var(--muted)"></span></div></div>
+  <div class="card" id="p-off" style="margin-top:14px" hidden></div>
   <div class="card" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="p-unlock" ${G.unlock?"checked":""}> Liberar todas as fases</label>
     <button class="btn alt" id="p-reset">Zerar tudo</button><span id="p-msg" style="font-size:13px;color:var(--muted)">O progresso fica salvo neste navegador.</span></div>`;
+  seg("p-mode",v=>{G.mode=v;saveG()});
+  $("p-exp").onclick=async()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(G))));$("p-code").value=c;$("p-code").select();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}$("p-cmsg").textContent=ok?"Código copiado.":"Código gerado. Selecione e copie."};
+  $("p-imp").onclick=()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($("p-code").value.trim()))));if(!s||typeof s.xp!=="number"||typeof s.levels!=="object"||!s.levels||!s.stats)throw 0;G=Object.assign({xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false,read:{},mode:"easy"},s);saveG();drawPerfil();drawHUD();$("p-cmsg").textContent="Progresso carregado."}catch(e){$("p-cmsg").textContent="Esse código não funcionou. Copie ele inteiro e tente de novo."}};
+  if(window.offlineInfo)window.offlineInfo($("p-off"));
   $("p-unlock").onchange=e=>{G.unlock=e.target.checked;saveG()};
   $("p-reset").onclick=()=>{
     if(!armed){armed=true;$("p-msg").textContent="Clique de novo para apagar tudo.";setTimeout(()=>{armed=false;if($("p-msg"))$("p-msg").textContent="O progresso fica salvo neste navegador."},4000);return}
-    G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false,read:{}};saveG();armed=false;drawPerfil();drawHUD();
+    G={xp:0,levels:{},bestStreak:0,badges:{},stats:{total:0,ok:0,loss:0},hands:{},daily:{},unlock:false,read:{},mode:G.mode};saveG();armed=false;drawPerfil();drawHUD();
   };
 }
 

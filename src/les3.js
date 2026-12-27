@@ -31,7 +31,7 @@ LES.w5l2={chapters:[
 <p>Bolha de 4 jogadores, 3 pagos (50/30/20). Stacks: você (BB) 25 bb, vilão (SB) 24 bb, outros 31 e 26. O vilão dá shove de 24 bb.</p>
 <table class="t"><tr><th>Resultado</th><th>Seu valor (% do prêmio)</th></tr><tr><td>Fold (você perde 1 bb)</td><td>${f2(b.f)}%</td></tr><tr><td>Call e ganha (49 bb)</td><td>${f2(b.w)}%</td></tr><tr><td>Call e perde (1 bb)</td><td>${f2(b.l)}%</td></tr></table>
 <p>Equity necessária no ICM = (${f2(b.f)} − ${f2(b.l)}) / (${f2(b.w)} − ${f2(b.l)}) = <b>${pc0(b.need)}</b>.</p>
-<p>No chip EV seria (24 − 1) / 48 = ${pc0(b.needC)}. O <b>risk premium</b> é de cerca de <b>${Math.round((b.need-b.needC)*100)} pontos</b>. AQo contra o range de shove do vilão fica perto dessa fronteira: um call óbvio no chip EV que vira uma decisão difícil na bolha.</p>`}},
+<p>No chip EV seria (24 − 1) / 48 = ${pc0(b.needC)}. O <b>risk premium</b> é de cerca de <b>${Math.round(b.need*100)-Math.round(b.needC*100)} pontos</b>. AQo contra o range de shove do vilão fica perto dessa fronteira: um call óbvio no chip EV que vira uma decisão difícil na bolha.</p>`}},
 {t:"Quem pressiona quem",h:()=>`
 <ul><li><b>O chip leader</b> tem risk premium baixo contra os outros: perder um all-in não o elimina. Ele pode abrir e dar shove muito largo.</li><li><b>Os stacks médios</b> têm o risk premium mais alto, principalmente contra quem os cobre. Eles devem evitar confronto com o big stack.</li><li><b>O short</b> tem pouco a perder em fichas e muito a ganhar, mas já está perto do prêmio; o seu risk premium também é alto contra quem o cobre.</li><li><b>Quem é coberto</b> sofre mais pressão que quem cobre.</li></ul>
 ${pro(`<p>Segundo o GTO Wizard, quando ambos os jogadores têm risk premium alto, o jogo fica cauteloso; quando só um tem, o outro pode ser muito agressivo. Na bolha, o big stack ataca os médios, e os médios evitam um ao outro.</p>`)}
@@ -56,8 +56,8 @@ ${mesa(["Quanto falta para o próximo salto de prêmio?","Há shorts que vão ca
 LES.w5l4={chapters:[
 {t:"O ICM mais extremo",h:()=>`
 <p>Num satélite, várias posições ganham o <b>mesmo prêmio</b> (a vaga para o torneio maior). Com 4 jogadores e 3 vagas, o 4º não ganha nada e os outros três ganham o mesmo.</p>
-${icmTab([45,30,15,10],[1,1,1,0],["A","B","C","D"])}
-<p>Repare que A, com 45% das fichas, vale praticamente o mesmo que B: ter mais fichas que o suficiente para a vaga não vale nada.</p>`},
+${(()=>{const e=icm([45,30,15,10],[1,1,1,0]);return `<table class="t"><tr><th>Jogador</th><th>% das fichas</th><th>Chance de ganhar a vaga</th></tr>${[45,30,15,10].map((s,i)=>`<tr><td>${"ABCD"[i]}</td><td>${s}%</td><td>${Math.round(e[i]*100)}%</td></tr>`).join("")}</table>`})()}
+<p>Repare que A tem 50% mais fichas que B, mas a chance de vaga dos dois é quase a mesma: fichas além do suficiente quase não valem nada.</p>`},
 {t:"Consequências",h:()=>`
 <ul><li><b>Fichas extras valem zero.</b> Com a vaga garantida, o melhor é foldar praticamente tudo.</li><li><b>Pagar all-in exige equity enorme.</b> Em alguns spots, até AA folda, porque o fold garante a vaga e o call arrisca tudo por nada a mais.</li><li><b>Os shorts são pressionados ao máximo:</b> eles precisam dar shove, mas quem pode pagar quase nunca paga, então o shove ganha muitas vezes.</li></ul>
 ${ex("Exemplo resolvido",`<p>Bolha do satélite, 4 jogadores, 3 vagas. Você tem 40% das fichas, o short tem 5%. O stack médio dá shove em você. Pagar e perder pode te deixar como o novo short; ganhar não muda o seu prêmio. Fold com quase tudo.</p>`)}
@@ -90,7 +90,7 @@ LES.w6l2={chapters:[
 {t:"Pot odds com bounty",h:()=>`
 <p>Quando você cobre o rival e paga o all-in dele, ganhar a mão dá o pote <b>e</b> o bounty. O bounty entra como prêmio extra:</p>
 <div class="formula">equity necessária = call / (pote final + bounty em bb)</div>
-${ex("Exemplo resolvido",`<p>Você está no BB (BB ante 1 bb) e cobre o SB, que dá shove de 12 bb. O bounty dele vale 5 bb para você.</p><p>Call = 12 − 1 = 11 bb. Pote final = 12 + 12 + 1 = 25 bb.</p><p>Sem bounty: 11 / 25 = <b>44%</b>. Com bounty: 11 / 30 = <b>37%</b>.</p><p>Sete pontos a menos: mãos como K8o e Q9o, que foldariam num MTT normal, viram call.</p>`)}`},
+${ex("Exemplo resolvido",`<p>Você está no BB (BB ante 1 bb) e cobre o SB, que dá shove de 12 bb. O bounty dele vale 5 bb para você.</p><p>Call = 12 − 1 = 11 bb. Pote final = 12 + 12 + 1 = 25 bb.</p><p>Sem bounty: 11 / 25 = <b>44%</b>. Com bounty: 11 / 30 = <b>37%</b>.</p><p>Sete pontos a menos: contra o range de shove heads-up de 12 bb, mãos como T9o e J8o (42% a 43% de equity), que foldariam num MTT normal, viram call.</p>`)}`},
 {t:"Quem cobre quem",h:()=>`
 <ul><li><b>Você cobre o rival:</b> ganhar a mão elimina o rival e dá o bounty. Pague mais leve.</li><li><b>O rival cobre você:</b> ganhar só dobra o seu stack. Sem bounty, a conta é a normal (com ICM, se houver).</li><li><b>Stacks iguais:</b> só quem tiver mais fichas no fim leva o bounty; na prática, considere o bounty com cuidado.</li></ul>
 ${warn(`<p>Pagar leve um all-in de quem cobre você “por causa do bounty”. Não há bounty para você nessa mão.</p>`)}

@@ -1,23 +1,27 @@
-# Mesa Final Quest (v3, curso em níveis)
+# Mesa Final Quest (v4)
 
-Curso de poker de torneio em formato de jogo. Cada fase tem uma lição longa em capítulos
-(exemplos resolvidos, erros comuns, "como os pros pensam", teste rápido e links para aprofundar)
-e depois 10 perguntas com XP, vidas e estrelas. Um único `index.html`, sem servidor; o progresso fica no localStorage.
+Curso de poker de torneio em formato de jogo: 40 fases, cada uma com lição e 10 perguntas.
 
-## Conteúdo
-9 mundos, 40 fases: matemática do poker, torneio e pré-flop, push/fold heads-up, mesa cheia (6-max e 9-max),
-ICM (bolha, mesa final, satélite), PKO e bounty power, pós-flop, mente e carreira, e o Torneio Final.
-Abas: Jornada, Curso (todas as lições para ler), Laboratório (ranges), Treino livre, Perfil.
+## Instalar no celular pelo GitHub Pages
+1. Crie um repositório novo (ex.: `mesa-final-quest`).
+2. Suba o **conteúdo da pasta `app/`** na raiz do repositório (inclusive `sw.js`, `fonts/` e `icons/`).
+3. Em Settings > Pages, escolha a branch `main` e a pasta `/ (root)`.
+4. Abra o endereço no celular, com internet, e espere o aviso "App salvo".
+5. Android/Chrome: menu > Instalar app. iPhone/Safari: Compartilhar > Adicionar à Tela de Início. Abra uma vez pelo ícone ainda com internet.
 
-## Estrutura
-- `index.html`: app pronto.
-- `src/template.html`: código completo com marcadores `__HU__`, `__SIX__`, `__NINE__`, `__EQ__`.
-- `src/build.py`: junta template + dados (`python3 src/build.py`).
-- `src/partes/`: cópias dos blocos de script (gens2 = geradores, banks2 = perguntas, les1–4 = lições, eng3 = motor).
-- `src/eq.c` e `src/solve2.py`: matriz de equity e solver de Nash push/fold.
-- `data/`: equity e ranges prontos.
+O modo offline precisa de https (o GitHub Pages já tem) ou de localhost.
+Teste local: `cd app && python3 -m http.server 8000` e abra http://localhost:8000
 
-## Modelo
-Chip EV, blinds 0,5/1, ante 0,1 bb por jogador em 6-max e 9-max; aproximação de chamador único;
-ICM Malmuth-Harville exato contra o range de Nash heads-up do vilão. Lições e perguntas conceituais foram
-escritas à mão a partir de teoria consolidada; os links apontam para RegLife, GTO Wizard e artigos de referência.
+## Atualizar
+Edite em `src/`, rode `python3 src/build.py` e suba a pasta `app/` de novo. O build troca a versão do cache sozinho;
+quem já instalou baixa a versão nova ao abrir com internet e a vê na abertura seguinte.
+
+## Pastas
+- `app/`: versão instalável. `artifact.html`: página única, usada no link do Claude (sem instalação).
+- `src/les_s*.js`: lições simples. `src/les1-4.js`: lições detalhadas. `src/glos.js`: dicionário e explicações simples.
+- `src/bank_s.js` / `banks2.js`: perguntas simples / detalhadas. `src/gens3.js`: perguntas com conta. `src/eng4.js`: motor.
+- `src/eq.c`, `src/solve2.py`, `data/`: equity e ranges calculados.
+
+## Limites do modelo
+Ranges em fichas (chip EV), só all-in ou fold. Mesa cheia considera um pagador por vez, sem overcall. Acima de 12-15 bb o
+all-in puro não é a melhor estratégia. Ranges de abertura do Mundo 2 são aproximados. Pós-flop é conceito, não solver.

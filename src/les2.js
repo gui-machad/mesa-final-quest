@@ -18,7 +18,7 @@ LES.w3l1={chapters:[
 <ol><li><b>O BB folda:</b> o SB ganha 1 bb (o blind dele).</li><li><b>O BB paga:</b> vira um all-in em que o SB tem a equity da mão contra o range de call do BB.</li></ol>
 <div class="formula">EV(shove) = P(fold) × 1 + P(call) × (equity × 2S − S)</div>
 ${ex("Exemplo resolvido: K9o com 5 bb",`<p>Com 5 bb o BB paga ${f1(DATA.hu.S[5].cp["0,1"])}% das mãos. Ele folda os outros ${f1(100-DATA.hu.S[5].cp["0,1"])}%, e o SB ganha 1 bb nessas vezes.</p><p>Quando é pago, o K9o tem cerca de ${(()=>{const fc=DATA.hu.S[5].cp["0,1"]/100,ev=DATA.hu.S[5].pe[0][hk("K9o")]/1000;return Math.round(((ev-(1-fc))/fc+5)/10*100)})()}% contra o range de call. Ganhar dá +5 bb, perder dá −5.</p><p>O resultado: o shove vale ${sg(spotDiff({...SBP,S:5},hk("K9o")))} bb a mais que o fold. Shove.</p>`)}
-<p>Repare: mesmo atrás quando é pago, o shove ganha, porque a fold equity paga a conta. É o efeito mostrado no Mundo 1.</p>`},
+<p>Mãos piores que essa, que ficam atrás quando são pagas, também podem dar lucro, porque a fold equity ajuda a pagar a conta. É o efeito mostrado no Mundo 1.</p>`},
 {t:"Os ranges de 3 a 8 bb",h:()=>`
 ${huRow([3,4,5,6,7,8])}
 <p>Com 3 a 8 bb, o SB empurra a <b>maioria das mãos</b>. Até onde vai cada tipo de mão:</p>
@@ -40,7 +40,7 @@ LES.w3l2={chapters:[
 ${huRow([3,4,5,6,7,8])}
 <p>Com 3 bb você só precisa de 33%. Mesmo a pior mão do baralho (32o) tem cerca de 30% contra um range largo. Por isso o BB paga quase tudo nos stacks menores.</p>`},
 {t:"O conceito do gap",h:()=>`
-<p>Repare que, em todos os stacks, a BB paga <b>menos mãos</b> do que a SB empurra. É o <b>gap concept</b> (David Sklansky): é preciso uma mão melhor para pagar um all-in do que para dar all-in, porque quem paga não tem fold equity.</p>
+<p>Repare que, a partir de uns 5 bb, a BB paga <b>menos mãos</b> do que a SB empurra. É o <b>gap concept</b> (David Sklansky): é preciso uma mão melhor para pagar um all-in do que para dar all-in, porque quem paga não tem fold equity.</p>
 ${ex("Exemplo resolvido: Q7o com 6 bb",`<p>A SB empurra ${f1(DATA.hu.S[6].pp[0])}% das mãos com 6 bb. Q7o tem cerca de ${Math.round((DATA.hu.S[6].ce["0,1"][hk("Q7o")]/1000+6)/12*100)}% contra esse range.</p><p>Equity necessária: (6 − 1) / 12 = 42%.</p><p>Call vale ${sg(spotDiff({...BBC,S:6},hk("Q7o")))} bb em relação ao fold.</p>`)}
 ${thrTable(BBC,["A2o","K5o","Q7o","J8o","T9s","87s","65s","22","94o"],"Call")}`},
 {t:"Ajustes e resumo",h:()=>`
@@ -73,7 +73,7 @@ ${huRow([16,18,20,25])}
 <p>Atenção: aqui o shove é um <b>teto</b>, não o melhor plano. Com esse stack os solvers combinam open pequeno, limp e shove, porque arriscar 25 bb para ganhar 1 bb é ineficiente com mãos que podem jogar pós-flop.</p>`},
 {t:"Mãos que mais sofrem",h:()=>`
 ${thrTable(SBP,["A5o","K9o","QTo","JTs","98s","66"],"Shove")}
-<p>Repare como Ases offsuit fracos e Reis médios param de ser shove entre 15 e 25 bb. Pares médios continuam lucrativos: são as mãos com melhor equity quando pagas.</p>
+<p>Repare que um Rei médio offsuit para de ser shove perto de 19 bb, enquanto pares, ases e suited conectadas continuam lucrativos até 25 bb: ou têm boa equity quando pagos, ou bloqueiam e jogam bem contra o range de call.</p>
 ${ex("Exemplo resolvido: BB com ATo contra shove de 20 bb",`<p>${explainSpot({...BBC,S:20},hk("ATo"))}</p>`)}`},
 {t:"Resumo do mundo",h:()=>`
 <table class="t"><tr><th>Stack</th><th>SB empurra</th><th>BB paga</th></tr>${[3,5,8,10,12,15,20,25].map(s=>`<tr><td>${s} bb</td><td>${f1(DATA.hu.S[s].pp[0])}%</td><td>${f1(DATA.hu.S[s].cp["0,1"])}%</td></tr>`).join("")}</table>
