@@ -45,6 +45,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   <nav id="tabs" role="tablist" aria-label="Seções" style="display:flex;gap:4px;background:var(--cell);padding:4px;border-radius:10px;flex-wrap:wrap">
     <button role="tab" data-tab="jornada" aria-selected="true">Jornada</button>
     <button role="tab" data-tab="guia" aria-selected="false">Curso</button>
+    <button role="tab" data-tab="macs" aria-selected="false">Macetes</button>
     <button role="tab" data-tab="lab" aria-selected="false">Laboratório</button>
     <button role="tab" data-tab="livre" aria-selected="false">Treino livre</button>
     <button role="tab" data-tab="perfil" aria-selected="false">Perfil</button>
@@ -189,6 +190,17 @@ details.chk summary{cursor:pointer;font-weight:600;font-size:15px}
 .ovl-top{position:sticky;top:-16px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px;z-index:1}
 .ovl-in h2{font-size:22px;margin:14px 0 6px}
 .ovl-in hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.macete{background:color-mix(in srgb,var(--chip) 16%,var(--panel));border:2px solid var(--chip);border-radius:14px;padding:12px 16px;margin:0 0 16px}
+.macete .mt{display:inline-block;background:var(--chip);color:#1b1505;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.macete h3{font-size:21px;margin-bottom:4px}.fb .macete h3{color:var(--ink)}.macete p{margin:4px 0 0;font-size:16px}.macete .ms{font-size:15px;margin-top:8px}
+.fb .macete{margin:12px 0}
+.passo{border-left:4px solid var(--act);padding:2px 0 2px 14px;margin:16px 0}.passo .pn{font-size:13px!important;color:var(--muted);margin:0 0 4px}.passo .pq{font-weight:600;font-size:18px!important;margin:6px 0 10px}.pa{background:var(--bg);border-radius:10px;padding:2px 14px;outline:none}
+.jogo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 16px;border-bottom:1px solid var(--line);padding:4px 0}.jogo b{display:block}.jogo>div:first-child span{font-size:14px;color:var(--muted)}.jogo .cards{gap:5px;flex-wrap:nowrap}
+.luz{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px}
+.grupos{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 16px}.grupos>div>span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}.grupos .cards{justify-content:flex-start;gap:6px}
+#mac-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;align-items:start}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.mcard h3{font-size:19px;margin:2px 0 4px}.mcard p{margin:4px 0;font-size:15px}.mcard details{margin-top:6px;font-size:14px}.mcard summary{cursor:pointer;color:var(--muted)}.mcat{font-size:12px;color:var(--muted)}
+.lk{border:0;background:none;padding:6px 0 0;color:var(--act);font-weight:600;font-size:14px;text-decoration:underline}
 /* v4: dicionário, lição simples */
 .gl{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted var(--act) 2px;text-underline-offset:3px}
 .gl:hover{color:var(--act)}
@@ -217,6 +229,9 @@ details.chk summary{cursor:pointer;font-weight:600;font-size:15px}
   <div id="jmap"></div>
   <div id="jrun" style="display:none"></div>
 </section>
+
+<!-- MACETES -->
+<section id="v-macs" class="view"><div id="macs"></div></section>
 
 <!-- LABORATORIO -->
 <section id="v-lab" class="view">
@@ -758,7 +773,9 @@ estrutura:[
 ["Você tem 8 bb e quer jogar a mão. O que costuma ser melhor?","Ir all-in direto","Só pagar o big blind","Aumentar pouco e desistir depois","Pagar o aumento de outro jogador","Com 8 bb, aumentar pra 2 e desistir joga fora um quarto das suas fichas. O all-in faz os outros desistirem mais."],
 ["No começo do torneio todos têm muitas fichas. Qual o melhor plano?","Jogar com calma e evitar arriscar tudo com mão média","Entrar em quase toda mão enquanto o blind é barato","Desistir de tudo até chegar no prêmio","Pagar todos os aumentos pra ver o flop","Com muitas fichas não existe pressa. Os melhores ganhos vêm de mãos fortes contra quem paga demais."],
 ["O que o ante faz com o pote?","Deixa o pote maior antes de alguém agir","Diminui o pote para todos","Só vale na mesa final","Dá fichas de volta pro big blind","Mais fichas paradas no meio quer dizer que vale mais a pena tentar roubar."],
-["Suas fichas pagam só 4 voltas da mesa. O que fazer?","Procurar logo uma boa hora de ir all-in","Esperar um par de ases","Pagar pra ver mais flops","Continuar jogando como no começo","Esperar AA pode levar mais de 200 mãos. As fichas acabam muito antes."]],
+["Suas fichas pagam só 4 voltas da mesa. O que fazer?","Procurar logo uma boa hora de ir all-in","Esperar um par de ases","Pagar pra ver mais flops","Continuar jogando como no começo","Esperar AA pode levar mais de 200 mãos. As fichas acabam muito antes."],
+["Os blinds dobraram e você não jogou nenhuma mão. O que aconteceu com seu stack em bb?","Caiu pela metade","Ficou igual","Dobrou","Zerou","As fichas são as mesmas, mas valem metade. O tempo joga contra quem só espera."],
+["Você entrou atrasado no torneio com 20 bb. Como jogar?","Como quem tem 20 bb, desde a primeira mão","Como no começo, com calma","Esperando só AA","Pagando pra ver flops","Não importa a hora do torneio, importa quantos bb você tem."]],
 rfi:[
 ["O que quer dizer “abrir o pote”?","Ser o primeiro a aumentar na mão","Mostrar as cartas no final","Pagar o big blind e esperar","Apostar no flop","Quando você abre, já pode ganhar na hora se todos desistirem."],
 ["De qual posição você pode abrir mais mãos?","Botão (BTN)","Primeiro a falar (UTG)","Meio da mesa (MP)","É igual em todas","No botão só faltam os dois blinds falarem, e depois do flop você fala por último."],
@@ -769,13 +786,17 @@ rfi:[
 ["Por que só pagar o big blind (limp) costuma ser ruim?","Ninguém desiste, então você não rouba nada","O pote fica grande demais pra uma mão boa","Você perde as cartas","O pote fica grande demais","Quem aumenta pode ganhar na hora. Quem só paga abre mão disso."],
 ["Qual mão é melhor pra abrir?","9♥8♥","9♥3♣","J♠4♦","T♦2♣","Cartas seguidas e do mesmo naipe fazem sequência e flush. As outras quase nunca viram mão forte."],
 ["Os dois blinds desistem demais. O que você faz no botão?","Aumenta com mais mãos","Aumenta com menos mãos","Para de aumentar","Só paga pra ver o flop","Se eles entregam os blinds, roube mais."],
-["O big blind paga quase tudo e joga mal depois. O que você faz?","Aumenta com mãos boas e aposta quando acertar","Aumenta com qualquer lixo pra blefar","Para de jogar contra ele","Vai all-in em toda mão","Quem não desiste não cai em blefe, mas paga suas mãos boas."]],
+["O big blind paga quase tudo e joga mal depois. O que você faz?","Aumenta com mãos boas e aposta quando acertar","Aumenta com qualquer lixo pra blefar","Para de jogar contra ele","Vai all-in em toda mão","Quem não desiste não cai em blefe, mas paga suas mãos boas."],
+["Você aumentou do CO e um jogador no botão aumentou em cima. Sua mão é K♦9♣. O que fazer?","Desistir","Pagar pra ver o flop","Ir all-in com 50 bb","Aumentar de novo pra blefar","Sua mão servia pra roubar os blinds, não pra enfrentar mão forte sem posição."],
+["Alguém já pagou só o big blind (limp) antes de você. Você tem A♠Q♠. O que fazer?","Aumentar mais que o normal, uns 4 bb","Só pagar também","Desistir","Aumentar pra 2 bb","Quem só paga costuma ter mão fraca. Aumente maior, porque já tem mais ficha no pote."]],
 bbdef:[
 ["Por que o big blind pode pagar com mais mãos que os outros?","Já tem 1 bb dentro, então paga mais barato","Fala por último depois do flop contra o botão","Recebe cartas melhores","Não perde fichas se desistir","O desconto é grande: contra um aumento de 2 bb, só falta 1 bb."],
 ["Qual o lado ruim de jogar no big blind?","Você fala antes do rival depois do flop","Você sempre paga mais caro que os outros","Você não pode aumentar","Você perde nos empates","Falar primeiro é decidir sem saber o que o outro vai fazer. Só contra o small blind é o contrário."],
 ["Quem aumentou foi o primeiro a falar (UTG). No big blind, você paga com:","Menos mãos do que pagaria contra o botão","Mais mãos do que pagaria contra o botão","As mesmas mãos de sempre","Qualquer mão, porque é barato","Quem aumenta dali costuma ter mão forte. Suas mãos médias perdem valor."],
 ["Ele aumentou pra 3 bb em vez de 2 bb. O que muda pra você no big blind?","Paga com menos mãos, porque ficou mais caro","Paga com mais mãos, porque o pote cresceu","Não muda nada","Só pode ir all-in","Contra 2 bb você precisa ganhar 18% das vezes. Contra 3 bb, 27%."],
-["Qual destas mãos é melhor pra pagar no big blind contra o botão?","8♠7♠","J♦3♣","T♥2♠","9♣3♦","Seguidas e do mesmo naipe conseguem continuar em mais flops."]],
+["Qual destas mãos é melhor pra pagar no big blind contra o botão?","8♠7♠","J♦3♣","T♥2♠","9♣3♦","Seguidas e do mesmo naipe conseguem continuar em mais flops."],
+["Dois jogadores já pagaram o aumento e você está no big blind com 8♥7♥. O que melhora?","O preço: tem mais ficha no pote","Nada melhora","Você passa a ter posição","Sua mão vira favorita","Mão que faz sequência e flush gosta de pote com mais gente e preço bom."],
+["Você está no big blind e só tem 7 bb. O botão aumentou pra 2 bb. Você tem A♦9♣. O que fazer?","Ir all-in","Pagar e ver o flop","Desistir","Pagar e desistir se errar","Com 7 bb, pagar e desistir joga fora fichas demais. A9 é forte contra o botão."]],
 b3:[
 ["Ele aumentou e você aumentou em cima. Como se chama?","3-bet","Limp","C-bet","Call","O big blind conta como a primeira aposta, o aumento dele é a segunda e o seu é a terceira."],
 ["Com 15 bb e alguém já aumentou, qual resposta costuma ser melhor com uma mão boa?","Ir all-in","Só pagar","Aumentar pra 6 bb e desistir depois","Pagar e desistir no flop","Com 15 bb, qualquer aumento já gasta quase metade. O all-in faz ele desistir mais vezes."],
@@ -789,7 +810,9 @@ pko:[
 ["Você tem poucas fichas num PKO. Como ajustar o all-in?","Escolher mãos um pouco melhores, porque vão te pagar mais","Ir all-in com qualquer mão, porque todos têm medo","Nunca ir all-in","Só jogar com par","Eles querem a sua cabeça, então desistem menos."],
 ["Um rival com mais fichas que você vai all-in. O bounty dele entra na conta?","Não, porque você não consegue eliminá-lo","Sim, porque ganhar a mão já dá o prêmio","Sim, só a metade","Só se você tiver par","Se você ganhar, só dobra. Ele fica com o resto das fichas."],
 ["Na mesa final de um PKO, o que volta a pesar mais?","A diferença entre os prêmios de colocação","A quantidade de bounties que você já ganhou","O número de mesas","O tempo do blind","Os saltos de prêmio ficam grandes, então cair cedo custa caro."],
-["Um jeito prático de usar o bounty na conta é:","Transformar em bb e somar ao pote","Somar às suas fichas e jogar mais solto","Ignorar até a mesa final","Dobrar o valor do pote","Pote maior com o mesmo preço quer dizer que você precisa ganhar menos vezes."]],
+["Um jeito prático de usar o bounty na conta é:","Transformar em bb e somar ao pote","Somar às suas fichas e jogar mais solto","Ignorar até a mesa final","Dobrar o valor do pote","Pote maior com o mesmo preço quer dizer que você precisa ganhar menos vezes."],
+["No PKO, dois jogadores foram all-in e você tem mais fichas que os dois. O que muda?","Pode ganhar dois bounties, mas precisa de mão melhor","Nada","Deve sempre pagar","Nunca deve pagar","O prêmio dobra, mas vencer dois rivais é mais difícil que vencer um."],
+["Um rival está com um bounty enorme e mais fichas que você. Vale perseguir?","Não, porque você não consegue eliminá-lo","Sim, sempre","Sim, com qualquer par","Só depois do flop","Primeiro cresça. Quando tiver mais fichas que ele, aí sim."]],
 cbet:[
 ["Você aumentou, o big blind pagou e veio A♣ 8♦ 3♥. O que costuma ser bom?","Apostar pequeno, com quase todas as suas mãos","Apostar o dobro do pote, só com as mãos fortes","Nunca apostar","Apostar o dobro do pote","Quem aumentou tem mais ases. Uma aposta pequena já faz muita mão desistir."],
 ["Você aumentou e o big blind pagou. Veio 7♥ 6♥ 5♦. O que muda?","Aposte menos vezes: esse flop ajuda mais ele","Aposte mais vezes: esse flop ajuda mais você","Aposte pequeno com tudo","Nada muda","O big blind paga com muitas cartas médias e seguidas, que acertam esse flop."],
@@ -800,7 +823,10 @@ cbet:[
 ["Num flop que pode dar muita sequência e flush, sua mão boa aposta:","Maior, pra cobrar caro de quem está buscando","Menor, pra ele pagar barato e continuar","Nada, por medo","Sempre 1 bb","Quem busca uma carta deve pagar caro por ela."],
 ["Você deu check, ele apostou e você aumentou. Como se chama?","Check-raise","Donk bet","Limp","Open","Costuma mostrar mão muito forte ou uma mão que ainda pode melhorar."],
 ["Três cartas de copas no flop e você não tem copas. O melhor é:","Ir com cuidado e apostar menos","Apostar grande com tudo pra assustar","Ir all-in","Fingir que não viu","Qualquer pessoa com duas copas já tem flush, e com uma pode completar."],
-["Antes de apostar no flop, qual a primeira pergunta?","Esse flop ajuda mais a mim ou a ele?","Quanto tempo falta pro intervalo?","Quem ganhou a última mão?","Qual a minha carta da sorte?","Quem aumentou tem mais cartas altas. Quem pagou no big blind tem mais cartas médias e baixas."]],
+["Antes de apostar no flop, qual a primeira pergunta?","Esse flop ajuda mais a mim ou a ele?","Quanto tempo falta pro intervalo?","Quem ganhou a última mão?","Qual a minha carta da sorte?","Quem aumentou tem mais cartas altas. Quem pagou no big blind tem mais cartas médias e baixas."],
+["Você apostou no flop sem ter nada e ele pagou. No turn veio uma carta que não muda nada. O que fazer na maioria das vezes?","Passar a vez","Apostar o pote inteiro","Ir all-in","Apostar sempre de novo","Quem pagou uma vez já mostrou que tem alguma coisa. Sem chance de melhorar, pare por aí."],
+["Você não acertou, mas tem quatro cartas pra um flush. Ele passou a vez. O que costuma ser bom?","Apostar","Desistir","Mostrar as cartas","Passar sempre, por segurança","Ele pode desistir agora, e se pagar você ainda fecha o flush umas 35 em 100 vezes."],
+["Você aumentou com A♣K♣ e o flop veio 9♦ 5♠ 2♥. Quantas vezes o AK erra o flop?","Umas 2 em cada 3","Quase nunca","Metade","1 em cada 10","Errar é o normal. Por isso a aposta pequena no flop é tão útil: ele também erra."]],
 river:[
 ["No river, por que apostar com uma mão média costuma ser ruim?","Só paga quem ganha de você","O pote já acabou","Não pode apostar no river","A mão média sempre perde","As piores desistem e as melhores pagam. Passar a vez sai mais barato."],
 ["Você tem uma mão muito forte no river e ele paga tudo. O que fazer?","Apostar grande","Passar a vez","Apostar o mínimo","Desistir","Contra quem não desiste, aposte alto quando tiver mão."],
@@ -811,7 +837,9 @@ river:[
 ["O que é apostar por valor?","Apostar querendo que ele pague com uma mão pior","Apostar alto pra ele desistir da melhor mão","Apostar todas as fichas","Apostar sem olhar as cartas","Antes de apostar, pergunte: que mãos piores pagam?"],
 ["No river sua mão não virou nada e ele deu check. Ele desiste bastante. O que pode ser bom?","Blefar com uma aposta que conte uma história","Passar a vez e torcer pra ele não ter nada","Desistir sem ninguém apostar","Pedir mais uma carta","Passando a vez você perde no showdown. Contra quem desiste muito, a aposta pode ganhar o pote."],
 ["Uma mão que só ganha se ele estiver blefando se chama:","Bluff catcher","Semi-blefe","Draw","C-bet","Com ela, pague quando achar que ele blefa bastante. Se não, desista."],
-["Você acertou o melhor jogo possível no river e fala por último. Ele deu check. O que fazer?","Apostar","Passar a vez também","Desistir","Esperar o tempo acabar","Se você passar a vez, a mão acaba e você não ganha mais nada."]],
+["Você acertou o melhor jogo possível no river e fala por último. Ele deu check. O que fazer?","Apostar","Passar a vez também","Desistir","Esperar o tempo acabar","Se você passar a vez, a mão acaba e você não ganha mais nada."],
+["Você ia blefar, mas ele só tem 3 bb e o pote tem 20 bb. O blefe é bom?","Não, ele quase nunca vai desistir","Sim, porque é barato","Sim, porque ele está short","Só se você tiver um Ás","Ele precisa de só 3 bb pra disputar um pote enorme. Com esse preço, qualquer um paga."],
+["Você tem par alto e ele aposta um terço do pote no river. O que costuma ser certo?","Pagar","Desistir","Ir all-in sempre","Pensar que é armadilha e sair","O preço é ótimo: basta ganhar 1 em cada 5 vezes."]],
 estudo:[
 ["Qual o melhor jeito de estudar uma mão que você jogou?","Perguntar se a decisão foi boa, sem olhar o resultado","Ver se ganhou e repetir a jogada que deu certo","Culpar a sorte","Mostrar pros amigos","Dá pra jogar certo e perder. O que você controla é a decisão."],
 ["O que estudar primeiro?","O que jogar antes do flop","Blefes enormes no river","Jogadas raras de vídeo","Como ler o rosto dos outros","A decisão antes do flop aparece em toda mão que você joga."],
@@ -822,7 +850,15 @@ estudo:[
 ["Como ver um vídeo de poker e aprender mais?","Pausar antes da jogada e decidir você mesmo","Assistir vários seguidos em velocidade alta","Deixar tocando enquanto joga","Só ver mãos com all-in","Decidir primeiro transforma o vídeo em treino."],
 ["Vale revisar mãos que você ganhou?","Sim, porque dá pra ganhar jogando errado","Não, se ganhou é porque estava certo","Só se o pote for enorme","Só se alguém pedir","O erro que deu certo hoje custa caro amanhã."],
 ["Quantos assuntos estudar por semana, no começo?","Um só, com calma","Todos de uma vez","Nenhum, só jogar","Vinte","Um tema por vez fixa melhor. Exemplo: nesta semana, só o big blind."],
-["Como saber se está melhorando, sem olhar o saldo?","Você erra menos nos mesmos tipos de mão","Você ganhou mais nesta semana que na outra","Você joga mais rápido","Você blefa mais","O saldo sobe e desce por sorte. A quantidade de erros não mente."]],
+["Como saber se está melhorando, sem olhar o saldo?","Você erra menos nos mesmos tipos de mão","Você ganhou mais nesta semana que na outra","Você joga mais rápido","Você blefa mais","O saldo sobe e desce por sorte. A quantidade de erros não mente."],
+["Você marcou 3 mãos difíceis hoje. O que fazer com elas?","Rever com calma depois, uma por uma","Esquecer e jogar mais","Rever no meio do torneio","Contar só as que perdeu","Durante o jogo só marque. A análise boa vem depois, sem pressa."],
+["Você errou a mesma situação três vezes na semana. O que isso mostra?","Achou o próximo assunto pra estudar","É azar","Precisa subir de valor","Não quer dizer nada","Erro que se repete é o mais barato de corrigir e o que mais rende."],
+["Quanto tempo por dia já ajuda a melhorar?","10 a 15 minutos, todo dia","Só funciona com 3 horas","1 hora por mês","Só estudando de madrugada","Pouco e sempre vale mais que muito de vez em quando."],
+["O que anotar sobre um rival?","O que ele fez e com qual mão","Se você gosta dele","Quanto ele ganhou na vida","A foto dele","Exemplo: “aumentou do botão com 9-4”. Isso ajuda na próxima mão."],
+["Qual destas é uma meta boa pra uma sessão?","Contar os bb antes de cada decisão","Ganhar o torneio","Eliminar 5 pessoas","Não perder nenhuma mão","Meta boa é a que só depende de você."],
+["Quando subir pra torneios mais caros?","Quando tiver 100 entradas do novo valor","Depois de ganhar um torneio","Depois de perder, pra recuperar","Quando estiver entediado","E se a reserva cair, volte ao valor anterior sem vergonha."],
+["Vale jogar 6 mesas ao mesmo tempo no começo?","Não, 1 ou 2 bastam pra pensar bem","Sim, quanto mais melhor","Sim, pra aprender rápido","Só na mesa final","Com muitas mesas você joga no automático e repete os erros."],
+["O que fazer nos 5 minutos antes de jogar?","Lembrar do seu plano e de quando parar","Assistir bad beats","Checar quanto perdeu no mês","Entrar em mais torneios","Começar com um plano claro evita decisões por impulso."]],
 pos:[
 ["Por que é bom falar por último?","Você já viu o que os outros fizeram","Você paga menos","Você recebe uma carta a mais","Você ganha nos empates","Se ele passou a vez, você já sabe que ele pode estar fraco."],
 ["Qual destas aparece mais vezes: AA ou AK?","AK","AA","Iguais","Depende da mesa","AK vem de 16 jeitos e AA de 6."],
@@ -833,13 +869,17 @@ post:[
 ["Com muitas fichas e só um par, alguém aumenta forte várias vezes. O que fazer?","Tomar cuidado, um par raramente aguenta tanto","Aumentar de novo pra mostrar que está forte","Aumentar sempre","Ignorar e pagar tudo","Quando sobra muita ficha, quem coloca tudo costuma ter bem mais que um par."],
 ["Por que apostar com quatro cartas do mesmo naipe pode ser bom?","Ele pode desistir, e se pagar você ainda pode completar","O flush vem na maioria das vezes se você insistir","Ele nunca paga","O pote diminui","São dois jeitos de ganhar. É o semi-blefe."],
 ["Pagar com par pequeno só pra tentar trinca funciona melhor quando:","Os dois têm muitas fichas","Os dois têm menos de 15 bb","Ele tem 5 bb","O pote é zero","A trinca vem só 1 em cada 8 flops. Precisa ganhar bastante quando vier."],
-["Quem aumentou antes do flop costuma ter vantagem em qual flop?","A♠ K♦ 4♣","7♥ 6♥ 5♣","8♦ 7♦ 6♠","5♣ 4♣ 3♦","Quem aumenta tem mais ases e reis."]],
+["Quem aumentou antes do flop costuma ter vantagem em qual flop?","A♠ K♦ 4♣","7♥ 6♥ 5♣","8♦ 7♦ 6♠","5♣ 4♣ 3♦","Quem aumenta tem mais ases e reis."],
+["Você acertou uma trinca escondida com par na mão e há muitos draws na mesa. O que fazer?","Apostar","Passar a vez pra disfarçar","Desistir","Esperar o river","Cobre de quem busca carta. Dar carta grátis é como perder uma trinca."],
+["O que é “stack efetivo” entre você, com 80 bb, e ele, com 15 bb?","15 bb","80 bb","95 bb","65 bb","Ninguém pode perder mais do que o menor dos dois tem."]],
 ft:[
 ["Falta 1 jogador cair pra todos ganharem prêmio. Você tem fichas médias. O que fazer?","Evitar all-in contra quem tem mais fichas","Pagar os all-ins pra chegar com mais fichas","Ir all-in em toda mão","Jogar como no começo","Cair agora é sair sem nada. Deixe os mais curtos se arriscarem."],
 ["Na bolha, quem pode atacar mais?","Quem tem mais fichas","Quem tem fichas médias","Todos por igual","Ninguém","Se perder uma mão, continua no torneio. Os outros não."],
 ["Num satélite você já tem fichas de sobra pra vaga. O que fazer?","Desistir de quase tudo","Tentar eliminar todo mundo","Pagar qualquer all-in","Blefar mais","Todas as vagas valem igual. Ganhar mais fichas não rende nada."],
 ["Restam só você e mais um no torneio. O que muda?","Joga com muito mais mãos","Joga só com par alto","Espera o outro errar","Nada muda","Com dois jogadores você paga blind em toda mão, e qualquer Ás ou Rei já é forte."],
-["Mesa final, dois jogadores quase sem fichas. O líder te dá all-in e você tem uma mão mediana. O que fazer?","Desistir e deixar os curtos caírem antes","Pagar, porque o líder costuma estar blefando","Pagar com qualquer coisa","Mostrar as cartas e pensar","Cada um que cai antes de você aumenta o seu prêmio."]],
+["Mesa final, dois jogadores quase sem fichas. O líder te dá all-in e você tem uma mão mediana. O que fazer?","Desistir e deixar os curtos caírem antes","Pagar, porque o líder costuma estar blefando","Pagar com qualquer coisa","Mostrar as cartas e pensar","Cada um que cai antes de você aumenta o seu prêmio."],
+["Você é o líder na bolha. Contra quem é melhor aumentar?","Contra stacks médios, que têm medo de cair","Contra quem tem 2 bb","Contra o segundo maior stack","Contra ninguém","O médio perde muito se bater de frente. Quem tem 2 bb já não tem nada a perder."],
+["Na bolha, você tem 9 bb e todos desistiram até você no botão. Os blinds são stacks médios assustados. O que fazer?","Ir all-in com bastante mão","Esperar o prêmio sentado","Só pagar o big blind","Aumentar pra 2 bb e desistir","Eles não querem arriscar. É a melhor hora pra roubar."]],
 mind:[
 ["Quantas entradas é bom ter guardadas pra jogar torneios sempre?","100 ou mais","Entre 20 e 30","5","1","Torneio tem muito azar no meio. Com 100 entradas você aguenta uma fase ruim."],
 ["Você perdeu com AA contra 72. O que isso quer dizer?","Azar: a jogada foi certa","Você jogou errado e devia desistir","Não se joga AA","O site te roubou","AA perde pra 72 umas 12 em cada 100 vezes. Vai acontecer."],
@@ -850,7 +890,10 @@ mind:[
 ["De onde vem a maior parte do lucro em torneios?","De poucos resultados muito bons","De ganhar um pouco todo dia","Do prêmio mínimo","Dos torneios grátis","Os maiores prêmios ficam no topo. Por isso há longas fases sem ganhar."],
 ["Seu bankroll é $200. Qual entrada combina?","$2","$20","$50","$100","$200 ÷ 100 entradas = $2."],
 ["Qual é uma decisão boa?","A que dá lucro na média, mesmo perdendo hoje","A que ganhou a mão e aumentou o stack","A mais corajosa","A mais rápida","Uma jogada certa perde às vezes. O que conta é repetir a jogada certa."],
-["Qual dinheiro usar pra jogar?","Só o que você separou e pode perder","O que você pretende recuperar depois no jogo","Dinheiro emprestado","Tudo que tem na conta","Jogar com dinheiro que faz falta traz medo e decisões ruins. Se o jogo pesar na sua vida, pare e procure ajuda."]]
+["Qual dinheiro usar pra jogar?","Só o que você separou e pode perder","O que você pretende recuperar depois no jogo","Dinheiro emprestado","Tudo que tem na conta","Jogar com dinheiro que faz falta traz medo e decisões ruins. Se o jogo pesar na sua vida, pare e procure ajuda."],
+["Você ganhou um torneio ontem. Qual é o perigo hoje?","Jogar solto demais por confiança","Nenhum","O site vai te punir","Perder a posição","Empolgação também é tilt. Volte ao plano normal."],
+["Você está cansado e com sono. O que fazer?","Não começar um torneio novo","Tomar café e abrir mais mesas","Jogar só mãos grandes","Jogar mais rápido pra acabar","Torneio dura horas, e a parte mais importante vem no fim."],
+["Um rival te provoca no chat depois de ganhar com mão pior. O melhor é:","Ficar quieto e seguir jogando","Ensinar como se joga","Tentar eliminá-lo a todo custo","Xingar de volta","Quem joga mal e ganha às vezes é quem mais te dá lucro. Não espante."]]
 };
 const BANKS={};for(const k in BS_RAW)BANKS[k]=BS_RAW[k].map(r=>({q:r[0],o:r.slice(1,5),e:r[5]}));
 
@@ -1880,6 +1923,367 @@ L("fin",["O Torneio Final",()=>`<p>Dez perguntas com um pouco de tudo o que voc�
 
 </script>
 <script>
+/* ---------- situações sorteadas com cartas (v5) ---------- */
+const VAL=r=>14-RNK.indexOf(r);
+const FULLD=RNK.split("").flatMap(r=>SUITS.map(s=>[r,s]));
+const deal=(n,ex=[])=>shuffle(FULLD.filter(c=>!ex.some(e=>e[0]===c[0]&&e[1]===c[1]))).slice(0,n);
+const CATN=["Carta alta","Um par","Dois pares","Trinca","Sequência","Flush (cinco do mesmo naipe)","Full house (trinca + par)","Quadra","Straight flush"];
+const strTop=vs=>{const s=new Set(vs);if(s.has(14))s.add(1);for(let h=14;h>=5;h--)if([0,1,2,3,4].every(d=>s.has(h-d)))return h;return 0};
+function ev(cs){
+  const cnt={},su={};cs.forEach(([r,s])=>{const v=VAL(r);cnt[v]=(cnt[v]||0)+1;(su[s[0]]=su[s[0]]||[]).push(v)});
+  const vs=Object.keys(cnt).map(Number).sort((a,b)=>b-a),fl=Object.values(su).find(x=>x.length>=5),by=n=>vs.filter(v=>cnt[v]===n),rest=(ex,n)=>vs.filter(v=>!ex.includes(v)).slice(0,n);
+  if(fl){const t=strTop(fl);if(t)return[8,t]}
+  const q=by(4),t=by(3),p=by(2);
+  if(q.length)return[7,q[0],...rest([q[0]],1)];
+  if(t.length&&(t.length>1||p.length))return[6,t[0],Math.max(t[1]||0,p[0]||0)];
+  if(fl)return[5,...fl.sort((a,b)=>b-a).slice(0,5)];
+  const st=strTop(vs);if(st)return[4,st];
+  if(t.length)return[3,t[0],...rest([t[0]],2)];
+  if(p.length>1)return[2,p[0],p[1],...rest([p[0],p[1]],1)];
+  if(p.length)return[1,p[0],...rest([p[0]],3)];
+  return[0,...vs.slice(0,5)];
+}
+const cmpH=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++)if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0);return 0};
+const VN=v=>({14:"Ás",13:"Rei",12:"Dama",11:"Valete"}[v]||String(v)),VP=v=>({14:"ases",13:"reis",12:"damas",11:"valetes"}[v]||v);
+const descH=e=>[`carta alta (${VN(e[1])})`,`par de ${VP(e[1])}`,`dois pares (${VP(e[1])} e ${VP(e[2])})`,`trinca de ${VP(e[1])}`,`sequência até ${VN(e[1])}`,`flush com ${VN(e[1])} de maior`,`full house (${VP(e[1])} com ${VP(e[2])})`,`quadra de ${VP(e[1])}`,"straight flush"][e[0]];
+const yn=(sim,s,n)=>[{t:s,c:sim},{t:n,c:!sim}];
+const mc=(o)=>({kind:"mc",...o});
+
+function gNome(){
+  const alvo=ri(0,7);let h,b,e;for(let i=0;i<4000;i++){const d=deal(7);h=d.slice(0,2);b=d.slice(2);e=ev(d);if(e[0]===alvo&&e[0]>ev(b)[0]||alvo===0&&e[0]===0)break}
+  return mc({prompt:"Todas as cartas já saíram. Qual é o seu jogo?",groups:[["Sua mão",h],["Mesa",b]],opts:mcOpts(CATN[e[0]],shuffle(CATN.slice(0,8).filter((x,i)=>i!==e[0]))),hint:"Você usa as 5 melhores cartas entre as 7. Procure nesta ordem: cinco do mesmo naipe, cinco seguidas, cartas iguais.",exp:`Você tem <b>${descH(e)}</b>. A ordem, do mais fraco ao mais forte: carta alta, par, dois pares, trinca, sequência, flush, full house, quadra, straight flush.`});
+}
+function gQuem(){
+  let a,b,m,ea,eb,c;for(let i=0;i<500;i++){const d=deal(9);a=d.slice(0,2);b=d.slice(2,4);m=d.slice(4);ea=ev([...a,...m]);eb=ev([...b,...m]);c=cmpH(ea,eb);if(ea[0]+eb[0]>=2&&(c!==0||rnd()<.3)&&(ea[0]===eb[0]||rnd()<.45))break}
+  const o=["Você","O rival","Empate: dividem o pote"],k=c>0?0:c<0?1:2;
+  return mc({prompt:"Os dois mostraram as cartas. Quem leva o pote?",groups:[["Você",a],["Rival",b],["Mesa",m]],opts:o.map((t,i)=>({t,c:i===k})),hint:"Monte as 5 melhores cartas de cada um. Se os dois têm o mesmo tipo de jogo, compare o valor dele. Se ainda empatar, olhe a carta de desempate.",exp:`Você tem <b>${descH(ea)}</b>. Ele tem <b>${descH(eb)}</b>. ${k===2?"As cinco melhores cartas são iguais, então dividem.":ea[0]===eb[0]?`É o mesmo tipo de jogo, então ganha quem tem as cartas maiores: ${k?"ele":"você"}.`:`${k?"O dele":"O seu"} é mais forte.`}`});
+}
+function gBBc(){
+  const bb=pickA([100,200,300,400,500,600,800,1000,1200,2000,3000,5000]),n=pickA([4,6,7,8,9,11,12,14,15,18,20,22,25,30,35,45,60,80]);
+  return mc({prompt:`O big blind é <b>${bb.toLocaleString("pt-BR")}</b> e você tem <b>${(n*bb).toLocaleString("pt-BR")}</b> fichas. Quantos bb são?`,opts:numOpts(n,shuffle([n*2,n/2,n+10,n*10]),x=>nb(x)+" bb"),hint:"Fichas ÷ big blind. Macete: corte os zeros iguais dos dois lados antes de dividir.",exp:`${(n*bb).toLocaleString("pt-BR")} ÷ ${bb.toLocaleString("pt-BR")} = <b>${n} bb</b>. Cor no semáforo: ${semaf(n)[0]}.`});
+}
+const SEMA=[["Verde","Jogar com calma: aumentar, ver flops e escolher bons potes"],["Amarelo","Aumentar pouco e evitar pagar só pra ver o flop"],["Laranja","Aumentar pouco ou ir all-in, sem ficar só pagando"],["Vermelho","All-in ou desistir"]];
+const semaf=n=>SEMA[n>=40?0:n>=20?1:n>=10?2:3];
+function gSem(){
+  const n=pickA([4,5,6,7,8,9,13,14,16,17,26,28,30,32,50,60,75,90,120]),bb=pickA([100,200,400,500,1000,2000]),s=semaf(n);
+  return mc({prompt:`Você tem <b>${(n*bb).toLocaleString("pt-BR")}</b> fichas e o big blind é <b>${bb.toLocaleString("pt-BR")}</b>. Qual é o plano?`,opts:shuffle(SEMA.map(x=>({t:x[1],c:x===s}))),hint:"Primeiro descubra quantos bb você tem. 40 ou mais: verde. 20 a 40: amarelo. 10 a 20: laranja. Menos de 10: vermelho.",exp:`São ${n} bb: sinal <b>${s[0].toLowerCase()}</b>. ${s[1]}.`});
+}
+/* ranges de abertura aproximados (40 bb ou mais) */
+function parseR(t){
+  const S=new Set();for(const x of t.split(" ")){const p=x.endsWith("+"),y=p?x.slice(0,-1):x,a=RNK.indexOf(y[0]),b=RNK.indexOf(y[1]);
+    if(a===b){for(let i=p?0:a;i<=a;i++)S.add(i*13+i)}else for(let j=p?a+1:b;j<=b;j++)S.add(y[2]==="s"?a*13+j:j*13+a)}return S}
+const RFI=[["Primeiras a falar (UTG)","55+ A8s+ A5s A4s KTs+ QTs+ JTs T9s ATo+ KQo"],["Meio da mesa","44+ A3s+ K9s+ Q9s+ J9s+ T9s 98s ATo+ KJo+ QJo"],["Uma antes do botão (CO)","22+ A2s+ K6s+ Q8s+ J8s+ T8s+ 97s+ 87s 76s A8o+ KTo+ QTo+ JTo"],["Botão (BTN)","22+ A2s+ K2s+ Q4s+ J7s+ T7s+ 96s+ 85s+ 75s+ 64s+ 54s A2o+ K8o+ Q9o+ J9o+ T9o 98o"]].map(([n,r])=>({n,s:parseR(r)}));
+RFI.push({n:"limite",s:new Set([...RFI[3].s,...parseR("K5o+ Q8o J8o T8o 97o 87o Q2s+ J5s+ T6s+ 95s+ 84s 74s 63s 53s 43s")])});
+const rfiPct=i=>{let s=0;RFI[i].s.forEach(k=>s+=W(k));return Math.round(s/13.26)};
+function gStart(){
+  const p=ri(0,3),nm=[["primeiro a falar numa mesa de 9 (UTG)",8],["meio da mesa (LJ)",5],["CO, uma cadeira antes do botão",3],["botão (BTN)",2]][p],open=rnd()<.55,pool=[];
+  for(let k=0;k<169;k++){const inn=RFI[p].s.has(k),out=!RFI[p+1].s.has(k);if(open?inn:out&&topPct(k)<.8)pool.push(k)}
+  let k=pickA(pool);if(open&&topPct(k)<.06)k=pickA(pool);const S=pickA([40,50,60,80]);
+  const h=hn(k),onde=RFI.findIndex((r,i)=>i<4&&r.s.has(k));
+  return mc({prompt:`Todos antes de você desistiram. Você é o <b>${nm[0]}</b>, com ${S} bb. Abre o pote com esta mão?`,groups:[["Sua mão",dealCards(k)]],opts:yn(open,"Sim, aumento pra uns 2,2 bb","Não, desisto"),hint:`Ainda faltam ${nm[1]} jogadores falarem. ${p===0?"Muita gente: só mão boa.":p===3?"Pouca gente: quase metade das mãos serve.":"Pense no meio-termo."} Cartas altas, pares, mesmo naipe e seguidas valem mais.`,
+    exp:`${open?`<b>${h}</b> entra na lista desse lugar, que tem umas ${rfiPct(p)} de cada 100 mãos.`:`<b>${h}</b> é fraca pra esse lugar, onde se abre com umas ${rfiPct(p)} de cada 100 mãos.`} ${open?"":onde<0?"Ela não vale a pena de nenhuma cadeira contra jogadores normais.":`Ela só começa a servir ${onde===3?"no botão":onde===2?"no CO":"no meio da mesa"}.`}`});
+}
+function gPosQ(){
+  const N=["UTG (primeiro a falar)","MP (meio da mesa)","CO (uma antes do botão)","BTN (botão)"],a=ri(0,3);let b=ri(0,3);while(b===a)b=ri(0,3);const t=ri(0,2);
+  if(t===0){const m=Math.max(a,b);return mc({prompt:`Numa mesa de 9 com todos os outros fora, quem pode abrir com <b>mais mãos</b>: ${N[a]} ou ${N[b]}?`,opts:yn(a===m,N[a],N[b]),hint:"Quem tem menos gente pra falar depois?",exp:`<b>${N[m]}</b>. Tem menos gente depois dele, então é menor a chance de alguém acordar com mão forte.`})}
+  if(t===1){const m=Math.max(a,b);return mc({prompt:`${N[a]} e ${N[b]} foram pro flop. Quem fala <b>por último</b>?`,opts:yn(a===m,N[a],N[b]),hint:"Depois do flop, o botão é sempre o último. Quem está mais perto dele fala mais tarde.",exp:`<b>${N[m]}</b>. Falar por último é ver a jogada do outro antes de decidir. Isso é “ter posição”.`})}
+  const o=pickA([["BB (big blind)",0],["SB (small blind)",0]]);return mc({prompt:`${N[a]} aumentou e o ${o[0]} pagou. Quem fala <b>primeiro</b> no flop?`,opts:yn(true,o[0],N[a]),hint:"Depois do flop, começa por quem está logo à esquerda do botão.",exp:`<b>${o[0]}</b>. Os blinds falam primeiro em todas as rodadas depois do flop. Por isso é mais difícil jogar dali.`});
+}
+const gTermo=ts=>()=>{const g=GLOS.find(x=>x[0]===pickA(ts))||GLOS[0],o=shuffle(GLOS.filter(x=>x!==g&&ts.includes(x[0]))).slice(0,3);
+  return rnd()<.5?mc({prompt:`O que quer dizer <b>${g[0]}</b>?`,opts:mcOpts(g[1],o.map(x=>x[1])),exp:`${g[1]} ${g[2]?"Exemplo: "+g[2]:""}`}):mc({prompt:`Que palavra é esta? “${g[1]}”`,opts:mcOpts(g[0],o.map(x=>x[0])),exp:`<b>${g[0]}</b>. ${g[2]?"Exemplo: "+g[2]:""}`})};
+function gOutsC(){
+  let h,b,fo,sr,n;const alvo=pickA([4,8,9,9,8,12,15]);
+  for(let i=0;i<6000;i++){const d=deal(5);if(new Set(d.map(c=>c[0])).size<5)continue;h=d.slice(0,2);b=d.slice(2);if(ev(d)[0]!==0)continue;
+    const rem=FULLD.filter(c=>!d.some(x=>x[0]===c[0]&&x[1]===c[1])),g=rem.filter(c=>ev([...d,c])[0]>=4&&ev([...b,c].length===4?[...d,c]:d)[0]>=4);n=g.length;
+    fo=g.filter(c=>d.filter(x=>x[1]===c[1]).length===4).length;sr=[...new Set(g.filter(c=>strTop([...d,c].map(x=>VAL(x[0])))).map(c=>c[0]))];if(n===alvo&&(!fo||h.some(x=>d.filter(y=>y[1]===x[1]).length===4)))break}
+  const rn=sr.map(r=>r==="T"?"10":r).join(" ou "),p=rnd()<.5;
+  const cont=fo&&sr.length?`9 cartas fecham o flush e mais ${n-9} fecham só a sequência (${rn})`:fo?"13 cartas do naipe menos as 4 que você já vê":`a sequência fecha com ${rn}: ${sr.length} ${sr.length>1?"valores":"valor"} × 4 cartas`;
+  return p?mc({prompt:"Estamos no flop. Quantas cartas do baralho fecham a sua <b>sequência ou flush</b>?",groups:[["Sua mão",h],["Mesa",b]],opts:mcOpts(String(n),shuffle(["4","8","9","12","15"].filter(x=>x!==String(n)))),hint:"Tem 4 cartas do mesmo naipe? São 9. Sequência aberta dos dois lados: 8. Com um buraco no meio: 4. Se tiver os dois, some sem repetir.",exp:`São <b>${n}</b>: ${cont}. Pra ter a chance no flop, multiplique por 4: perto de ${n===15?54:n===12?45:n*4}%.`})
+  :mc({prompt:"Estamos no flop. Contando só sequência e flush, qual a sua chance de fechar o jogo até a última carta?",groups:[["Sua mão",h],["Mesa",b]],opts:mcOpts(`Perto de ${n===15?54:n===12?45:n*4}%`,shuffle([16,32,36,45,54,70].filter(x=>Math.abs(x-(n===15?54:n===12?45:n*4))>=8)).map(x=>`Perto de ${x}%`)),hint:"Conte as cartas que ajudam e multiplique por 4, porque ainda vêm duas. Com 12 ou mais, desconte um pouco.",exp:`${n} cartas ajudam: ${cont}. ${n} × 4 = ${n*4}%${n>=12?`, e com muitas cartas o valor real é um pouco menor: <b>${n===15?54:45}%</b>`:""}.`});
+}
+function gPotD(){
+  const P=pickA([4,6,8,10,12,20,30,40,60]),f=pickA([[.25,"um quarto do pote"],[.5,"metade do pote"],[.75,"três quartos do pote"],[1,"o pote inteiro"]]),B=P*f[0],need=B/(P+2*B)*100,dif=pickA([-14,-10,-8,8,10,14,20]),have=Math.max(5,Math.round(need+dif)),ok=have>need;
+  return mc({prompt:`O pote tem <b>${nb(P)} bb</b> e ele aposta <b>${nb(B)} bb</b> (${f[1]}). Você calcula que ganha umas <b>${have} em cada 100</b> vezes, e não vai ter mais aposta depois. Paga?`,opts:yn(ok,"Pago","Desisto"),hint:"Macete do preço: um quarto do pote pede 17 em 100. Metade pede 25. Três quartos pede 30. O pote inteiro pede 33.",exp:`Você paga ${nb(B)} pra disputar ${nb(P+2*B)} no total: precisa ganhar <b>${Math.round(need)} em 100</b>. Você ganha ${have}. ${ok?"É mais do que precisa: <b>pague</b>.":"É menos do que precisa: <b>desista</b>."}`});
+}
+function gFED(){
+  const P=pickA([5,6,8,10,12,15,20,24]),f=pickA([[1/3,"um terço do pote",25],[.5,"metade do pote",33],[1,"o pote inteiro",50]]),B=P*f[0],q=pickA([1,2,3,4,5,6,7,8].filter(x=>Math.abs(x*10-f[2])>=10)),ok=q*10>f[2];
+  return mc({prompt:`Última carta. O pote tem <b>${nb(P)} bb</b>, você não tem nada e pensa em blefar <b>${nb(B)} bb</b> (${f[1]}). Esse rival desiste umas <b>${q} em cada 10</b> vezes. O blefe dá lucro?`,opts:yn(ok,"Sim, dá lucro","Não, dá prejuízo"),hint:"Blefe de um terço do pote: precisa funcionar 1 em 4. Metade: 1 em 3. O pote: 1 em 2.",exp:`Em 10 tentativas: ganha ${nb(P)} em ${q} (${nb(P*q)}) e perde ${nb(B)} em ${10-q} (${nb(B*(10-q))}). Saldo: <b>${P*q>=B*(10-q)?"+":"−"}${nb(Math.abs(P*q-B*(10-q)))} bb</b>. ${ok?"Vale a pena.":"Não vale a pena: guarde as fichas."}`});
+}
+function gAzar(){
+  let a,b,e,ca,cb;do{a=ri(0,168);b=ri(0,168);e=EQ(a,b);ca=dealCards(a);cb=dealCards(b)}while(a===b||new Set([...ca,...cb].map(c=>c.join())).size<4||e>.56&&e<.62||e<.44&&e>.38);
+  const k=e>=.62?0:e<=.38?2:1,r=pickA(["ganhou","perdeu"]);
+  return mc({prompt:`Você foi all-in antes do flop, os dois mostraram as cartas e você <b>${r}</b>. Na hora do all-in, como você estava?`,groups:[["Você",ca],["Rival",cb]],opts:["Na frente","Quase empatado","Atrás"].map((t,i)=>({t,c:i===k})),hint:"Esqueça se ganhou ou perdeu. Olhe só as cartas: quem tem par? Quem tem a carta maior? Tem carta igual?",exp:`Você ganha essa disputa umas <b>${Math.round(e*100)} em cada 100</b> vezes. ${r==="perdeu"&&k===0?"Foi azar.":r==="ganhou"&&k===2?"Foi sorte.":"O resultado desta vez não muda isso."} Julgue a mão pela chance, não pelo resultado.`});
+}
+function gEqMaior(){
+  let r,o,s;do{r=ri(0,168);o=[ri(0,168),ri(0,168),ri(0,168)];s=o.map(x=>EQ(x,r)).sort((x,y)=>y-x)}while(new Set(o).size<3||o.includes(r)||s[0]-s[1]<.1);
+  const m=o.reduce((a,b)=>EQ(a,r)>EQ(b,r)?a:b);
+  return mc({prompt:`O rival mostrou <b>${hn(r)}</b> no all-in antes do flop. Qual destas mãos você preferia ter?`,groups:[["Rival",dealCards(r)]],opts:o.map(x=>({t:hn(x),c:x===m})),hint:"Par costuma ganhar de quem não tem par. Fuja de mão com carta igual à dele e a outra menor. “s” é mesmo naipe, “o” é naipe diferente.",exp:o.slice().sort((x,y)=>EQ(y,r)-EQ(x,r)).map(x=>`${hn(x)} ganha ${Math.round(EQ(x,r)*100)} em 100`).join(". ")+"."});
+}
+gCombo=function(){
+  const R=()=>RNK[ri(0,12)],t=ri(0,3);let x=R(),y=R(),z=R();while(y===x)y=R();while(z===x||z===y)z=R();if(VAL(y)>VAL(x))[x,y]=[y,x];const s=shuffle(SUITS),X=x==="T"?"10":x,Y=y==="T"?"10":y,Z=z==="T"?"10":z;
+  if(t===0){const [n,c,e]=pickA([[`${X}-${X}`,6,`São 4 cartas ${X}. Juntando de duas em duas dá 6.`],[`${X}-${Y} do mesmo naipe`,4,"Uma pra cada naipe."],[`${X}-${Y} de naipes diferentes`,12,"4 de uma vezes 3 da outra."],[`${X}-${Y}, de qualquer naipe`,16,"4 de uma vezes 4 da outra."]]);
+    return mc({prompt:`Ninguém mostrou carta ainda. De quantos jeitos dá pra receber <b>${n}</b>?`,opts:mcOpts(String(c),shuffle(["4","6","12","16"].filter(q=>q!==String(c)))),hint:"Macete 6-4-12: par 6, mesmo naipe 4, naipes diferentes 12.",exp:`<b>${c}</b>. ${e}`})}
+  const H=[[x,s[0]],[y,s[1]]];
+  if(t===1)return mc({prompt:`De quantos jeitos o rival ainda pode ter <b>${X}-${X}</b>?`,groups:[["Sua mão",H]],opts:mcOpts("3",["6","4","1"]),hint:"Uma dessas cartas está com você. Sobraram quantas?",exp:`Sobraram 3 cartas ${X}. Dá pra formar <b>3</b> pares, a metade dos 6 de antes. A sua carta está atrapalhando ele: isso é um blocker.`});
+  if(t===2)return mc({prompt:`De quantos jeitos o rival ainda pode ter <b>${X}-${Z}</b>, de qualquer naipe?`,groups:[["Sua mão",H]],opts:mcOpts("12",["16","9","6"]),hint:`Quantas cartas ${X} sobraram? E quantas ${Z}? Multiplique.`,exp:`Sobraram 3 cartas ${X} e 4 cartas ${Z}: 3 × 4 = <b>12</b>. Antes eram 16.`});
+  return mc({prompt:`Ele só pode ter <b>${X}-${X}</b> ou <b>${Y}-${Z}</b> (qualquer naipe). O que é mais provável?`,opts:shuffle([{t:`${X}-${X}`,c:false},{t:`${Y}-${Z}`,c:true},{t:"As duas por igual",c:false}]),hint:"Par vem de 6 jeitos. Duas cartas diferentes, de 16.",exp:`<b>${Y}-${Z}</b>: 16 jeitos contra 6. Por isso ele tem par bem menos do que o medo faz parecer.`});
+};
+const gPickS=specs=>()=>{
+  for(let t=0;t<200;t++){const s0=pickA(specs),sp={table:s0.table,t:s0.t,S:ri(s0.lo,s0.hi)};sp.i=Array.isArray(s0.i)?pickA(s0.i):s0.i;if(sp.t==="call")sp.j=Array.isArray(s0.j)?pickA(s0.j):s0.j;
+    const ok=[],no=[];for(let k=0;k<169;k++){const d=spotDiff(sp,k);if(d>.25&&d<2.2)ok.push(k);if(d<-.25)no.push(k)}
+    const inv=rnd()<.35;if((inv?no:ok).length<1||(inv?ok:no).length<3)continue;
+    const c=pickA(inv?no:ok),w=shuffle(inv?ok:no).sort((a,b)=>(topPct(a)-topPct(b))*(inv?-1:1)).slice(0,25),o=shuffle(w).slice(0,3),nm=POS[sp.table];
+    const q=sp.t==="push"?(inv?"Qual destas mãos você <b>joga fora</b>?":"Com qual destas mãos dá pra ir <b>all-in</b>?"):(inv?"Com qual destas mãos você <b>desiste</b>?":"Com qual destas mãos você <b>paga</b>?");
+    return mc({prompt:`${sp.t==="push"?`${TN[sp.table]}. Todos desistiram até você, no ${PNAME[nm[sp.i]]}, com ${sp.S} bb.`:`${TN[sp.table]}. O ${PNAME[nm[sp.i]]} foi all-in de ${sp.S} bb e você está no ${PNAME[nm[sp.j]]}.`} ${q}`,opts:mcOpts(hn(c),o.map(hn)),hint:"Ordem de força pra all-in: pares e ases, depois reis e damas, depois cartas seguidas do mesmo naipe. “s” é mesmo naipe, “o” é naipe diferente.",
+      exp:`<b>${hn(c)}</b>. ${[c,...o].map(k=>{const d=spotDiff(sp,k);return`${hn(k)}: ${d>0?(sp.t==="push"?"all-in":"paga"):"desiste"}`}).join(" · ")}.`})}
+  return genSpot(specs)};
+function gPreco(){
+  const S=ri(3,20),ow=rnd()<.5,need=(S-1)/(2*S+(ow?1:0));
+  return mc({prompt:`O small blind foi all-in de <b>${S} bb</b>. Você está no big blind, já com 1 bb na mesa${ow?", e tem mais 1 bb de ante no pote":""}. Quantas vezes em 100 precisa ganhar pra pagar?`,opts:pctOpts(need,[S/(S*2+S),need-.12]).map(o=>({...o,t:o.t.replace("%"," em 100")})),hint:`Falta pagar ${S-1} bb. O pote final fica ${2*S+(ow?1:0)} bb.`,exp:`${S-1} ÷ ${2*S+(ow?1:0)} = <b>${Math.round(need*100)} em 100</b>. Macete: all-in de 3 bb pede 1 em 3. De 5 bb, 4 em 10. De 10 bb pra cima, quase metade.`});
+}
+function gRes(){
+  const t=ri(0,4),fr=["8","9","T","J","Q","K"],par=pickA(fr),forte=pickA([par+par,"AKo","AQs","AKs"]),lixo=pickA(["J7o","96o","T6o","84s","Q5o","J4s","K3o","T5s"]),ax=pickA(["A5s","A4s","A3s"]),S=ri(13,20),D=pickA([50,60,70,80,100]);
+  const O=["All-in","Só pagar e ver o flop","Aumentar pra uns 6 a 9 bb","Desistir"],mk=(h,sit,c,e)=>mc({prompt:sit,groups:[["Sua mão",dealCards(hk(h))]],opts:O.map((x,i)=>({t:x,c:i===c})),hint:"Olhe primeiro as fichas. De 12 a 25 bb: all-in ou nada. Mais que isso: 3-bet normal. Depois veja quem aumentou.",exp:e});
+  if(t===0)return mk(forte,`O CO aumentou pra 2,2 bb. Você está no botão com <b>${S} bb</b>. O que faz?`,0,"<b>All-in.</b> A mão é forte e com esse stack qualquer aumento já compromete quase tudo. Muita gente desiste, e quando paga você está bem.");
+  if(t===1)return mk(lixo,`O CO aumentou pra 2,2 bb. Você está no botão com <b>${S} bb</b>. O que faz?`,3,"<b>Desista.</b> Se alguém pagar, essa mão ganha poucas vezes. Guarde o all-in pra uma mão que ainda tenha chance.");
+  if(t===2)return mk(ax,`O botão aumenta quase toda mão e aumentou de novo pra 2,2 bb. Você está no small blind com <b>${S} bb</b>. O que faz?`,0,"<b>All-in.</b> Ele aumenta com muita mão fraca e vai desistir bastante. O seu Ás ainda atrapalha as mãos boas dele.");
+  if(t===3)return mk(ax,`O primeiro a falar é um jogador que quase nunca aumenta, e hoje aumentou pra 2,2 bb. Você está no CO com <b>${S} bb</b>. O que faz?`,3,"<b>Desista.</b> Ele só aumenta com mão muito boa, então não vai desistir. A mesma mão que era all-in contra o botão aqui vai pro lixo.");
+  return mk(pickA(["QQ","KK","AA","AKs"]),`O CO aumentou pra 2,2 bb. Você está no botão e os dois têm <b>${D} bb</b>. O que faz?`,2,`<b>Aumente (3-bet).</b> Com ${D} bb, o all-in faz todo mundo fraco desistir e só te paga quem está forte. Um aumento de umas 3 vezes faz o pote crescer.`);
+}
+function gBBD(){
+  const r=pickA([2,2.2,2.5,3]),need=Math.round((r-1)/(1.5+2*r)*100),h=need+pickA([-9,-7,8,12,16]),ok=h>need;
+  return mc({prompt:`Alguém foi pra <b>${nb(r)} bb</b> e só falta você, no big blind (tem 1 bb de ante no pote). Contando que vai jogar sem posição, você calcula que ganha umas <b>${h} em 100</b>. Paga?`,opts:yn(ok,"Pago","Desisto"),hint:"Macete do big blind: contra 2 bb precisa de 18 em 100. Contra 2,5 bb, 23. Contra 3 bb, 27.",exp:`Falta pagar ${nb(r-1)} bb pra um pote final de ${nb(1.5+2*r)} bb: precisa de <b>${need} em 100</b>. Você tem ${h}. ${ok?"Pague.":"Desista."}`});
+}
+function gCobre(){
+  let a=ri(5,60),b=ri(5,60);while(Math.abs(a-b)<2)b=ri(5,60);const B=pickA([15,25,30,50,75,100,150]),ok=a>b,t=rnd()<.5;
+  return t?mc({prompt:`PKO. Você tem <b>${a} bb</b> e o rival tem <b>${b} bb</b>, com $${B} de bounty. Vocês vão all-in e você ganha. Leva o bounty?`,opts:yn(ok,"Sim","Não"),hint:"Depois da mão, ele ainda tem fichas?",exp:ok?`<b>Sim.</b> Ele só tinha ${b} bb e ficou sem nada. Você recebe $${nb(B/2)} na hora e o resto vai pra sua cabeça.`:`<b>Não.</b> Só ${a} bb estavam em jogo. Ele ainda fica com ${b-a} bb e continua no torneio.`})
+  :mc({prompt:`Você tem <b>${a} bb</b> e o rival tem <b>${b} bb</b>. Quantos bb estão de verdade em jogo entre vocês dois?`,opts:numOpts(Math.min(a,b),[Math.max(a,b),a+b,Math.abs(a-b)],x=>x+" bb"),hint:"Ninguém pode perder mais do que tem.",exp:`<b>${Math.min(a,b)} bb</b>, o menor dos dois stacks. Isso se chama stack efetivo. É esse número que você usa pra decidir.`});
+}
+function gBountyD(){
+  const S=pickA([8,9,10,12,14,15,16]),B=pickA([3,4,5,6,7,8]),n0=Math.round((S-1)/(2*S+1)*100),n1=Math.round((S-1)/(2*S+1+B)*100),h=pickA([n1-7,n1-5,Math.round((n0+n1)/2),n0+5]),ok=h>n1;
+  return mc({prompt:`PKO. O small blind foi all-in de <b>${S} bb</b>. Você está no big blind, tem mais fichas, e a cabeça dele vale <b>${B} bb</b> pra você. Sua mão ganha umas <b>${h} em 100</b>. Paga?`,opts:yn(ok,"Pago","Desisto"),hint:`Falta pagar ${S-1} bb. Pote final com ante: ${2*S+1} bb. Some os ${B} bb da cabeça dele antes de dividir.`,exp:`Sem bounty precisaria de ${n0} em 100. Com ele: ${S-1} ÷ (${2*S+1} + ${B}) = <b>${n1} em 100</b>. Você tem ${h}. ${ok?h<n0?"<b>Pague</b>: foi o bounty que tornou isso bom.":"<b>Pague</b>: já valia sem bounty.":"<b>Desista</b>: nem com o bounty compensa."}`});
+}
+gBountyPower=function(){
+  const B=pickA([10,15,20,25,30,40,50,60,80,100,120,150,200]),t=ri(0,2);
+  if(t===0)return mc({prompt:`Você eliminou um jogador com <b>$${B}</b> de bounty. Quanto cai na sua conta <b>na hora</b>?`,opts:numOpts(B/2,[B,B/4,B*2],x=>"$"+nb(x)),hint:"O bounty é dividido em duas partes iguais.",exp:`Metade: <b>$${nb(B/2)}</b>. A outra metade é somada ao prêmio pela sua cabeça.`});
+  if(t===1){const M=pickA([25,50,75,100].filter(x=>x!==B));return mc({prompt:`A sua cabeça vale <b>$${M}</b>. Você elimina alguém que vale <b>$${B}</b>. Quanto passa a valer a <b>sua</b> cabeça?`,opts:numOpts(M+B/2,[M+B,M,B/2,M+B/4],x=>"$"+nb(x)),hint:"Só metade do bounty dele vai pra sua cabeça.",exp:`$${M} + metade de $${B} = <b>$${nb(M+B/2)}</b>. Quanto mais você elimina, mais gente quer te pegar.`})}
+  const X=pickA([40,50,60,80,100,120,200]);return mc({prompt:`Começo de um PKO, todos com o stack inicial de <b>${X} bb</b>. A parte do bounty que você recebe na hora vale mais ou menos quantos bb?`,opts:numOpts(X/4,[X/2,X/10,X],x=>nb(x)+" bb"),hint:"Macete: no começo, vale um quarto do stack inicial.",exp:`Metade da entrada vira bounty, e você recebe metade dele na hora: um quarto da entrada. Então vale um quarto do stack: <b>${nb(X/4)} bb</b>.`});
+};
+function gFlopDe(){
+  for(let t=0;t<3000;t++){const f=deal(3),v=f.map(c=>VAL(c[0])).sort((a,b)=>b-a),n=new Set(f.map(c=>c[1][0])).size,sp=v[0]-v[2];
+    if(new Set(v).size<3)continue;const alto=v[0]>=13&&v[1]<=11&&v[2]<=6&&sp>=7&&n===3,baixo=v[0]<=9&&v[2]>=4&&sp<=4&&n<=2;if(!alto&&!baixo||n===1)continue;if(rnd()<.45&&alto)continue;
+    const q=ri(0,1);
+    return q?mc({prompt:"Você aumentou do botão e só o big blind pagou. Esse flop ajuda mais quem?",groups:[["Flop",f]],opts:yn(alto,"Você, que aumentou","Ele, que pagou no big blind"),hint:"Quem aumentou tem mais ases e reis. Quem pagou tem mais cartas médias e seguidas.",exp:alto?`<b>Você.</b> Tem ${VN(v[0])} e nenhuma sequência fácil. Aposta pequena funciona bem aqui.`:"<b>Ele.</b> Cartas baixas e seguidas combinam com o que o big blind paga. Aposte menos vezes e só com motivo."})
+    :mc({prompt:"Você aumentou do botão, só o big blind pagou e ele passou a vez. Você <b>não acertou nada</b> nesse flop. Qual o melhor plano?",groups:[["Flop",f]],opts:shuffle([{t:"Apostar um terço do pote",c:alto},{t:"Passar a vez",c:baixo},{t:"Ir all-in",c:false}]),hint:"Primeiro veja de quem é o flop. Alto e separado é seu. Baixo e junto é dele.",exp:alto?`<b>Aposte pequeno.</b> Ele raramente acertou um flop com ${VN(v[0])} e cartas separadas. Basta desistir 1 em cada 4 vezes.`:"<b>Passe a vez.</b> Ele acerta muito esse flop e não vai desistir fácil. Veja a próxima carta de graça."})}
+  return gFlopDe();
+}
+function gRiv(){
+  const tipo=ri(0,2);let h,b,e;
+  for(let i=0;i<20000;i++){const d=deal(7);h=d.slice(0,2);b=d.slice(2);const bv=b.map(c=>VAL(c[0])).sort((x,y)=>y-x),hv=h.map(c=>VAL(c[0]));
+    if(new Set(bv).size<5||SUITS.some(s=>b.filter(c=>c[1]===s).length>2))continue;let lig=false;for(let k=0;k<3;k++)if(bv[k]-bv[k+2]<=4)lig=true;if(lig||bv.includes(14)&&bv.filter(x=>x<=5).length>=2)continue;e=ev(d);
+    if(tipo===0&&(e[0]===3&&hv[0]===hv[1]&&bv.indexOf(e[1])<=2||e[0]===2&&e[1]===bv[0]&&hv[0]!==hv[1]))break;
+    if(tipo===1&&e[0]===1&&hv[0]!==hv[1]&&(e[1]===bv[1]||e[1]===bv[2]))break;
+    if(tipo===2&&e[0]===0&&Math.max(...hv)<12)break}
+  const paga=rnd()<.5,riv=tipo===1?"joga normal, nem solto nem medroso":paga?"paga quase tudo":"desiste muito",O=["Apostar alto","Passar a vez"],c=tipo===0?0:tipo===1?1:paga?1:0,J=descH(e);
+  const E=tipo===0?(paga?`Você tem ${J}, muito forte, e ele paga quase tudo. <b>Aposte alto</b> e receba.`:`Você tem ${J}. Mesmo contra quem desiste muito, <b>aposte</b>: passando a vez você não ganha mais nada.`):tipo===1?`Você tem ${J}, uma mão média. Se apostar alto, as mãos piores desistem e as melhores pagam. <b>Passe a vez</b> e mostre as cartas barato.`:paga?"Você não tem nada e ele não desiste. Blefar aqui é dar fichas de presente. <b>Passe a vez.</b>":"Você não tem nada e perde se mostrar. Como ele desiste muito, <b>o blefe</b> é a única forma de ganhar.";
+  return mc({prompt:`Última carta. Você fala por último, ele passou a vez, e ele é do tipo que <b>${riv}</b>. O que faz?`,groups:[["Sua mão",h],["Mesa",b]],opts:O.map((t,i)=>({t,c:i===c})),hint:"Descubra se sua mão é forte, média ou nada. Forte: aposte. Média: passe a vez. Nada: só blefe se ele souber desistir.",exp:E});
+}
+function gBanca(){
+  const bi=pickA([1,2,3,5,10,20,50]),t=ri(0,2);
+  if(t===0){const o=[bi*20,bi*50,bi*200];return mc({prompt:`Você quer jogar torneios de <b>$${bi}</b> com segurança. Quanto precisa ter separado, no mínimo?`,opts:numOpts(bi*100,o,x=>"$"+x.toLocaleString("pt-BR")),hint:"São 100 entradas.",exp:`$${bi} × 100 = <b>$${(bi*100).toLocaleString("pt-BR")}</b>. Com isso você aguenta uma fase ruim sem quebrar.`})}
+  if(t===1){const M=pickA([100,200,300,500,1000,2000]);return mc({prompt:`Você separou <b>$${M.toLocaleString("pt-BR")}</b> só pro poker. Qual entrada combina com isso?`,opts:numOpts(M/100,[M/20,M/10,M/4],x=>"$"+x),hint:"Divida por 100.",exp:`$${M.toLocaleString("pt-BR")} ÷ 100 = <b>$${M/100}</b> por torneio.`})}
+  const n=pickA([20,30,60,80,110,150,200]),ok=n>=100;return mc({prompt:`Você tem <b>$${(n*bi).toLocaleString("pt-BR")}</b> separados e quer jogar um torneio de <b>$${bi}</b> todo dia. Está seguro?`,opts:yn(ok,"Sim, tem entradas suficientes","Não, é pouca reserva pra esse valor"),hint:"Quantas entradas cabem nesse dinheiro?",exp:`São ${n} entradas. ${ok?"Passa de 100: <b>tudo certo</b>.":"Fica abaixo de 100: <b>jogue um valor menor</b>."}`});
+}
+
+</script>
+<script>
+/* ---------- mundo 0 (v5) ---------- */
+const Lz=(id,...ch)=>{LESS[id]={chapters:ch.map(([t,h,after])=>({t,h,after})),refs:[REF.rlc]};LES[id]=LESS[id]};
+const jogo=(n,c,d)=>`<div class="jogo"><div><b>${n}</b><span>${d}</span></div>${cx(c)}</div>`;
+Lz("z1",
+["Do mais fraco ao mais forte",()=>`<p>No fim da mão, você usa as <b>5 melhores cartas</b> entre as suas 2 e as 5 da mesa. Quem tem o jogo mais forte leva. Do mais fraco ao mais forte:</p>
+${jogo("1. Carta alta","As Jd 8c 6h 2s","Nada combinou. Vale a maior carta.")}${jogo("2. Um par","Ks Kd 9c 6h 3s","Duas cartas iguais.")}${jogo("3. Dois pares","Qs Qd 7c 7h 4s","Dois pares diferentes.")}${jogo("4. Trinca","8s 8d 8c Kh 2s","Três iguais.")}${jogo("5. Sequência","9s 8d 7c 6h 5s","Cinco seguidas, de qualquer naipe.")}${jogo("6. Flush","Ah Th 7h 4h 2h","Cinco do mesmo naipe, em qualquer ordem.")}${jogo("7. Full house","Js Jd Jc 5h 5s","Uma trinca e um par.")}${jogo("8. Quadra","6s 6d 6c 6h As","Quatro iguais.")}${jogo("9. Straight flush","9c 8c 7c 6c 5c","Cinco seguidas e do mesmo naipe.")}`],
+["Quando os dois têm o mesmo jogo",()=>`<p>Ganha quem tem as cartas maiores. Par de reis ganha de par de dez. Se o par é igual, olha-se a próxima carta: o <b>kicker</b>.</p>${cad("os dois têm par de ases",`<p>Você:</p>${cx("As Kd")}<p>Ele:</p>${cx("Ah 7c")}<p>Mesa:</p>${cx("Ac 9s 5d 3h 2s")}<p>Os dois têm par de ases. A sua próxima carta é um Rei, a dele é um 9 da mesa. <b>Você ganha.</b></p>`)}<p>É por isso que Ás com carta alta vale muito mais que Ás com carta baixa.</p>`],
+["Três pegadinhas",()=>`<ul><li><b>Flush ganha de sequência.</b> Muita gente troca no começo.</li><li><b>O Ás vale alto e baixo.</b> Fecha 10-J-Q-K-A e também A-2-3-4-5. Mas não dá a volta: Q-K-A-2-3 não é sequência.</li><li><b>Naipe não desempata.</b> Se as 5 melhores cartas dos dois são iguais, o pote é dividido.</li></ul>${chk("a mesa mostra 10-J-Q-K-A e você tem 2-2. Você perde?","Não. Os dois usam as 5 cartas da mesa, então dividem o pote.")}`]);
+Lz("z2",
+["A mesa gira em volta do botão",()=>`<p>O <b>botão</b> é uma peça que passa de cadeira em cadeira a cada mão. Ele decide a ordem de falar.</p><table class="t"><tr><th>Cadeira</th><th>O que é</th></tr><tr><td>SB</td><td>Logo à esquerda do botão. Paga meia aposta obrigatória</td></tr><tr><td>BB</td><td>O seguinte. Paga uma aposta inteira</td></tr><tr><td>UTG</td><td>O primeiro a falar antes do flop</td></tr><tr><td>MP, LJ, HJ</td><td>O meio da mesa</td></tr><tr><td>CO</td><td>Uma cadeira antes do botão</td></tr><tr><td>BTN</td><td>O botão</td></tr></table>`],
+["Quem fala quando",()=>`<p><b>Antes do flop:</b> começa no UTG e termina no BB.</p><p><b>Depois do flop:</b> começa no SB e termina no botão.</p><p>Então o botão fala por último em três rodadas: flop, turn e river. Falar por último é uma vantagem enorme: você decide <b>depois de ver</b> o que os outros fizeram.</p>${cad("mesma mão, com e sem posição",`<p>Você tem par de 8 e o flop veio com um Rei.</p><ul><li><b>Falando por último:</b> ele passou a vez. Você já sabe que ele provavelmente não tem o Rei. Pode apostar ou ver mais uma carta de graça.</li><li><b>Falando primeiro:</b> você precisa decidir no escuro. Se passar, ele aposta e você não sabe se é verdade.</li></ul>`)}`],
+["O que isso muda no seu jogo",()=>`<p>Pense assim: cada pessoa que ainda vai falar é um perigo. No UTG são 8 perigos. No botão são 2.</p><ul><li><b>Começo da mesa:</b> jogue pouco.</li><li><b>Perto do botão:</b> jogue bastante.</li><li><b>Blinds:</b> você tem desconto, mas joga sem ver.</li></ul>`]);
+Lz("z3",
+["Fichas não dizem nada, bb dizem tudo",()=>`<p>“Tenho 12.000 fichas.” É muito ou pouco? Só dá pra saber olhando o big blind.</p>${conta("Pegue suas fichas: <b>12.000</b>.","Divida pelo big blind: <b>800</b>.","12.000 ÷ 800 = <b>15 bb</b>.")}<p>Pra fazer de cabeça, corte os zeros iguais: 120 ÷ 8 = 15.</p>`],
+["O semáforo do stack",()=>`<table class="t"><tr><th>Sinal</th><th>Você tem</th><th>O que fazer</th></tr><tr><td><i class="luz" style="background:#2f9e62"></i>Verde</td><td>40 bb ou mais</td><td>${SEMA[0][1]}</td></tr><tr><td><i class="luz" style="background:#e0b93a"></i>Amarelo</td><td>20 a 40 bb</td><td>${SEMA[1][1]}</td></tr><tr><td><i class="luz" style="background:#e07b2e"></i>Laranja</td><td>10 a 20 bb</td><td>${SEMA[2][1]}</td></tr><tr><td><i class="luz" style="background:#c8362b"></i>Vermelho</td><td>Menos de 10 bb</td><td>${SEMA[3][1]}</td></tr></table><p>São faixas pra te guiar. Com 11 ou 19 bb você está na divisa: use o bom senso.</p>`],
+["Por que muda tanto",()=>`${cad("aumentar pra 2 bb e depois desistir",conta("Com 50 bb, você perdeu <b>4%</b> das fichas. Nada demais.","Com 20 bb, perdeu <b>10%</b>. Já dói.","Com 8 bb, perdeu <b>25%</b>. É um quarto de tudo que você tem."))}<p>Por isso, no vermelho, não existe “aumentar um pouquinho pra ver”. Ou você vai com tudo, ou guarda.</p><p>E conte também o rival: se você tem 60 bb e ele tem 7, <b>só 7 estão em jogo</b>. Contra ele, jogue como se estivesse no vermelho.</p>`]);
+const gradeRFI=el=>{const g=el.querySelector(".gr-rfi");if(!g||g.dataset.ok)return;g.dataset.ok=1;const pint=i=>{const box=g.querySelector(".gx");drawGrid(box,Array.from({length:169},(_,k)=>RFI[i].s.has(k)?1:0),-1);g.querySelector(".gp").textContent=`${rfiPct(i)} de cada 100 mãos`;g.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===i))};g.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>pint(+b.dataset.r));pint(3)};
+const htmlRFI=()=>`<div class="gr-rfi"><div class="seg">${["UTG","Meio","CO","Botão"].map((n,i)=>`<button type="button" data-r="${i}" aria-pressed="false">${n}</button>`).join("")}</div><p class="gp" style="font-weight:600;margin:8px 0"></p><div class="gx" style="max-width:420px"></div><p style="font-size:14px;color:var(--muted)">Verde: aumente. Cinza: desista. Acima da linha dos pares é mesmo naipe (s). Abaixo é naipe diferente (o). Lista aproximada, pra 40 bb ou mais, quando todos antes desistiram.</p></div>`;
+Lz("z4",
+["O que faz uma mão ser boa",()=>`<p>Quatro coisas, nesta ordem:</p><p><b>1. Ser par.</b> Já começa pronta.</p>${cx("Js Jd")}<p><b>2. Ter cartas altas.</b> Quando fazem par, é o par maior.</p>${cx("As Qd")}<p><b>3. Ser do mesmo naipe.</b> Ajuda, mas pouco: na média, umas 3 vitórias a mais em cada 100.</p>${cx("Kh 9h")}<p><b>4. Ser seguida.</b> Pode fazer sequência.</p>${cx("9s 8d")}`],
+["Quatro grupos fáceis",()=>`<table class="t"><tr><th>Grupo</th><th>Mãos</th><th>Onde jogar</th></tr><tr><td>Ouro</td><td>AA, KK, QQ, JJ, AK, AQ</td><td>De qualquer cadeira, aumentando</td></tr><tr><td>Prata</td><td>10-10 a 6-6, AJ, KQ, A10 e KJ do mesmo naipe</td><td>De quase todas</td></tr><tr><td>Bronze</td><td>Pares menores, A9 a A2 do mesmo naipe, 10-9, 9-8, 8-7 do mesmo naipe</td><td>Do meio pra frente, melhor perto do botão</td></tr><tr><td>Lixo</td><td>Carta alta com baixa de outro naipe (K4, Q6, J3) e baixas separadas</td><td>Quase nunca</td></tr></table>`],
+["A tabela por cadeira",()=>`<p>Toque numa cadeira e veja como a lista cresce.</p>${htmlRFI()}`,gradeRFI],
+["Mãos que enganam",()=>`<ul><li><b>A♦5♣:</b> tem um Ás, mas quando faz par de ases costuma perder pro Ás com carta melhor. Só perto do botão.</li><li><b>K♠6♥, Q♣7♦:</b> parecem bonitas por causa da figura. Mesmo problema.</li><li><b>J♥3♥:</b> “mas é do mesmo naipe!” O flush já vem pronto no flop em menos de 1 a cada 100 vezes.</li><li><b>Par de 2:</b> bom, mas não se apaixone. Se não fizer trinca, quase tudo na mesa é maior.</li></ul>`]);
+Lz("z5",
+["Quatro perguntas em toda mão",()=>`<p>Bons jogadores não são gênios. Eles fazem as mesmas perguntas, sempre na mesma ordem:</p>${conta("<b>Quantos bb?</b> Meus e de quem está na mão. Vale o menor.","<b>Que cadeira?</b> Quantos ainda vão falar? Vou falar por último depois?","<b>O que ele fez?</b> Aumentou de onde? Ele joga muito ou pouco?","<b>E as minhas cartas?</b> Só agora.")}<p>Iniciante faz ao contrário: olha as cartas, se anima e esquece o resto.</p>`],
+["Vendo o método funcionar",()=>`${cad("K♠J♦ em duas situações",`${cx("Ks Jd")}<p><b>Situação A.</b> 45 bb. Botão. Todos desistiram. Então: <b>aumente pra 2,2 bb</b>.</p><p><b>Situação B.</b> 45 bb. Meio da mesa. O primeiro a falar, que joga pouco, aumentou. Ele costuma ter AK, AQ, pares altos. Seu KJ perde pra quase tudo isso. Então: <b>desista</b>.</p>`)}<p>As cartas são as mesmas. As perguntas 1 a 3 deram a resposta.</p>`],
+["Três tipos de rival",()=>`<table class="t"><tr><th>Tipo</th><th>Como reconhecer</th><th>O que fazer</th></tr><tr><td>Paga tudo</td><td>Está em toda mão e quase nunca aumenta</td><td>Espere mão boa e aposte alto. Não blefe</td></tr><tr><td>Medroso</td><td>Joga pouco. Quando aposta, tem</td><td>Roube os blinds dele. Quando ele reagir, saia</td></tr><tr><td>Maluco</td><td>Aumenta e aposta toda hora</td><td>Espere mão boa e deixe ele apostar pra você</td></tr></table><p>Olhe 10 minutos de mesa e coloque cada um numa caixa. Isso rende mais que decorar tabela.</p>`]);
+Lz("zb",["O que cai no chefe",()=>`<p>A base: força dos jogos, cadeiras, contas em bb e mãos pra abrir.</p>${conta("Flush ganha de sequência.","Depois do flop, o botão fala por último.","Fichas ÷ big blind.","Longe do botão: pouca mão. Perto: bastante.")}`]);
+
+/* capítulos antigos trocados por versões mais fáceis */
+LESS.w2l1.chapters[2]={t:"Quanto custa esperar",h:()=>`<p>Cada volta da mesa custa o small blind, o big blind e o ante: <b>2,5 bb</b>. Você paga isso mesmo sem jogar nada.</p>${cad("você tem 15 bb e só espera",conta("Depois de 1 volta: <b>12,5 bb</b>.","Depois de 2: <b>10 bb</b>.","Depois de 3: <b>7,5 bb</b>. E se os blinds subirem, é menos ainda."))}<p>Por isso o semáforo muda de cor sozinho. Se você está no laranja, procure uma boa hora <b>antes</b> de chegar no vermelho.</p>`};
+LESS.w2b.chapters[0].h=()=>`<table class="t"><tr><th>Assunto</th><th>Lembrete</th></tr><tr><td>Quantos bb eu tenho?</td><td>Fichas ÷ big blind</td></tr><tr><td>Quanto custa uma volta?</td><td>2,5 bb</td></tr><tr><td>Abrir o pote</td><td>Poucas mãos no começo da mesa, quase metade no botão</td></tr><tr><td>Big blind</td><td>Falta pagar o aumento menos 1</td></tr><tr><td>All-in em cima do aumento</td><td>Entre 12 e 25 bb, contra quem aumenta muito</td></tr></table>`;
+LESS.w1l5.chapters[2]={t:"Não desistir demais",h:`<p>Vire o jogo: é ele que aposta. Se você desiste toda vez que não tem mão forte, ele percebe e aposta com qualquer coisa.</p>${cad("ele aposta metade do pote",`<p>Pra ele, o blefe dá lucro se você desistir mais de 1 em cada 3 vezes. Então continue, pagando ou aumentando, com umas <b>2 em cada 3 mãos</b> que chegaram ali com você.</p><p>Quais? Qualquer par, qualquer draw bom, e às vezes duas cartas maiores que a mesa.</p>`)}${warn("<p>Usar isso contra todo mundo. Iniciante blefa pouco quando a aposta é <b>grande</b>. Contra eles, pode desistir mais.</p>")}`};
+LESS.w1b.chapters[0].h=LESS.w1b.chapters[0].h.replace("<tr><td>Quanto eu defendo?</td><td>Pote ÷ (pote + aposta)</td></tr>","");
+LESS.w6b.chapters[0].h=()=>`<table class="t"><tr><th>Pergunta</th><th>Como resolver</th></tr><tr><td>Quanto recebo na hora?</td><td>Metade do bounty</td></tr><tr><td>Quanto vale em bb no começo?</td><td>Um quarto do stack inicial</td></tr><tr><td>Vale pagar?</td><td>O que pago ÷ (pote final + bounty em bb)</td></tr><tr><td>Posso contar o bounty?</td><td>Só se tenho pelo menos as mesmas fichas que ele</td></tr></table>`;
+LESS.w2l2.chapters.splice(2,0,{t:"A tabela por cadeira",h:()=>`<p>Toque numa cadeira e veja quais mãos entram. Não decore: repare no <b>formato</b> crescendo.</p>${htmlRFI()}`,after:gradeRFI});
+
+</script>
+<script>
+/* ---------- macetes, mão contada e dúvidas por fase (v5) ---------- */
+/* m: [nome, regra, por que funciona, quando não vale] · h: [cartas, [ [mesa, situação, pergunta, resposta] ]] · f: dúvidas */
+const MAC={
+z1:{m:["Conte até cinco","Antes de se animar, monte as <b>5 melhores cartas</b> entre as 7. Só elas valem.","Muita gente perde fichas achando que tem dois pares quando a mesa tem um par maior pra todos.","Vale sempre."],
+h:["Ts 9s",[["Td 4c 4h","Você tem par de 10 e a mesa tem par de 4.","Qual é o seu jogo?","Dois pares: 10 e 4, com 9 de apoio. Mas o par de 4 é de todo mundo. O que é só seu é o par de 10."],["Td 4c 4h Kc","Saiu um Rei.","O que muda?","Quem tem um Rei agora tem reis e 4, e passou você. Seu jogo não piorou no nome, mas ficou bem mais fraco."],["Td 4c 4h Kc Th","Saiu outro 10!","E agora?","Trinca de 10 com par de 4: full house. Agora sim é uma mão enorme."]]],
+f:[["Preciso usar as minhas duas cartas?","Não. Pode usar duas, uma ou nenhuma. Valem as 5 melhores entre as 7."],["Três pares existe?","Não. São só 5 cartas, então contam os dois pares maiores e mais uma carta."],["Qual flush ganha?","O que tem a carta mais alta daquele naipe. Se for igual, compara a segunda, e assim vai."]]},
+z2:{m:["Conte os perigos","Conte quantas pessoas ainda vão falar. <b>Cada uma é um perigo.</b> Muitos perigos, pouca mão.","Com 8 pessoas atrás de você, a chance de alguém ter mão forte é grande. Com 2, é pequena.","Se todos os blinds jogam muito bem ou pagam tudo, aperte também no botão."],
+h:["Qh Tc",[["","Mesa de 9. Você é o UTG, o primeiro a falar, com 50 bb.","Joga?","Não. Faltam 8 pessoas. Se alguém entrar, costuma ter AQ, KQ, AK ou par alto, e você está mal."],["","Na volta seguinte você está no botão, com a mesma mão. Todos desistiram.","E agora?","Aumente pra 2,2 bb. Só faltam os dois blinds, e depois do flop você fala por último."],["Js 9d 3c","O big blind pagou e passou a vez.","O que faz?","Aposte. Um Rei ou um 8 fecha sua sequência, e ele ainda pode desistir. Tudo isso com a vantagem de falar por último."]]],
+f:[["O que é “estar em posição”?","É falar depois do seu rival no flop, no turn e no river."],["O small blind não é bom, já que paga menos?","É a pior cadeira. Você paga meio blind e fala primeiro em todas as rodadas depois do flop."],["E se a mesa tiver só 6?","Mesma coisa: conte quantos faltam falar. O nome da cadeira importa menos."]]},
+z3:{m:["Corte os zeros","Pra saber seus bb, <b>corte os zeros iguais</b> e divida. 24.000 com blind 1.200 vira 240 ÷ 12 = <b>20 bb</b>.","Dividir número pequeno dá pra fazer de cabeça, em 3 segundos.","Muitos sites mostram em bb direto. Ligue essa opção."],
+h:["Ad 8c",[["","Blinds 400/800. Você tem 6.400 fichas no botão. Todos desistiram.","Quantos bb?","64 ÷ 8 = 8 bb. Sinal vermelho."],["","Você quer jogar a mão.","Aumenta pra 2 bb ou vai all-in?","All-in. Aumentar pra 2 gastaria um quarto do stack, e aí você não ia querer desistir de qualquer jeito."],["","Imagine a mesma mão com 48.000 fichas.","Muda?","Muda. São 60 bb, sinal verde. Aumente pra 2,2 bb. All-in de 60 bb pra ganhar 2,5 seria um absurdo."]]],
+f:[["Com 10 bb já é pra entrar em pânico?","Não. Quer dizer que o jogo ficou simples: all-in ou desistir. Com paciência dá pra dobrar e voltar."],["Preciso contar o ante?","Pra saber seus bb, não. Pra saber quanto custa esperar, sim: a volta custa uns 2,5 bb."],["E se cada um tem um stack diferente?","Use o menor entre você e quem está na mão com você."]]},
+z4:{m:["Alta com alta, igual com igual","Jogue <b>duas cartas altas</b>, <b>dois valores iguais</b> ou <b>mesmo naipe e seguidas</b>. Alta com baixa de outro naipe: fora.","A carta baixa quase nunca ajuda, e ainda te faz perder no desempate.","Com menos de 10 bb, qualquer Ás e muito Rei passam a valer all-in."],
+h:["Ac 6d",[["","Mesa de 9, você está no meio, 50 bb. Todos desistiram até você.","Joga?","Não. Tem um Ás, mas a outra carta é fraca. Ainda faltam 5 pessoas."],["As 9h 4c","Digamos que você jogou assim mesmo. Um rival pagou e saiu um Ás.","Está bom?","É a armadilha. Se ele aposta forte, costuma ter A-K, A-Q ou A-J, e você perde no desempate."],["","E no botão, com todos fora?","Muda?","Muda. No botão A6 pode aumentar: só dois rivais, com mãos quaisquer, e você fala por último."]]],
+f:[["Quantas mãos eu devo jogar?","Numa mesa de 9, com stack bom, umas 2 em cada 10. Se está jogando 5 em cada 10, é demais."],["O que fazer se ninguém me dá carta boa?","Desistir é jogar bem. A cada volta aparecem uma ou duas chances, principalmente perto do botão."],["Par pequeno é bom?","É bom de abrir. Depois do flop, sem trinca, trate como mão fraca."]]},
+z5:{m:["Respire e conte 4","Bb, cadeira, rival, cartas. <b>Nessa ordem.</b> Se não respondeu as três primeiras, não olhe as cartas.","A carta bonita cega a gente. Deixando ela pro final, a decisão fica mais fria.","Se tem pouco tempo no relógio, faça pelo menos bb e cadeira."],
+h:["Ah Js",[["","Blinds 500/1.000. Você tem 14.000 no big blind.","1ª pergunta: quantos bb?","14 bb. Sinal laranja."],["","O botão, que aumenta quase toda mão, foi pra 2 bb. O small blind desistiu.","2ª e 3ª: cadeira e rival?","Só você falta falar. Ele aumenta com muita mão fraca, então seu AJ está bem na frente do que ele costuma ter."],["","Agora sim: AJ.","O que faz?","All-in. Ele desiste muitas vezes, e quando paga você ainda tem boa chance. Só pagar deixaria você jogando o flop sem posição."]]],
+f:[["E se eu não souber nada do rival?","Suponha que ele joga normal: aumenta com mão razoável e quase não blefa apostando alto."],["Isso não demora demais?","No começo, uns 10 segundos. Em poucas semanas vira automático."],["Posso anotar coisas sobre os rivais?","Pode e deve. Os sites têm notas por jogador. Escreva o que ele fez, não o que você achou."]]},
+w1l1:{m:["6-4-12","Par: <b>6</b> jeitos. Mesmo naipe: <b>4</b>. Naipes diferentes: <b>12</b>.","Com isso você sabe o que é mais provável, em vez de imaginar sempre o pior.","Quando uma das cartas está com você ou na mesa, sobram menos jeitos."],
+h:["Qc Qd",[["","Você aumentou e um rival quieto foi all-in. Você imagina AA, KK ou AK.","Está ganhando ou perdendo?","Conte: AA 6 + KK 6 = 12 jeitos em que você está mal. AK = 16 jeitos em que você está um pouco na frente."],["","E se ele também fizer isso com JJ, 10-10 e AQ?","Muda?","Muda bastante: entram mais 12 jeitos de pares menores e uns 8 de AQ. Agora pagar fica bom."]]],
+f:[["Preciso fazer essa conta na mesa?","Não com exatidão. Basta lembrar que par é raro perto de duas cartas diferentes."],["Por que AQ dá só 8 no exemplo?","Porque você tem duas damas. Sobram 4 ases × 2 damas = 8."]]},
+w1l2:{m:["80, 70, 55","Dois pares diferentes: <b>80</b>. Par contra uma carta maior e uma menor: <b>70</b>. Par contra duas maiores: <b>55</b>.","Quase todo all-in antes do flop cai em um desses três.","Quando as duas mãos têm uma carta igual, quem tem a outra maior fica perto de 70 a 75."],
+h:["8h 8c",[["","Você tem 11 bb e vai all-in. Um rival paga e mostra A♠K♦.","Quem está na frente?","Você, por pouco: 55 em 100. São duas cartas maiores que o seu par."],["","E se ele mostrasse A♠5♦?","Melhor ou pior?","Melhor: só o Ás é maior. Você ganha umas 69 em 100."],["","E se mostrasse J♠J♦?","E agora?","Ruim: par contra par maior. Você ganha umas 19 em 100, praticamente só fazendo trinca."]]],
+f:[["Se eu tenho 55%, por que perdi três seguidas?","Porque 45% é quase metade. Perder três seguidas acontece umas 9 vezes em cada 100."],["AK é uma mão boa mesmo sem par?","Muito. Ela domina outros ases e reis e quase empata com pares. Só está muito mal contra AA e KK."],["Mesmo naipe muda muito?","Não. Soma umas 3 vitórias em cada 100."]]},
+w1l3:{m:["17, 25, 30, 33","Aposta de <b>um quarto</b> do pote: preciso de 17 em 100. <b>Metade</b>: 25. <b>Três quartos</b>: 30. <b>Pote</b>: 33.","É a mesma conta de sempre, já pronta. Você só reconhece o tamanho.","Se ainda pode vir outra aposta, exija um pouco mais."],
+h:["Jh Th",[["Js 7d 4c 2s 9c","Última carta. Você tem par de valetes. O pote tem 12 bb e ele aposta 6.","Qual o preço?","Metade do pote: precisa ganhar 25 em 100, ou 1 em cada 4."],["","Esse rival costuma blefar um pouco.","Paga?","Paga. Basta ele estar blefando ou com par menor 1 em cada 4 vezes."],["","E se fosse um medroso, apostando 24 bb no pote de 12?","Paga?","Não. O preço sobe pra 40 em 100, e ele quase nunca faz isso sem mão forte."]]],
+f:[["EV é difícil?","É só uma média. Pense em 10 vezes: quanto ganho nas que ganho, menos quanto perco nas que perco."],["E se der empate na conta?","Tanto faz pagar ou desistir. Perto do prêmio, desista."],["Pago “só pra ver” às vezes?","Se o preço é bom, chame de pagar certo. Se não é, chame de presente."]]},
+w1l4:{m:["Vezes 4, vezes 2","No flop, cartas boas <b>× 4</b>. No turn, <b>× 2</b>.","Cada carta que ajuda vale uns 2% por carta que ainda vai sair.","Com 12 ou mais cartas boas no flop, desconte uns pontos."],
+h:["9h 8h",[["7h 6h Kc","Você não tem par, mas olha quantas cartas ajudam.","Quantas?","9 de copas pro flush e mais 6 (10 e 5 de outros naipes) pra sequência. São 15!"],["","O pote tem 6 bb e ele aposta 4.","Desiste, paga ou aumenta?","Aumente ou pague, nunca desista. Você fecha o jogo umas 54 em 100 vezes. É até favorito contra um par."],["7h 6h Kc 2s","O turn não ajudou.","Quanto vale agora?","15 × 2 = 30 em 100. Ainda bom, mas caiu quase pela metade, porque só falta uma carta."]]],
+f:[["O que é gutshot?","Sequência com buraco no meio. Só um valor serve: 4 cartas, uns 16% no flop. Fraco sozinho."],["Todas as cartas que ajudam são seguras?","Nem sempre. Se a carta que fecha a sua sequência põe três do mesmo naipe na mesa, ele pode ter flush."],["Vale perseguir flush sempre?","Só com preço bom ou se der pra ganhar bem mais depois."]]},
+w1l5:{m:["Quatro, três, dois","Blefe de <b>um terço</b> do pote: precisa funcionar 1 em <b>4</b>. <b>Metade</b>: 1 em <b>3</b>. <b>Pote</b>: 1 em <b>2</b>.","Blefe pequeno é barato e não precisa dar certo sempre.","Contra quem paga tudo, nenhum blefe é barato."],
+h:["Ac 5c",[["Kc 8c 3d","Você aumentou, um rival pagou. Você não tem par, mas tem quatro de paus.","Aposta?","Sim, uns 2 terços do pote. Se ele desistir, ótimo. Se pagar, você ainda fecha o flush em 35 de 100."],["Kc 8c 3d 2h","Ele pagou e veio uma carta que não ajuda. Ele passou a vez.","Aposta de novo?","Pode, se ele souber desistir. Se ele paga tudo, veja a próxima de graça."],["Kc 8c 3d 2h 9s","Errou tudo. Ele passou a vez.","E agora?","Seu Ás alto às vezes ganha de outro draw errado. Contra pagador, passe a vez. Contra medroso, um blefe grande pode funcionar."]]],
+f:[["Quantas vezes devo blefar?","No começo, pouco. Prefira blefar quando você ainda pode melhorar."],["E se me pegarem blefando?","Normal, e até ajuda: da próxima vez vão pagar a sua mão boa."],["Aposta maior é blefe melhor?","Faz desistir mais, mas também custa mais. Aposte o menor tamanho que resolve."]]},
+w2l1:{m:["Dois e meio por volta","Cada volta sem jogar custa <b>2,5 bb</b>. Quantas voltas você aguenta?","Lembrar disso evita morrer esperando a mão perfeita.","Em mesas sem ante, a volta custa 1,5 bb."],
+h:["Kd Tc",[["","Você tem 22 bb e desiste de tudo por 4 voltas.","Com quanto fica?","22 − 10 = 12 bb. E se os blinds subirem 50% no meio, menos ainda."],["","Agora, 12 bb, você no botão com K-10. Todos desistiram.","Espera algo melhor?","Não. K-10 no botão com 12 bb já dá lucro indo all-in. Esperando, você perde 2,5 bb por volta e o seu all-in assusta cada vez menos."],["","E se fosse no começo do torneio, com 100 bb?","Mesmo plano?","Não. Aumente pra 2,2 bb e jogue com calma. Sem pressa, sem all-in."]]],
+f:[["É melhor chegar cedo ou entrar atrasado?","Pra aprender, cedo: mais fichas, mais mãos, rivais mais fracos."],["O que é rebuy?","Poder comprar fichas de novo se cair, por um tempo limitado no começo."],["Devo tentar dobrar logo no início?","Não. Dobrar não dobra seu prêmio, e cair te tira do torneio."]]},
+w2l2:{m:["15, 20, 30, 45","De cada 100 mãos, abra umas <b>15</b> no começo da mesa, <b>20</b> no meio, <b>30</b> no CO e <b>45</b> no botão.","Quanto menos gente falta falar, mais mão dá pra jogar.","Vale pra quem tem 40 bb ou mais e quando ninguém entrou antes."],
+h:["Js Ts",[["","CO, 45 bb, todos desistiram.","Joga?","Sim. Seguidas, altas e do mesmo naipe: das melhores pra jogar perto do botão. Aumente pra 2,2 bb."],["","O botão aumenta em cima pra 7 bb.","E agora?","Na maioria das vezes desista. Você só perdeu 2,2 bb. Mão boa pra roubar não é mão boa pra guerra."],["Qs 9d 2h","Outra vez: só o big blind pagou. Você tem sequência aberta dos dois lados.","Aposta?","Sim. Ele desiste bastante, e se pagar, 8 cartas te dão a sequência."]]],
+f:[["Por que 2,2 bb e não 3?","Porque o prêmio é o mesmo e você arrisca menos quando dá errado."],["E se alguém já entrou só pagando?","Aumente mais: uns 2,5 bb e mais 1 bb por pessoa que pagou."],["Aumento mais com AA?","Não. Se o tamanho muda com a mão, todo mundo lê você."]]},
+w2l3:{m:["18, 23, 27","No big blind, contra <b>2 bb</b> preciso ganhar 18 em 100. Contra <b>2,5 bb</b>, 23. Contra <b>3 bb</b>, 27.","Você já pagou 1 bb, então o resto sai barato.","Se tem alguém atrás que ainda pode aumentar, cuidado. E sem ante o preço piora."],
+h:["9c 7c",[["","Você tem 35 bb no big blind. O botão foi pra 2 bb.","Paga?","Paga. Só custa 1 bb e a sua mão faz flush e sequência."],["Kd 7s 2c","Você tem par de 7. Ele aposta um terço do pote.","Desiste?","Não. O preço é 20 em 100 e ele aposta aqui com quase tudo. Pague."],["Kd 7s 2c Qh","Agora ele aposta quase o pote.","E agora?","Desista contra a maioria. Quem aposta grande duas vezes costuma ter Rei ou melhor."]]],
+f:[["Preciso defender meu blind sempre?","Não. Mãos como J3 e 9-4 de naipes diferentes vão embora mesmo com desconto."],["Quando aumentar em vez de pagar?","Com mão muito forte, ou com menos de uns 20 bb e um Ás bom ou par."],["Se eu errar o flop?","Passe a vez. Se ele apostar e você não tem par nem draw, desista sem dor."]]},
+w2l4:{m:["Vezes 3 ou tudo","Com mais de 25 bb: aumente <b>3 vezes</b> (4 se falar primeiro). De 12 a 25 bb: <b>all-in ou nada</b>.","Com pouco stack, qualquer aumento já te prende na mão.","Contra quem nunca desiste, só com mão boa de verdade."],
+h:["Ad Kd",[["","O CO foi pra 2,2 bb. Você está no botão com 60 bb.","O que faz?","Aumente pra uns 6,5 bb. É mão pra fazer o pote crescer."],["","Mesma cena, mas você só tem 17 bb.","E agora?","All-in. Aumentar pra 6,5 bb e desistir depois jogaria fora mais de um terço das fichas."],["","E se quem aumentou fosse o UTG mais quieto da mesa?","Muda?","AK ainda vai. Mas mãos menores, como AJ ou 7-7, ficam bem piores contra ele."]]],
+f:[["E se ele aumentar em cima do meu 3-bet?","É sinal de força. Sem QQ, KK, AA ou AK, desista."],["Posso só pagar com par pequeno?","Com muita ficha, sim, pra tentar trinca. Com menos de 25 bb, não compensa."],["Por que não faço isso com 72 de vez em quando?","Porque às vezes pagam. Com A5 do mesmo naipe você ainda ganha algumas. Com 72, quase nenhuma."]]},
+w3l1:{m:["Ás, par ou Rei: vai","Só você e o big blind, com até 8 bb: <b>todo Ás, todo par e todo Rei</b> vão all-in. E a maior parte do resto também.","Ele desiste muitas vezes, e quando paga você ainda tem chance.","Se ele paga tudo, tire as piores mãos."],
+h:["Kh 4c",[["","Só restam dois. Você tem 7 bb no small blind.","Desiste, paga ou all-in?","All-in. É Rei e você está abaixo de 8 bb."],["","Ele paga e mostra Q♠9♦.","Está mal?","Não, está na frente. O Rei é a maior carta da disputa."],["","E se a sua mão fosse 7♣2♦?","Também vai?","Não. É uma das poucas que ficam de fora até com 3 bb."]]],
+f:[["E se ele perceber que eu vou all-in demais?","Essa quantidade já foi calculada pra aguentar um rival que se adapta."],["Não é melhor só pagar pra ver o flop?","Com 7 bb, não. Você erra o flop 2 em cada 3 vezes e fica sem saber o que fazer."],["E se eu perder?","Vai acontecer bastante. O que importa é que esperar custaria mais."]]},
+w3l2:{m:["Um terço, quatro décimos, quase metade","All-in de <b>3 bb</b>: pago se ganho 1 em 3. De <b>5 bb</b>: 4 em 10. De <b>10 bb ou mais</b>: quase metade.","Quanto menor o all-in, mais barato fica completar.","Se ainda falta alguém falar depois de você, exija mais."],
+h:["Qs 6d",[["","Você está no big blind. O small blind vai all-in de 4 bb.","Qual o preço?","Falta 3 bb pra um pote de 8: 37 em 100."],["","Com 4 bb ele empurra quase qualquer coisa.","Paga com Q6?","Paga. Uma Dama ganha de muita mão ruim que ele tem ali."],["","E se o all-in fosse de 12 bb?","Muda?","Muda. Precisa de 46 em 100, e com 12 bb ele escolhe melhor. Desista."]]],
+f:[["Por que 9-8 do mesmo naipe é bom pra empurrar e ruim pra pagar?","Pra empurrar, ele pode desistir. Pra pagar, você precisa ganhar no final, e aí carta alta vale mais."],["Pago com par de 2?","Contra all-in de até uns 15 bb com só dois jogadores, sim."],["E se eu achar que ele nunca blefa?","Se ele só empurra mão boa, pague só com mão boa."]]},
+w3l3:{m:["Seis, cinco, quatro","Só dois jogadores: com <b>10 bb</b>, all-in com umas <b>6 em cada 10</b> mãos. Com <b>15</b>, umas <b>5</b>. Com <b>20</b>, umas <b>4</b>.","Mais fichas em risco pedem mãos melhores.","Contra quem desiste muito, jogue mais que isso."],
+h:["Jd 8d",[["","Você tem 13 bb no small blind. J8 do mesmo naipe.","Vai?","Vai. Mesmo naipe e quase seguida: aguenta quando pagam."],["","E J♦6♣, de naipes diferentes?","Também?","Não. Quando pagam, ela está quase sempre atrás e melhora pouco."],["","Agora você está no big blind e ele vai all-in de 13 bb. Você tem J8 do mesmo naipe.","Paga?","Não. Pra pagar você quer carta alta ou par. Empurrar e pagar são listas diferentes."]]],
+f:[["Preciso decorar a tabela inteira?","Não. Decore 6-5-4 e a ordem: pares e ases, reis, figuras, seguidas do mesmo naipe."],["E mãos bem no limite?","Se a dúvida é grande, a diferença é pequena. Decida rápido e siga."]]},
+w3l4:{m:["O all-in que você quer que ele tema","Com 16 bb ou mais, só vá all-in com mão que <b>você não teme mostrar</b> se pagarem.","Você arrisca muito pra ganhar pouco. Quem paga aqui tem mão boa.","Contra quem desiste demais, um pouco mais de mãos."],
+h:["6s 6h",[["","Só dois jogadores, 18 bb. Você no small blind com par de 6.","All-in é loucura?","Não, dá lucro. Par aguenta bem contra duas cartas maiores: 55 em 100."],["","Mas existe outra opção?","Qual?","Aumentar pra 2 ou 2,5 bb. Bons jogadores misturam. O all-in é mais simples porque acaba a decisão ali."],["","E se você estivesse no big blind e ele fosse all-in de 18 bb?","Paga com 6-6?","Paga, com dois jogadores. Ele empurra bastante mão e você está na frente da maioria."]]],
+f:[["Então o app ensina uma jogada errada?","Ensina uma jogada simples que ainda dá lucro. O jogo completo com 20 bb tem mais opções, que você aprende depois."],["Com 25 bb devo ir all-in sempre que a tabela deixa?","Não. Use quando não quiser jogar o flop ou quando o rival desiste muito."]]},
+w4l1:{m:["4-3-2-1","Mesa de 9, com 10 bb, all-in com: <b>4</b> em cada 10 mãos no botão, <b>3</b> no CO, <b>2</b> no meio, <b>1</b> no começo.","Cada cadeira pra trás tem mais gente que pode acordar com mão boa.","Com 5 bb, jogue mais. Com 15, menos."],
+h:["Ks 8s",[["","Mesa de 9, 10 bb, você no botão. Todos desistiram.","Está nas 4 em cada 10?","Sim. Rei com carta média do mesmo naipe entra. All-in."],["","Você olha o big blind: ele tem 3 bb.","Isso muda algo?","Muda. Ele quase não tem o que perder e vai pagar com tudo. Prefira cartas altas nesse caso."],["","E se K8 aparecesse no começo da mesa?","Vai?","Não. Lá é só 1 em cada 10: pares e ases bons."]]],
+f:[["E se alguém já aumentou antes de mim?","Aí essa lista não vale. Volte pra lição de 3-bet e all-in em cima do aumento."],["Devo aumentar pouco com 10 bb pra parecer forte?","Bons jogadores fazem isso às vezes. No começo, o all-in direto evita erro."]]},
+w4l2:{m:["Pares e ases fortes","No começo da mesa com 10 bb: só <b>pares</b>, <b>ases com carta alta</b> e <b>figuras do mesmo naipe</b>.","Alguém entre 8 pessoas costuma ter mão. A sua precisa aguentar.","Com 5 bb ou menos, abra bem mais: seu tempo acabou."],
+h:["Ah 9d",[["","Mesa de 9, 10 bb, primeiro a falar. A9 de naipes diferentes.","Vai?","Não. Parece forte, mas quem paga aqui tem AK, AQ, AJ, A10 ou par."],["","Você desistiu. Duas mãos depois está no big blind e o botão vai all-in de 10 bb. Você tem A9 de novo.","E agora?","Paga. O botão empurra 4 em cada 10 mãos, e seu A9 está na frente da maioria."]]],
+f:[["Por que não esperar o botão chegar?","É o plano, mas os blinds passam antes. Não desperdice uma mão boa só porque está cedo."],["Par de 2 no começo da mesa?","Com 10 bb é bem no limite. Pares médios são tranquilos."]]},
+w4l3:{m:["Decore o lixo","Todos desistiram e você está no small blind: é mais fácil lembrar o que <b>não</b> jogar. Fora só as <b>baixas, separadas e de naipes diferentes</b>.","Só uma pessoa pode te pagar, e já tem ante no meio.","Se o big blind paga tudo, corte as fracas."],
+h:["Tc 6h",[["","Mesa de 9, 9 bb, todos fora. Você no small blind com 10-6.","É lixo?","Quase, mas ainda vai. O pote já tem ficha e só falta um rival."],["","Ele paga com A♣4♠.","Você jogou mal?","Não. Você perde essa com mais frequência, mas ele desiste em muitas outras."],["","E 9♣3♦?","Vai?","Não. Baixa, separada e de naipes diferentes: isso é o lixo."]]],
+f:[["E com 25 bb no small blind?","Aí não é all-in. Aumente pra uns 3 bb com mão boa e desista das ruins."],["Só pagar o small blind não é barato?","É, mas você joga sem posição contra uma mão qualquer. Com pouco stack, all-in é melhor."]]},
+w4l4:{m:["De onde veio?","Antes de pagar um all-in, diga em voz baixa a cadeira dele. <b>Veio de longe do botão? Respeite. Veio de perto? Desconfie.</b>","Quem empurra com muita gente atrás precisa de mão forte.","Um maluco empurra igual de qualquer lugar. Contra ele, pague mais."],
+h:["As 7s",[["","Você no big blind. O botão vai all-in de 9 bb.","Paga com A7?","Paga. Ele tem muita mão com Rei, Dama e pares pequenos. Ás alto vai bem."],["","Na mão seguinte de mesmo tipo, quem empurra 9 bb é o primeiro a falar.","E agora?","Desista. Ele tem AJ, AQ, AK e pares. Você só está bem contra poucas."]]],
+f:[["E se eu pagar e perder, fico com quantas?","Olhe isso antes. Se perder te deixa com 3 bb, a decisão pede um pouco mais de mão."],["O preço não é o mesmo?","É quase o mesmo. O que muda é a chance de a sua mão ganhar."]]},
+w4l5:{m:["Esqueça o nome, conte gente","Mesa de 6 ou de 9, tanto faz: <b>quantos faltam falar?</b> O mesmo número pede quase a mesma lista.","O perigo vem das pessoas atrás, não do nome da cadeira.","Na mesa de 6 o blind volta mais rápido, então tenha um pouco mais de pressa."],
+h:["Ad 7h",[["","Mesa de 6, 10 bb. Você está no CO: faltam 3 pessoas.","Vai com A7?","Vai. Com 3 atrás, umas 3 em cada 10 mãos servem, e Ás com 7 entra."],["","E como primeiro a falar da mesa de 6, com 5 atrás?","Vai?","Não. Com 5 atrás, prefira Ás com carta mais alta ou par."]]],
+f:[["Mesa de 6 é mais difícil?","É mais rápida. Você joga mais mãos e enfrenta mais aumentos."],["Qual é melhor pra aprender?","Mesa de 9 dá mais tempo pra observar. As duas ensinam."]]},
+w5l1:{m:["Fichas são gelo","As primeiras valem muito. As que você ganha a mais <b>vão derretendo</b> de valor.","O maior prêmio não é o prêmio inteiro, então dobrar as fichas não dobra o dinheiro.","No começo do torneio, longe do prêmio, quase não faz diferença."],
+h:["Ah Qc",[["","Sobraram 3, prêmios $50, $30 e $20. Todos com fichas iguais.","Quanto vale o seu stack?","Uns $33 cada um."],["","Você paga um all-in de cara ou coroa e ganha. Fica com 2/3 das fichas.","Vale o dobro, $66?","Não. Passa pra uns $43. Você ganhou $10."],["","E se tivesse perdido?","Quanto perde?","Cai fora com $20: perdeu $13. Arriscou 13 pra ganhar 10 no cara ou coroa."]]],
+f:[["Então nunca devo pagar all-in?","Deve, mas com vantagem clara, não com moeda no ar."],["Preciso calcular isso na mesa?","Não. Guarde a ideia: perto do prêmio, perder pesa mais."]]},
+w5l2:{m:["Empurre, não pague","Na bolha, na dúvida entre pagar e desistir: <b>desista</b>. Na dúvida entre empurrar e desistir: <b>empurre</b> contra quem tem medo.","Quem empurra pode ganhar sem mostrar as cartas. Quem paga, só no susto.","Se você tem as menores fichas da mesa, não dá pra esperar tanto."],
+h:["Tc Td",[["","Pagam 50 e restam 51. Você tem 22 bb. O líder, com 70 bb, vai all-in.","Paga com 10-10?","É bem difícil, e depende de quanto ele empurra. Contra um líder normal, desistir é razoável. Contra um maluco, pague."],["","Agora é você no botão, com 22 bb. Os blinds têm 18 e 20 bb e estão assustados.","O que faz com 10-10?","Aumente ou vá all-in sem medo. Eles não querem cair agora."],["","E se você tivesse K♠7♠ nessa mesma cena?","Rouba?","Aumentar é bom: eles desistem muito. Se um deles for all-in, você desiste e segue vivo."]]],
+f:[["E se eu cair na bolha?","Dói, mas acontece com todos. O erro é cair pagando com mão média."],["Vale enrolar o tempo pra chegar no prêmio?","Demorar de propósito irrita a mesa e pode dar punição. Pense o tempo normal e só."]]},
+w5l3:{m:["Olhe os lanternas","Antes de cada decisão grande, veja <b>quem tem menos fichas</b>. Se tem alguém quase caindo, espere.","Cada um que cai antes te paga sem você arriscar nada.","Se o menor stack é o seu, aja logo."],
+h:["Kc Qc",[["","Restam 5. Você tem 16 bb, outro tem 2 bb. O líder vai all-in.","Paga com KQ?","Não. O de 2 bb cai já já, e você sobe um prêmio de graça."],["","O de 2 bb caiu. Agora são 4, todos com 15 a 30 bb. Você no botão com KQ, todos fora.","E agora?","Jogue. Aumente ou vá all-in: não tem mais ninguém quase caindo pra esperar."]]],
+f:[["Devo jogar pra ganhar ou pra subir de prêmio?","Os dois. Evite riscos ruins enquanto há gente quase caindo, e ataque quando não há."],["E se propuserem um acordo?","Peça o cálculo por ICM, que considera fichas e prêmios. Não aceite com pressa."]]},
+w5l4:{m:["Vaga na mão, carta no lixo","Se dá pra ganhar a vaga <b>sem jogar</b>, não jogue. Nem com ases.","Todas as vagas valem igual. Sobrar ficha não rende nada.","Se você não chega lá só esperando, aí precisa agir."],
+h:["Ac As",[["","Satélite: 10 vagas, restam 11. Você é o 3º em fichas. Três jogadores têm menos de 2 bb.","O 2º em fichas vai all-in. Paga com AA?","Desista. Você já está praticamente classificado. AA ainda perde umas 15 em cada 100."],["","E se fosse um dos jogadores com 2 bb indo all-in?","Paga?","Paga. Perder 2 bb não te tira de lá, e ganhar encerra o satélite."]]],
+f:[["Desistir de AA não é covardia?","É conta. O prêmio que você já tem quase garantido vale mais que as fichas que ganharia."],["E no começo do satélite?","Jogue normal. Isso só vale quando a vaga está perto."]]},
+w6l1:{m:["Um quarto no começo","No começo do PKO, eliminar alguém rende na hora <b>um quarto do stack inicial</b>.","Metade da entrada vira bounty, e você recebe metade dele: um quarto.","Mais pra frente o valor muda: olhe o bounty de cada um."],
+h:["Ad 9c",[["","Começo do PKO, todos com 80 bb. A parte do bounty que cai na hora vale quanto?","Quantos bb?","Uns 20 bb, um quarto de 80."],["","Um jogador perdeu quase tudo e vai all-in de 6 bb. Você tem A9 e mais fichas.","Paga?","Paga fácil. Você arrisca 6 bb e, além do pote, ganha uns 20 em bounty."]]],
+f:[["Onde vejo o bounty de cada um?","No site, aparece ao lado do nome do jogador."],["Meu próprio bounty vale algo pra mim?","Só se você ganhar o torneio. Aí você leva ele também."],["PKO é melhor pra iniciante?","É divertido e paga antes, mas tem mais all-in. Aprenda o torneio normal junto."]]},
+w6l2:{m:["Cubro? Somo. Não cubro? Esqueço.","Tem mais fichas que ele? <b>Some o bounty ao pote.</b> Tem menos? <b>Finja que não existe.</b>","Só ganha o bounty quem elimina.","Na bolha, mesmo cobrindo, cuidado com quem pode te machucar."],
+h:["Jc 9s",[["","Você tem 30 bb no big blind. O small blind vai all-in de 12 bb. A cabeça dele vale 5 bb.","Primeira pergunta?","Eu cubro? Sim: 30 contra 12."],["","Conta: 11 ÷ (25 + 5) = 37 em 100.","Paga com J9?","Paga. Contra quem empurra bastante, J9 ganha umas 43. Sem bounty, precisaria de 44."],["","E se você tivesse 10 bb e ele 30?","Muda?","Muda. Você não elimina ninguém. O bounty dele sai da conta."]]],
+f:[["E se as fichas forem iguais?","Quem ganhar elimina o outro. Conte o bounty."],["Como sei quanto vale em bb?","Começo do torneio: um quarto do stack inicial. Depois, compare o bounty dele com o bounty inicial."]]},
+w6l3:{m:["Caçador ou caça","Mais fichas que o rival: <b>caçador</b>, jogue solto. Menos fichas: <b>caça</b>, escolha melhor.","O caçador ganha dinheiro extra, a caça não.","Mão ruim continua ruim, com ou sem bounty."],
+h:["Qh 9h",[["","Você tem 45 bb. Um rival com 7 bb foi all-in e outro, com 40 bb, já pagou.","Entra também com Q9?","Não. Contra dois, sua chance cai muito, e o de 40 bb pode te custar quase tudo."],["","E se ninguém tivesse pagado antes, e você fosse o último a falar?","Paga?","Aí fica bom: só 7 bb em risco, com o bounty de prêmio."]]],
+f:[["Estou com poucas fichas. Jogo diferente?","Vá all-in com mãos um pouco melhores, porque vão te pagar mais."],["Vale combinar com outro jogador de eliminar alguém?","Não. Combinar jogadas é proibido e dá banimento."]]},
+w7l1:{m:["Quantos potes cabem?","Fichas ÷ pote. <b>Menos de 4 potes: par bom vai até o fim.</b> Mais de 10: um par é pouco.","Com pouco pela frente, o prêmio já é grande perto do risco.","Se quatro do mesmo naipe ou quatro seguidas aparecem na mesa, reavalie."],
+h:["Ks Qd",[["Kh 8c 3s","Você tem par de reis. Pote de 7 bb, sobram 18 bb pra cada.","Quantos potes cabem?","18 ÷ 7 = entre 2 e 3. Sinal de que vai até o fim."],["","Você aposta 4 e ele vai all-in.","Desiste?","Não. Pague. Com esse pote, você não precisa ganhar nem metade das vezes."],["","Mesmas cartas, mas sobram 120 bb e ele aumenta duas vezes.","E agora?","Cuidado. São 17 potes. Quem quer colocar tudo isso costuma ter trinca ou dois pares."]]],
+f:[["O que é um “par bom”?","Par com a maior carta da mesa e uma boa carta de apoio, ou um par na mão maior que a mesa toda."],["E com draw e poucas fichas?","Melhor ir all-in você mesmo do que ir pagando: assim ele ainda pode desistir."]]},
+w7l2:{m:["Alto e seco é meu, baixo e junto é dele","Você aumentou e ele pagou no big blind. Flop com <b>Ás ou Rei e separado</b>: aposte pequeno. <b>Baixo e seguido</b>: vá com calma.","Quem aumenta tem mais cartas altas. Quem paga tem mais cartas médias.","Contra duas ou mais pessoas, só aposte com motivo."],
+h:["Qd Jd",[["Ah 7c 2s","Você aumentou do botão, o big blind pagou e passou a vez. Você não acertou nada.","Aposta?","Aposte um terço do pote. Flop alto e seco: ele erra muito aqui."],["Ah 7c 2s 5h","Ele pagou. Veio um 5.","Aposta de novo?","Na maioria das vezes, não. Ele já mostrou que tem alguma coisa e você não tem draw."],["8h 7h 6c","Outra mão: QJ de ouros e esse flop.","Aposta?","Passe a vez. É baixo e junto, e ele acerta muito."]]],
+f:[["E se eu acertar o flop bom?","Aposte igual. Se só aposta quando acerta, todos percebem."],["Quanto é “um terço do pote” na prática?","Pote de 6 bb: aposte 2. Pote de 9: aposte 3."],["E se ele apostar primeiro, antes de mim?","Costuma ser par médio ou draw. Com par bom, aumente. Com nada, desista."]]},
+w7l3:{m:["Preço, chance, pessoa","Ele apostou? <b>Quanto custa, quanto ganho, quem é ele.</b> Nessa ordem.","A conta responde quase tudo, e a pessoa desempata.","Não vale se ainda tem mais gente pra falar depois. Aí exija mais."],
+h:["Ad 8d",[["8s 5c 2h","Você pagou no big blind e acertou o par mais alto. Ele aposta metade do pote.","Paga?","Paga tranquilo. Precisa de 25 em 100 e você está na frente quase sempre."],["8s 5c 2h Kc","Veio um Rei. Ele aposta metade de novo.","E agora?","Mesmo preço, chance um pouco menor. Contra um rival normal, pague mais uma vez."],["8s 5c 2h Kc Qs","Veio uma Dama e ele aposta o pote inteiro.","Paga?","Contra quem quase não blefa, desista. São duas cartas altas que ajudaram ele, e três apostas seguidas."]]],
+f:[["Como sei a minha chance se não vejo as cartas dele?","Imagine umas 4 mãos que ele jogaria assim. Se você ganha de 2, está perto de metade."],["Aumentar é melhor que pagar?","Com mão muito forte ou draw forte, sim. Com mão média, só pague."]]},
+w7l4:{m:["Quem pior me paga?","Antes de apostar na última carta, diga <b>uma mão pior que pagaria</b>. Não achou? Passe a vez.","Se só paga quem ganha de você, a aposta é prejuízo.","No blefe a pergunta muda: que mão melhor desistiria?"],
+h:["Ah Ts",[["Tc 7d 3s 2h Kd","Você tem par de 10, e no fim saiu um Rei. Ele passou a vez.","Quem pior paga uma aposta grande?","Quase ninguém. Quem tem 7 desiste, quem tem Rei paga. Passe a vez."],["Tc 7d 3s 2h 4c","E se a última carta fosse um 4?","Aposta?","Aposte uns 50% do pote. Um 10 com carta pior e até um 7 podem pagar."],["","Agora ele é do tipo que desiste de tudo.","Muda?","Aposte menor, uns 25%. Assim alguma mão pior ainda paga."]]],
+f:[["Mostro meu blefe pra provocar?","Não. Você dá informação de graça."],["E se ele apostar depois que eu passei a vez?","Volte pro “preço, chance, pessoa”."]]},
+w8l1:{m:["Divida por 100","O dinheiro que você separou <b>÷ 100</b> = a entrada que pode jogar.","Torneio tem fases longas sem prêmio. Com 100 entradas você aguenta.","Se joga raramente e só por diversão, use um valor que não faça falta."],
+h:["Ks Kh",[["","Você tem $150 guardados. Aparece um torneio de $15 com prêmio enorme.","Joga?","Não. São só 10 entradas. Fique nos de $1 ou $1,50."],["","Num de $1,50 você cai cedo: KK contra A7, e saiu um Ás.","Jogou mal?","Não. KK ganha essa umas 70 em cada 100. Foi azar."],["","Bate a vontade de abrir três torneios pra recuperar.","O que faz?","Fecha o site por hoje. Vontade de recuperar é o sinal mais claro de tilt."]]],
+f:[["Quanto tempo até ganhar dinheiro de verdade?","Ninguém pode prometer. A maioria perde. Trate como hobby pago até ter meses de resultado anotado."],["Posso sacar quando ganho?","Pode, e é bom hábito. Só mantenha 100 entradas do valor que joga."],["Como sei que virou problema?","Se joga dinheiro que faz falta, esconde de alguém ou não consegue parar, pare e busque ajuda."]]},
+w8l2:{m:["Três mãos por dia","Anote <b>3 mãos</b> que te deixaram em dúvida. Só três. Reveja depois.","Dúvida mostra exatamente o que falta aprender.","Não reveja com raiva, logo depois de cair."],
+h:["Jh Jd",[["","Você marcou: “JJ, 25 bb, paguei all-in do UTG e perdi pra QQ”.","Como rever?","Faça as 4 perguntas: bb, cadeira, rival, cartas."],["","UTG quieto, all-in de 25 bb. Que mãos ele tem?","JJ está bem?","Contra AA, KK, QQ e AK, você ganha pouco mais de um terço. Contra um rival mais solto, seria um bom call."],["","O que levar disso?","Qual a lição?","All-in grande vindo do começo da mesa é mão forte. Anote isso, não “dei azar”."]]],
+f:[["Preciso de programa pago?","Não agora. Este app, suas anotações e bons vídeos bastam por meses."],["Estudo ou jogo mais?","No começo, algo como 1 hora de estudo pra cada 3 ou 4 de jogo."]]}
+};
+const EXTRA=[
+["Pré-flop","Nunca só pague","Se vai entrar primeiro na mão, <b>aumente</b>. Só pagar o big blind não faz ninguém desistir."],
+["Pré-flop","Um a mais por curioso","Cada pessoa que já entrou só pagando: some <b>1 bb</b> ao seu aumento."],
+["Pré-flop","Sem trinca, sem festa","Par pequeno faz trinca em 1 a cada <b>8</b> flops. Só pague com ele se os dois têm pelo menos <b>15 vezes</b> o valor que vai pagar."],
+["Pré-flop","AA é raro","Vem 1 vez a cada <b>221</b> mãos. Não dá pra esperar por ele."],
+["Depois do flop","Errar é o normal","Sem par na mão, você erra o flop <b>2 em cada 3</b> vezes. Ele também."],
+["Depois do flop","Três na mão, sem blefe","Com 3 ou mais pessoas no pote, aposte só com mão boa ou draw forte."],
+["Depois do flop","Quieto gritou, acredite","Jogador que quase nunca aposta fez uma aposta grande? <b>Ele tem.</b>"],
+["Depois do flop","Dois pares da mesa não são seus","Se o par está na mesa, todo mundo tem. Conte só o que é seu."],
+["Depois do flop","Quarta carta igual é alerta","Quatro do mesmo naipe ou quatro seguidas na mesa: seu par ou trinca perdeu muito valor."],
+["Rival","Pagador não se blefa","Contra quem paga tudo: mão boa, aposta alta. Mão ruim, passe a vez."],
+["Rival","Roube do medroso","Quem desiste muito dos blinds paga o seu torneio. Aumente mais contra ele."],
+["Rival","Deixe o maluco falar","Contra quem aposta toda hora, com mão boa, só pague e deixe ele continuar."],
+["Cabeça","Pergunte: eu faria de novo?","Se sim, a jogada foi boa, ganhando ou perdendo."],
+["Cabeça","Regra dos dois minutos","Perdeu um pote grande? Dois minutos de pausa antes de jogar outra mão importante."]
+];
+const MCAT={z1:"Base",z2:"Base",z3:"Base",z4:"Pré-flop",z5:"Base",w1l1:"Contas",w1l2:"Contas",w1l3:"Contas",w1l4:"Contas",w1l5:"Contas",w2l1:"Base",w2l2:"Pré-flop",w2l3:"Pré-flop",w2l4:"Pré-flop",w3l1:"Poucas fichas",w3l2:"Poucas fichas",w3l3:"Poucas fichas",w3l4:"Poucas fichas",w4l1:"Poucas fichas",w4l2:"Poucas fichas",w4l3:"Poucas fichas",w4l4:"Poucas fichas",w4l5:"Poucas fichas",w5l1:"Perto do prêmio",w5l2:"Perto do prêmio",w5l3:"Perto do prêmio",w5l4:"Perto do prêmio",w6l1:"Bounty",w6l2:"Bounty",w6l3:"Bounty",w7l1:"Depois do flop",w7l2:"Depois do flop",w7l3:"Depois do flop",w7l4:"Depois do flop",w8l1:"Cabeça",w8l2:"Cabeça"};
+const macBox=(m,full)=>`<div class="macete"><span class="mt">Macete</span><h3>${m[0]}</h3><p>${m[1]}</p>${full&&m[2]?`<p class="ms"><b>Por que funciona:</b> ${m[2]}</p>`:""}${full&&m[3]?`<p class="ms"><b>Atenção:</b> ${m[3]}</p>`:""}</div>`;
+function histHTML(h){
+  return `<p>Leia a situação, responda na sua cabeça e só então toque em “Ver resposta”.</p><p style="margin-bottom:0"><b>Sua mão</b></p>${cx(h[0])}`+h[1].map(([mesa,sit,q,a],i)=>`<div class="passo" ${i?"hidden":""}><p class="pn">Parte ${i+1} de ${h[1].length}</p>${mesa?`<p style="margin:0">Mesa</p>${cx(mesa)}`:""}<p>${sit}</p><p class="pq">${q}</p><button type="button" class="btn go" data-rev>Ver resposta</button><div class="pa" hidden><p>${a}</p></div></div>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rev]");if(!b)return;const a=b.nextElementSibling,p=b.closest(".passo"),n=p.nextElementSibling;a.hidden=false;b.remove();if(n&&n.classList.contains("passo"))n.hidden=false;a.tabIndex=-1;a.focus({preventScroll:true})});
+for(const id in MAC){const M=MAC[id],c=LESS[id].chapters;
+  c.unshift({t:"O macete",h:()=>`${macBox(M.m,true)}<p>Este é o resumo da fase. Nos próximos capítulos você vai entender de onde ele vem, com calma e com exemplos.</p>`});
+  c.push({t:"Uma mão contada",h:()=>histHTML(M.h)},{t:"Dúvidas comuns",h:()=>M.f.map(([q,a])=>`<details class="chk" open><summary>${q}</summary><p>${a}</p></details>`).join("")+macBox(M.m)});
+}
+function drawMac(){
+  const all=[...Object.keys(MAC).map(id=>[MCAT[id],...MAC[id].m,id]),...EXTRA.map(x=>[x[0],x[1],x[2],"","",""])],cats=["Todos",...new Set(all.map(x=>x[0]))];let cur="Todos";
+  const el=$("macs"),pint=()=>{$("mac-l").innerHTML=all.filter(x=>cur==="Todos"||x[0]===cur).map(x=>`<div class="mcard"><span class="mcat">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p>${x[3]?`<details><summary>Por que funciona</summary><p>${x[3]}</p><p><b>Atenção:</b> ${x[4]}</p></details>`:""}${x[5]?`<button type="button" class="lk" data-les="${x[5]}">Abrir a lição</button>`:""}</div>`).join("");
+    linkTerms($("mac-l"));el.querySelectorAll("[data-les]").forEach(b=>b.onclick=()=>{document.querySelector('#tabs button[data-tab="guia"]').click();drawCurso(b.dataset.les);window.scrollTo({top:0})});el.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cur))};
+  el.innerHTML=`<h2 style="font-size:24px">Macetes</h2><p style="color:var(--muted);margin:4px 0 12px;max-width:62ch">Regras curtas pra usar na mesa. Elas acertam na maioria das vezes, não em todas.</p><div class="seg" style="margin-bottom:14px">${cats.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join("")}</div><div id="mac-l"></div>`;
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cur=b.dataset.c;pint()});pint();
+}
+
+</script>
+<script>
 /* ---------- motor v3: curso em níveis ---------- */
 function gConcept(cat,run){
   const BANK=isS()?BANKS:window.BANK_FULL;const key="pool_"+(Array.isArray(cat)?cat.join("+"):cat);
@@ -1900,12 +2304,19 @@ const LV=(id,name,gen,o={})=>({id,name,gen,n:10,hearts:3,...o});
 const ALLPOS9=[0,1,2,3,4,5,6,7];
 
 const WORLDS=[
- {id:"w1",name:"Mundo 1: Matemática do poker",desc:"Combos, equity, pot odds, EV, outs e fold equity. A base de qualquer decisão.",color:"#1f7a52",levels:[
-  LV("w1l1","Combos e blockers",gCombo),
-  LV("w1l2","Equity: quem está na frente",gEq),
-  LV("w1l3","Pot odds e EV",mixG([gPot,gEV])),
-  LV("w1l4","Outs e implied odds",gOuts),
-  LV("w1l5","Fold equity e MDF",mixG([gFE,gMDF])),
+ {id:"w0",name:"Mundo 0: Comece aqui",desc:"A base que muita gente pula: quem ganha, a ordem da mesa, contar em bb e que mãos jogar.",color:"#c9962b",levels:[
+  LV("z1","Quem ganha de quem",null),
+  LV("z2","As cadeiras da mesa",null),
+  LV("z3","Contar em bb e o semáforo",null),
+  LV("z4","Que mãos jogar",null),
+  LV("z5","4 perguntas em toda mão",null),
+  LV("zb","Chefe: a Base",null,{boss:true})]},
+ {id:"w1",name:"Mundo 1: Matemática do poker",desc:"Quem está na frente, quando pagar, quando blefar. Contas curtas, com macete.",color:"#1f7a52",levels:[
+  LV("w1l2","Quem está na frente? (equity)",gEq),
+  LV("w1l3","Vale a pena pagar? (pot odds)",mixG([gPot,gEV])),
+  LV("w1l4","Cartas que te salvam (outs)",gOuts),
+  LV("w1l5","Quando blefar",mixG([gFE,gMDF])),
+  LV("w1l1","Que mão ele tem? (combos)",gCombo),
   LV("w1b","Chefe: a Calculadora Humana",mixG([gCombo,gEq,gPot,gEV,gOuts,gFE,gMDF]),{boss:true})]},
  {id:"w2",name:"Mundo 2: Torneio e pré-flop",desc:"Fases do torneio, M, abertura por posição, defesa do BB, 3-bet e reshove.",color:"#3d7f8f",levels:[
   LV("w2l1","Como um torneio funciona",mixG([gM,C("estrutura")])),
@@ -1913,35 +2324,35 @@ const WORLDS=[
   LV("w2l3","Defesa do big blind",mixG([gBBdef,C("bbdef")])),
   LV("w2l4","3-bet, 4-bet e reshove",mixG([gReshove,C("b3")])),
   LV("w2b","Chefe: o Ladrão de Blinds",mixG([gM,gBBdef,gReshove,C(["estrutura","rfi","bbdef","b3"])]),{boss:true})]},
- {id:"w3",name:"Mundo 3: Push/fold heads-up",desc:"Equilíbrio de Nash de 3 a 25 bb, calculado para o app.",color:"#2a6fb0",levels:[
-  LV("w3l1","SB: shove com 3 a 8 bb",spotGen([hu("push",3,8)])),
-  LV("w3l2","BB: call com 3 a 8 bb",spotGen([hu("call",3,8)])),
-  LV("w3l3","9 a 15 bb: shove e call",spotGen([hu("push",9,15),hu("call",9,15)])),
-  LV("w3l4","16 a 25 bb: o teto do shove",spotGen([hu("push",16,25),hu("call",16,25)])),
+ {id:"w3",name:"Mundo 3: Poucas fichas, dois jogadores",desc:"Só você e mais um, com poucas fichas: all-in ou desistir.",color:"#2a6fb0",levels:[
+  LV("w3l1","Small blind: all-in com 3 a 8 bb",spotGen([hu("push",3,8)])),
+  LV("w3l2","Big blind: pagar com 3 a 8 bb",spotGen([hu("call",3,8)])),
+  LV("w3l3","9 a 15 bb: empurrar e pagar",spotGen([hu("push",9,15),hu("call",9,15)])),
+  LV("w3l4","16 a 25 bb: até onde vai",spotGen([hu("push",16,25),hu("call",16,25)])),
   LV("w3b","Chefe: o Shover",spotGen([hu("push",3,25),hu("call",3,25)]),{boss:true})]},
- {id:"w4",name:"Mundo 4: Mesa cheia",desc:"Shove e call em 9-max e 6-max com ante. Quanto mais gente atrás, mais apertado.",color:"#7a4fb5",levels:[
-  LV("w4l1","BTN e CO",spotGen([nineP(6,5,14),nineP(5,5,14)])),
+ {id:"w4",name:"Mundo 4: Poucas fichas, mesa cheia",desc:"Quando ir all-in e quando pagar em mesa de 9 e de 6.",color:"#7a4fb5",levels:[
+  LV("w4l1","Botão e CO",spotGen([nineP(6,5,14),nineP(5,5,14)])),
   LV("w4l2","Posições iniciais",spotGen([nineP([0,1,2,3],6,14)])),
   LV("w4l3","SB contra BB",spotGen([nineP(7,4,14)])),
-  LV("w4l4","BB contra shove",spotGen([nineC(8,ALLPOS9,6,14)])),
+  LV("w4l4","Big blind contra all-in",spotGen([nineC(8,ALLPOS9,6,14)])),
   LV("w4l5","6-max",spotGen([sixP([0,1,2,3],5,14),sixC(5,[0,1,2,3],5,14)])),
   LV("w4b","Chefe: a Mesa de 9",spotGen([nineP(ALLPOS9,4,15),nineC(8,ALLPOS9,4,15),sixP([0,1,2,3],4,15),sixC(5,[0,1,2,3],4,15)]),{boss:true})]},
- {id:"w5",name:"Mundo 5: ICM",desc:"Fichas não são dinheiro: bolha, risk premium, mesa final e satélite, com ICM exato.",color:"#c9722b",levels:[
+ {id:"w5",name:"Mundo 5: Perto do prêmio (ICM)",desc:"Fichas não são dinheiro: bolha, mesa final e satélite.",color:"#c9722b",levels:[
   LV("w5l1","O que é ICM",gIcmVal),
-  LV("w5l2","Bolha e risk premium",()=>gIcm("bubble")),
+  LV("w5l2","A bolha",()=>gIcm("bubble")),
   LV("w5l3","Mesa final",mixG([()=>gIcm("ft"),C("ft")])),
   LV("w5l4","Satélite",()=>gIcm("sat")),
   LV("w5b","Chefe: a Bolha",mixG([()=>gIcm("bubble"),()=>gIcm("ft"),()=>gIcm("sat"),gIcmVal]),{boss:true})]},
- {id:"w6",name:"Mundo 6: PKO e bounties",desc:"O formato mais jogado online: bounty power, pot odds com bounty e ajustes.",color:"#a0457a",levels:[
+ {id:"w6",name:"Mundo 6: PKO e bounties",desc:"Torneio que paga por eliminar gente: quanto vale e quando arriscar.",color:"#a0457a",levels:[
   LV("w6l1","Como funciona o PKO",mixG([gBountyPower,C("pko")])),
   LV("w6l2","Pagando com bounty",gBountyCall),
   LV("w6l3","Ajustes de estratégia no PKO",mixG([C("pko"),gBountyCall])),
   LV("w6b","Chefe: o Caçador de Bounties",mixG([gBountyPower,gBountyCall,C("pko")]),{boss:true})]},
- {id:"w7",name:"Mundo 7: Pós-flop",desc:"SPR, vantagem de range, c-bet, defesa contra apostas e river.",color:"#b3261e",levels:[
-  LV("w7l1","SPR e compromisso",mixG([gSPR,C("post")])),
-  LV("w7l2","Vantagem de range e c-bet",C("cbet")),
-  LV("w7l3","Defender contra apostas",mixG([gMDF,gPot,gOuts,gFE])),
-  LV("w7l4","Turn e river: valor e blefe",C("river")),
+ {id:"w7",name:"Mundo 7: Pós-flop",desc:"O que fazer quando as cartas abrem: apostar, pagar ou sair.",color:"#b3261e",levels:[
+  LV("w7l1","Até onde ir com um par",mixG([gSPR,C("post")])),
+  LV("w7l2","Apostar no flop",C("cbet")),
+  LV("w7l3","Ele apostou. E agora?",mixG([gMDF,gPot,gOuts,gFE])),
+  LV("w7l4","A última carta (river)",C("river")),
   LV("w7b","Chefe: o Estrategista",mixG([gSPR,gMDF,C(["post","cbet","river"])]),{boss:true})]},
  {id:"w8",name:"Mundo 8: Mente e carreira",desc:"Variância, bankroll, tilt e a rotina de estudo dos profissionais.",color:"#5b6b2a",levels:[
   LV("w8l1","Variância, bankroll e tilt",C("mind")),
@@ -1950,9 +2361,25 @@ const WORLDS=[
  {id:"w9",name:"Final: o Torneio",desc:"Tudo junto, sem dicas.",color:"#c9962b",levels:[
   LV("fin","O Torneio Final",mixG([spotGen([hu("push",3,20),hu("call",3,20)]),spotGen([nineP(ALLPOS9,4,15),nineC(8,ALLPOS9,4,15)]),()=>gIcm("bubble"),()=>gIcm("ft"),gBountyCall,gReshove,gBBdef,C("all"),gPot,gEq]),{boss:true})]}
 ];
+/* modo simples: cada fase mistura tipos de pergunta diferentes (v5) */
+const hP=(a,b)=>[hu("push",a,b)],hC=(a,b)=>[hu("call",a,b)],T0=["all-in","fold","call","check","raise","blind","ante","stack","flop","turn","river","kicker","suited","offsuit","pote","showdown"],T1=["range","equity","outs","draw","pot odds","blefe","semi-blefe","fold equity","combos","blocker","valor","c-bet"],T2=["leak","tilt","variância","bankroll","buy-in","GTO","ROI","bolha","satélite","bounty"];
+const sp3=(a,...r)=>mixG([spotGen(a),gPickS(a),spotGen(a),...r]);
+const P9=[nineP(6,5,14),nineP(5,5,14)],E9=[nineP([0,1,2,3],6,14)],S9=[nineP(7,4,14)],C9=[nineC(8,ALLPOS9,6,14)],M6=[sixP([0,1,2,3],5,14),sixC(5,[0,1,2,3],5,14)];
+const ic=k=>()=>gIcm(k);
+const SGEN={z1:mixG([gQuem,gNome,gQuem,gTermo(T0)]),z2:mixG([gPosQ,gStart,gPosQ,gTermo(T0)]),z3:mixG([gBBc,gSem,gCobre]),z4:mixG([gStart,gStart,gEqMaior,gStart]),z5:mixG([gStart,gSem,gBBc,gAzar,gTermo(T0)]),zb:mixG([gQuem,gPosQ,gBBc,gSem,gStart,gNome,gTermo(T0)]),
+w1l1:mixG([gCombo,gCombo,gEqMaior,gTermo(T1)]),w1l2:mixG([gEq,gEqMaior,gAzar]),w1l3:mixG([gPotD,gPot,gPotD,gEV]),w1l4:mixG([gOutsC,gOutsC,gPotD]),w1l5:mixG([gFED,gFED,gFE,gTermo(T1),gOutsC]),w1b:mixG([gCombo,gEq,gPotD,gOutsC,gFED,gAzar,gEqMaior,gPot]),
+w2l1:mixG([gBBc,gSem,C("estrutura")]),w2l2:mixG([gStart,gStart,C("rfi")]),w2l3:mixG([gBBD,gRes,C("bbdef"),gBBdef]),w2l4:mixG([gRes,gRes,C("b3"),gStart]),w2b:mixG([gSem,gStart,gRes,gBBD,C(["estrutura","rfi","bbdef","b3"])]),
+w3l1:sp3(hP(3,8),gEqMaior),w3l2:sp3(hC(3,8),gPreco),w3l3:mixG([spotGen(hP(9,15)),gPickS(hC(9,15)),spotGen(hC(9,15)),gPickS(hP(9,15)),gPreco]),w3l4:mixG([spotGen(hP(16,25)),gPickS(hC(16,25)),spotGen(hC(16,25)),gPickS(hP(16,25))]),w3b:mixG([spotGen(hP(3,25)),spotGen(hC(3,25)),gPickS([...hP(3,25),...hC(3,25)]),gPreco]),
+w4l1:sp3(P9,gPosQ),w4l2:sp3(E9,gPosQ),w4l3:sp3(S9,gSem),w4l4:sp3(C9,gPreco),w4l5:sp3(M6),w4b:mixG([spotGen([...P9,...E9,...S9]),gPickS([...C9,...M6]),spotGen([...C9,...M6]),gPickS([...P9,...E9,...S9])]),
+w5l1:mixG([gIcmVal,gIcmVal,C("ft"),gCobre]),w5l2:mixG([ic("bubble"),ic("bubble"),C("ft")]),w5l3:mixG([ic("ft"),ic("ft"),C("ft")]),w5l4:mixG([ic("sat"),ic("sat"),ic("bubble")]),w5b:mixG([ic("bubble"),ic("ft"),ic("sat"),gIcmVal]),
+w6l1:mixG([gBountyPower,gCobre,C("pko"),gBountyPower]),w6l2:mixG([gBountyD,gCobre,gBountyD,gBountyCall]),w6l3:mixG([C("pko"),gBountyD,gCobre]),w6b:mixG([gBountyPower,gBountyD,C("pko"),gCobre]),
+w7l1:mixG([gSPR,C("post"),gSPR,gCobre]),w7l2:mixG([gFlopDe,C("cbet"),gFlopDe]),w7l3:mixG([gPotD,gOutsC,gPotD,gRiv]),w7l4:mixG([gRiv,C("river"),gRiv]),w7b:mixG([gSPR,gFlopDe,gRiv,gPotD,C(["post","cbet","river"]),gOutsC]),
+w8l1:mixG([gBanca,gAzar,C("mind")]),w8l2:mixG([C("estudo"),C("estudo"),gTermo(T2)]),w8b:mixG([gBanca,C(["mind","estudo"]),gAzar,gTermo(T2)]),
+fin:mixG([spotGen([...hP(3,20),...hC(3,20)]),gStart,spotGen([...P9,...C9]),ic("bubble"),gRiv,gBountyD,gRes,gFlopDe,gPotD,gOutsC])};
+WORLDS.forEach(w=>w.levels.forEach(l=>{const f=l.gen;l.gen=run=>(isS()||!f)?SGEN[l.id](run):f(run)}));
 const ALL=WORLDS.flatMap(w=>w.levels.map(l=>({...l,world:w.id,color:w.color,les:LES[l.id]})));
 const levelDone=id=>(G.levels[id]||{}).stars>0;
-const unlocked=idx=>G.unlock||idx===0||levelDone(ALL[idx-1].id);
+const unlocked=idx=>G.unlock||idx===0||(ALL[idx-1].world!==ALL[idx].world&&ALL[idx].id!=="fin")||levelDone(ALL[idx].id)||levelDone(ALL[idx-1].id);
 const totalStars=()=>ALL.reduce((a,l)=>a+((G.levels[l.id]||{}).stars||0),0);
 const H=h=>typeof h==="function"?h():h;
 
@@ -2026,8 +2453,9 @@ function drawHUD(){
 const starsHTML=n=>`<span class="ns">${[1,2,3].map(i=>i<=n?"★":'<span class="off">★</span>').join("")}</span>`;
 function drawMap(){
   const daily=dailyInfo();
-  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Como funciona</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch">Cada fase começa com uma lição completa, dividida em capítulos. Leia com calma e só então faça as 10 perguntas. Travou? Use a Dica ou “Rever lição”. Não entendeu uma palavra? Toque nela.</p></div></div>
+  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Como funciona</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch">Cada fase começa com um macete e uma lição com exemplos. A primeira fase de cada mundo já vem aberta. Leia com calma e só então faça as 10 perguntas. Travou? Use a Dica ou “Rever lição”. Não entendeu uma palavra? Toque nela.</p></div></div>
   <div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Desafio do dia</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px">10 spots iguais para todo mundo hoje. ${daily.done?`Feito: ${daily.stars} estrela(s). Dá para repetir sem bônus.`:"Bônus de 100 XP na primeira vez."}</p></div><button class="btn go" id="b-daily">Jogar</button></div>`;
+  const mk=Object.keys(MAC),md=mk[Math.floor(Date.now()/864e5)%mk.length];h+=macBox(["Macete do dia: "+MAC[md].m[0],MAC[md].m[1]]);
   let idx=0;
   for(const w of WORLDS){
     const st=w.levels.reduce((a,l)=>a+((G.levels[l.id]||{}).stars||0),0);
@@ -2087,9 +2515,24 @@ function wireLeave(){
   const b=$("b-leave");if(b)b.onclick=()=>{if(run&&run.free&&run.i>0)showEnd();else leave()};
   const r=$("b-rev");if(r)r.onclick=()=>openOverlay(run.lv);
 }
+/* não repete dentro da rodada e evita as últimas 800 já vistas */
+const cS=c=>c[0]+c[1][0];
+function sigQ(q){
+  const s=q.kind==="spot"?JSON.stringify([q.sp,q.k]):q.kind==="icm"?JSON.stringify([q.key,q.H,q.V,q.k]):[q.prompt,(q.groups||[]).map(g=>g[1].map(c=>g[1].length>2?cS(c):c[0]).sort().join("")).join("/"),(q.cards||[]).map(c=>c.map(x=>x[0]).join("")).join("/"),q.opts.map(o=>o.t).sort().join("|")].join("#");
+  let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h}
+function novaQ(){
+  run.sig=run.sig||new Set();G.rec=G.rec||[];let best=null,bi=1e9;const base=run.i;
+  for(let t=0;t<90;t++){
+    if(t>=60)run.i=t;const q=run.lv.gen(run);run.i=base;const s=sigQ(q);if(run.sig.has(s))continue;
+    const ix=run.seeded?-1:G.rec.lastIndexOf(s);if(ix<0){best=q;break}if(ix<bi){best=q;bi=ix}
+  }
+  best=best||run.lv.gen(run);const s=sigQ(best);run.sig.add(s);
+  if(!run.seeded){G.rec.push(s);if(G.rec.length>800)G.rec=G.rec.slice(-800);saveG()}
+  return best;
+}
 function nextQ(){
   if(run.i>=run.lv.n&&!run.free)return showEnd();
-  run.q=run.lv.gen(run);run.answered=false;
+  run.q=novaQ();run.answered=false;
   const q=run.q;
   const body=q.kind==="spot"?renderSpot(q):q.kind==="icm"?renderIcm(q):renderMc(q);
   const hint=q.hint||(q.kind==="spot"?spotHint(q):q.kind==="icm"?icmHint(q):"");
@@ -2108,7 +2551,7 @@ function renderSpot(q){
     <div class="acts"><button class="a1" id="q-a">${act}</button><button class="a2" id="q-f">${isS()?"Desistir":"Fold"}</button></div></div>`;
 }
 function renderMc(q){
-  return `<div class="card"><p class="qp" style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><span class="num" style="color:var(--muted);margin-right:8px">${i+1}</span>${o.t}</button>`).join("")}</div></div>`;
+  return `<div class="card"><p class="qp" style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.groups?`<div class="grupos">${q.groups.map(([l,c])=>`<div><span>${l}</span><div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div></div>`).join("")}</div>`:""}${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><span class="num" style="color:var(--muted);margin-right:8px">${i+1}</span>${o.t}</button>`).join("")}</div></div>`;
 }
 function renderIcm(q){
   const nm=["Você (BB)","Vilão (SB)",...q.others.map((_,i)=>"Jogador "+"CDEF"[i])],st=[q.H,q.V,...q.others],mx=Math.max(...st);
@@ -2133,7 +2576,7 @@ function after(ok,html,loss,hand,gridFn){
   else{run.streak=0;run.errs++;if(!run.free)run.hearts--}
   record(ok,loss,hand);saveG();
   const dead=!run.free&&run.hearts<=0,last=!run.free&&run.i>=run.lv.n;
-  $("fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Certo":"Errou"}${ok&&run.streak>=3?` · sequência de ${run.streak}`:""}</h3>${html}<div id="fgrid" style="max-width:420px;margin:10px 0"></div><button class="btn${ok?" go":""}" id="b-next">${dead||last?"Ver resultado":"Continuar"}</button></div>`;
+  $("fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Certo":"Errou"}${ok&&run.streak>=3?` · sequência de ${run.streak}`:""}</h3>${html}${!ok&&isS()&&MAC[run.lv.id]?macBox(MAC[run.lv.id].m):""}<div id="fgrid" style="max-width:420px;margin:10px 0"></div><button class="btn${ok?" go":""}" id="b-next">${dead||last?"Ver resultado":"Continuar"}</button></div>`;
   if(gridFn){const g=$("fgrid");g.insertAdjacentHTML("beforebegin",isS()?`<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Verde: joga. Cinza: desiste. Contorno amarelo: sua mão.</p>`:"");gridFn(g)}linkTerms($("fbx").querySelector(".fb"));
   const nb=$("b-next");nb.focus({preventScroll:true});nb.onclick=()=>{if(dead||last)showEnd();else nextQ()};
   $("fbx").scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -2196,7 +2639,7 @@ function showEnd(){
       <button class="btn alt" id="e-again">Praticar de novo</button>${lv.les?`<button class="btn alt" id="e-less">Reler a lição</button>`:""}<button class="btn alt" id="e-map">Mapa</button></div></div>`;
   if(run.seeded){rnd=Math.random;run.seeded=false}
   $("e-map").onclick=leave;
-  $("e-again").onclick=()=>{run={...run,i:0,hearts:heartsOf(lv),errs:0,ok:0,xp:0,streak:0,order:null};Object.keys(run).filter(k=>k.startsWith("pool_")).forEach(k=>delete run[k]);if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}nextQ()};
+  $("e-again").onclick=()=>{run={...run,i:0,hearts:heartsOf(lv),errs:0,ok:0,xp:0,streak:0,order:null,sig:null};Object.keys(run).filter(k=>k.startsWith("pool_")).forEach(k=>delete run[k]);if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}nextQ()};
   if($("e-less"))$("e-less").onclick=()=>startLevel(lv);
   if($("e-next"))$("e-next").onclick=()=>startLevel(nextL);
   newBadges.forEach((b,i)=>setTimeout(()=>toast("Conquista: "+b),i*3300));
@@ -2220,7 +2663,7 @@ function checkBadges(){const out=[];for(const b of BADGES){if(!G.badges[b.id]&&b
 
 /* ---------- curso (leitura livre) ---------- */
 function drawCurso(id){
-  const el=$("curso");
+  const el=$("curso");$("guide").style.display=id||isS()?"none":"";
   if(id){
     const lv=ALL.find(l=>l.id===id),idx=ALL.indexOf(lv);
     el.innerHTML=`<p><button class="btn alt" id="c-back">Voltar ao índice</button></p><div id="c-les"></div>`;
@@ -2332,6 +2775,7 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.tab));
   if(b.dataset.tab==="lab")drawLab();
   if(b.dataset.tab==="perfil")drawPerfil();
+  if(b.dataset.tab==="macs")drawMac();
   if(b.dataset.tab==="guia")drawCurso();
   if(b.dataset.tab==="jornada"&&!run)drawMap();
 });

@@ -1,6 +1,6 @@
-# Mesa Final Quest (v4)
+# Mesa Final Quest (v5)
 
-Curso de poker de torneio em formato de jogo: 40 fases, cada uma com lição e 10 perguntas.
+Curso de poker de torneio em formato de jogo: 46 fases, cada uma com lição e 10 perguntas.
 
 ## Instalar no celular pelo GitHub Pages
 1. Crie um repositório novo (ex.: `mesa-final-quest`).
@@ -19,7 +19,8 @@ quem já instalou baixa a versão nova ao abrir com internet e a vê na abertura
 ## Pastas
 - `app/`: versão instalável. `artifact.html`: página única, usada no link do Claude (sem instalação).
 - `src/les_s*.js`: lições simples. `src/les1-4.js`: lições detalhadas. `src/glos.js`: dicionário e explicações simples.
-- `src/bank_s.js` / `banks2.js`: perguntas simples / detalhadas. `src/gens3.js`: perguntas com conta. `src/eng4.js`: motor.
+- `src/les_z.js`: Mundo 0. `src/mac.js`: macetes, mãos contadas e dúvidas. `src/gens5.js`: situações sorteadas com cartas.
+- `src/bank_s.js` / `banks2.js`: perguntas simples / detalhadas. `src/gens3.js`: perguntas com conta. `src/eng5.js`: motor.
 - `src/eq.c`, `src/solve2.py`, `data/`: equity e ranges calculados.
 
 ## Limites do modelo

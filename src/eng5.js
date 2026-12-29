@@ -18,12 +18,19 @@ const LV=(id,name,gen,o={})=>({id,name,gen,n:10,hearts:3,...o});
 const ALLPOS9=[0,1,2,3,4,5,6,7];
 
 const WORLDS=[
- {id:"w1",name:"Mundo 1: Matemática do poker",desc:"Combos, equity, pot odds, EV, outs e fold equity. A base de qualquer decisão.",color:"#1f7a52",levels:[
-  LV("w1l1","Combos e blockers",gCombo),
-  LV("w1l2","Equity: quem está na frente",gEq),
-  LV("w1l3","Pot odds e EV",mixG([gPot,gEV])),
-  LV("w1l4","Outs e implied odds",gOuts),
-  LV("w1l5","Fold equity e MDF",mixG([gFE,gMDF])),
+ {id:"w0",name:"Mundo 0: Comece aqui",desc:"A base que muita gente pula: quem ganha, a ordem da mesa, contar em bb e que mãos jogar.",color:"#c9962b",levels:[
+  LV("z1","Quem ganha de quem",null),
+  LV("z2","As cadeiras da mesa",null),
+  LV("z3","Contar em bb e o semáforo",null),
+  LV("z4","Que mãos jogar",null),
+  LV("z5","4 perguntas em toda mão",null),
+  LV("zb","Chefe: a Base",null,{boss:true})]},
+ {id:"w1",name:"Mundo 1: Matemática do poker",desc:"Quem está na frente, quando pagar, quando blefar. Contas curtas, com macete.",color:"#1f7a52",levels:[
+  LV("w1l2","Quem está na frente? (equity)",gEq),
+  LV("w1l3","Vale a pena pagar? (pot odds)",mixG([gPot,gEV])),
+  LV("w1l4","Cartas que te salvam (outs)",gOuts),
+  LV("w1l5","Quando blefar",mixG([gFE,gMDF])),
+  LV("w1l1","Que mão ele tem? (combos)",gCombo),
   LV("w1b","Chefe: a Calculadora Humana",mixG([gCombo,gEq,gPot,gEV,gOuts,gFE,gMDF]),{boss:true})]},
  {id:"w2",name:"Mundo 2: Torneio e pré-flop",desc:"Fases do torneio, M, abertura por posição, defesa do BB, 3-bet e reshove.",color:"#3d7f8f",levels:[
   LV("w2l1","Como um torneio funciona",mixG([gM,C("estrutura")])),
@@ -31,35 +38,35 @@ const WORLDS=[
   LV("w2l3","Defesa do big blind",mixG([gBBdef,C("bbdef")])),
   LV("w2l4","3-bet, 4-bet e reshove",mixG([gReshove,C("b3")])),
   LV("w2b","Chefe: o Ladrão de Blinds",mixG([gM,gBBdef,gReshove,C(["estrutura","rfi","bbdef","b3"])]),{boss:true})]},
- {id:"w3",name:"Mundo 3: Push/fold heads-up",desc:"Equilíbrio de Nash de 3 a 25 bb, calculado para o app.",color:"#2a6fb0",levels:[
-  LV("w3l1","SB: shove com 3 a 8 bb",spotGen([hu("push",3,8)])),
-  LV("w3l2","BB: call com 3 a 8 bb",spotGen([hu("call",3,8)])),
-  LV("w3l3","9 a 15 bb: shove e call",spotGen([hu("push",9,15),hu("call",9,15)])),
-  LV("w3l4","16 a 25 bb: o teto do shove",spotGen([hu("push",16,25),hu("call",16,25)])),
+ {id:"w3",name:"Mundo 3: Poucas fichas, dois jogadores",desc:"Só você e mais um, com poucas fichas: all-in ou desistir.",color:"#2a6fb0",levels:[
+  LV("w3l1","Small blind: all-in com 3 a 8 bb",spotGen([hu("push",3,8)])),
+  LV("w3l2","Big blind: pagar com 3 a 8 bb",spotGen([hu("call",3,8)])),
+  LV("w3l3","9 a 15 bb: empurrar e pagar",spotGen([hu("push",9,15),hu("call",9,15)])),
+  LV("w3l4","16 a 25 bb: até onde vai",spotGen([hu("push",16,25),hu("call",16,25)])),
   LV("w3b","Chefe: o Shover",spotGen([hu("push",3,25),hu("call",3,25)]),{boss:true})]},
- {id:"w4",name:"Mundo 4: Mesa cheia",desc:"Shove e call em 9-max e 6-max com ante. Quanto mais gente atrás, mais apertado.",color:"#7a4fb5",levels:[
-  LV("w4l1","BTN e CO",spotGen([nineP(6,5,14),nineP(5,5,14)])),
+ {id:"w4",name:"Mundo 4: Poucas fichas, mesa cheia",desc:"Quando ir all-in e quando pagar em mesa de 9 e de 6.",color:"#7a4fb5",levels:[
+  LV("w4l1","Botão e CO",spotGen([nineP(6,5,14),nineP(5,5,14)])),
   LV("w4l2","Posições iniciais",spotGen([nineP([0,1,2,3],6,14)])),
   LV("w4l3","SB contra BB",spotGen([nineP(7,4,14)])),
-  LV("w4l4","BB contra shove",spotGen([nineC(8,ALLPOS9,6,14)])),
+  LV("w4l4","Big blind contra all-in",spotGen([nineC(8,ALLPOS9,6,14)])),
   LV("w4l5","6-max",spotGen([sixP([0,1,2,3],5,14),sixC(5,[0,1,2,3],5,14)])),
   LV("w4b","Chefe: a Mesa de 9",spotGen([nineP(ALLPOS9,4,15),nineC(8,ALLPOS9,4,15),sixP([0,1,2,3],4,15),sixC(5,[0,1,2,3],4,15)]),{boss:true})]},
- {id:"w5",name:"Mundo 5: ICM",desc:"Fichas não são dinheiro: bolha, risk premium, mesa final e satélite, com ICM exato.",color:"#c9722b",levels:[
+ {id:"w5",name:"Mundo 5: Perto do prêmio (ICM)",desc:"Fichas não são dinheiro: bolha, mesa final e satélite.",color:"#c9722b",levels:[
   LV("w5l1","O que é ICM",gIcmVal),
-  LV("w5l2","Bolha e risk premium",()=>gIcm("bubble")),
+  LV("w5l2","A bolha",()=>gIcm("bubble")),
   LV("w5l3","Mesa final",mixG([()=>gIcm("ft"),C("ft")])),
   LV("w5l4","Satélite",()=>gIcm("sat")),
   LV("w5b","Chefe: a Bolha",mixG([()=>gIcm("bubble"),()=>gIcm("ft"),()=>gIcm("sat"),gIcmVal]),{boss:true})]},
- {id:"w6",name:"Mundo 6: PKO e bounties",desc:"O formato mais jogado online: bounty power, pot odds com bounty e ajustes.",color:"#a0457a",levels:[
+ {id:"w6",name:"Mundo 6: PKO e bounties",desc:"Torneio que paga por eliminar gente: quanto vale e quando arriscar.",color:"#a0457a",levels:[
   LV("w6l1","Como funciona o PKO",mixG([gBountyPower,C("pko")])),
   LV("w6l2","Pagando com bounty",gBountyCall),
   LV("w6l3","Ajustes de estratégia no PKO",mixG([C("pko"),gBountyCall])),
   LV("w6b","Chefe: o Caçador de Bounties",mixG([gBountyPower,gBountyCall,C("pko")]),{boss:true})]},
- {id:"w7",name:"Mundo 7: Pós-flop",desc:"SPR, vantagem de range, c-bet, defesa contra apostas e river.",color:"#b3261e",levels:[
-  LV("w7l1","SPR e compromisso",mixG([gSPR,C("post")])),
-  LV("w7l2","Vantagem de range e c-bet",C("cbet")),
-  LV("w7l3","Defender contra apostas",mixG([gMDF,gPot,gOuts,gFE])),
-  LV("w7l4","Turn e river: valor e blefe",C("river")),
+ {id:"w7",name:"Mundo 7: Pós-flop",desc:"O que fazer quando as cartas abrem: apostar, pagar ou sair.",color:"#b3261e",levels:[
+  LV("w7l1","Até onde ir com um par",mixG([gSPR,C("post")])),
+  LV("w7l2","Apostar no flop",C("cbet")),
+  LV("w7l3","Ele apostou. E agora?",mixG([gMDF,gPot,gOuts,gFE])),
+  LV("w7l4","A última carta (river)",C("river")),
   LV("w7b","Chefe: o Estrategista",mixG([gSPR,gMDF,C(["post","cbet","river"])]),{boss:true})]},
  {id:"w8",name:"Mundo 8: Mente e carreira",desc:"Variância, bankroll, tilt e a rotina de estudo dos profissionais.",color:"#5b6b2a",levels:[
   LV("w8l1","Variância, bankroll e tilt",C("mind")),
@@ -68,9 +75,25 @@ const WORLDS=[
  {id:"w9",name:"Final: o Torneio",desc:"Tudo junto, sem dicas.",color:"#c9962b",levels:[
   LV("fin","O Torneio Final",mixG([spotGen([hu("push",3,20),hu("call",3,20)]),spotGen([nineP(ALLPOS9,4,15),nineC(8,ALLPOS9,4,15)]),()=>gIcm("bubble"),()=>gIcm("ft"),gBountyCall,gReshove,gBBdef,C("all"),gPot,gEq]),{boss:true})]}
 ];
+/* modo simples: cada fase mistura tipos de pergunta diferentes (v5) */
+const hP=(a,b)=>[hu("push",a,b)],hC=(a,b)=>[hu("call",a,b)],T0=["all-in","fold","call","check","raise","blind","ante","stack","flop","turn","river","kicker","suited","offsuit","pote","showdown"],T1=["range","equity","outs","draw","pot odds","blefe","semi-blefe","fold equity","combos","blocker","valor","c-bet"],T2=["leak","tilt","variância","bankroll","buy-in","GTO","ROI","bolha","satélite","bounty"];
+const sp3=(a,...r)=>mixG([spotGen(a),gPickS(a),spotGen(a),...r]);
+const P9=[nineP(6,5,14),nineP(5,5,14)],E9=[nineP([0,1,2,3],6,14)],S9=[nineP(7,4,14)],C9=[nineC(8,ALLPOS9,6,14)],M6=[sixP([0,1,2,3],5,14),sixC(5,[0,1,2,3],5,14)];
+const ic=k=>()=>gIcm(k);
+const SGEN={z1:mixG([gQuem,gNome,gQuem,gTermo(T0)]),z2:mixG([gPosQ,gStart,gPosQ,gTermo(T0)]),z3:mixG([gBBc,gSem,gCobre]),z4:mixG([gStart,gStart,gEqMaior,gStart]),z5:mixG([gStart,gSem,gBBc,gAzar,gTermo(T0)]),zb:mixG([gQuem,gPosQ,gBBc,gSem,gStart,gNome,gTermo(T0)]),
+w1l1:mixG([gCombo,gCombo,gEqMaior,gTermo(T1)]),w1l2:mixG([gEq,gEqMaior,gAzar]),w1l3:mixG([gPotD,gPot,gPotD,gEV]),w1l4:mixG([gOutsC,gOutsC,gPotD]),w1l5:mixG([gFED,gFED,gFE,gTermo(T1),gOutsC]),w1b:mixG([gCombo,gEq,gPotD,gOutsC,gFED,gAzar,gEqMaior,gPot]),
+w2l1:mixG([gBBc,gSem,C("estrutura")]),w2l2:mixG([gStart,gStart,C("rfi")]),w2l3:mixG([gBBD,gRes,C("bbdef"),gBBdef]),w2l4:mixG([gRes,gRes,C("b3"),gStart]),w2b:mixG([gSem,gStart,gRes,gBBD,C(["estrutura","rfi","bbdef","b3"])]),
+w3l1:sp3(hP(3,8),gEqMaior),w3l2:sp3(hC(3,8),gPreco),w3l3:mixG([spotGen(hP(9,15)),gPickS(hC(9,15)),spotGen(hC(9,15)),gPickS(hP(9,15)),gPreco]),w3l4:mixG([spotGen(hP(16,25)),gPickS(hC(16,25)),spotGen(hC(16,25)),gPickS(hP(16,25))]),w3b:mixG([spotGen(hP(3,25)),spotGen(hC(3,25)),gPickS([...hP(3,25),...hC(3,25)]),gPreco]),
+w4l1:sp3(P9,gPosQ),w4l2:sp3(E9,gPosQ),w4l3:sp3(S9,gSem),w4l4:sp3(C9,gPreco),w4l5:sp3(M6),w4b:mixG([spotGen([...P9,...E9,...S9]),gPickS([...C9,...M6]),spotGen([...C9,...M6]),gPickS([...P9,...E9,...S9])]),
+w5l1:mixG([gIcmVal,gIcmVal,C("ft"),gCobre]),w5l2:mixG([ic("bubble"),ic("bubble"),C("ft")]),w5l3:mixG([ic("ft"),ic("ft"),C("ft")]),w5l4:mixG([ic("sat"),ic("sat"),ic("bubble")]),w5b:mixG([ic("bubble"),ic("ft"),ic("sat"),gIcmVal]),
+w6l1:mixG([gBountyPower,gCobre,C("pko"),gBountyPower]),w6l2:mixG([gBountyD,gCobre,gBountyD,gBountyCall]),w6l3:mixG([C("pko"),gBountyD,gCobre]),w6b:mixG([gBountyPower,gBountyD,C("pko"),gCobre]),
+w7l1:mixG([gSPR,C("post"),gSPR,gCobre]),w7l2:mixG([gFlopDe,C("cbet"),gFlopDe]),w7l3:mixG([gPotD,gOutsC,gPotD,gRiv]),w7l4:mixG([gRiv,C("river"),gRiv]),w7b:mixG([gSPR,gFlopDe,gRiv,gPotD,C(["post","cbet","river"]),gOutsC]),
+w8l1:mixG([gBanca,gAzar,C("mind")]),w8l2:mixG([C("estudo"),C("estudo"),gTermo(T2)]),w8b:mixG([gBanca,C(["mind","estudo"]),gAzar,gTermo(T2)]),
+fin:mixG([spotGen([...hP(3,20),...hC(3,20)]),gStart,spotGen([...P9,...C9]),ic("bubble"),gRiv,gBountyD,gRes,gFlopDe,gPotD,gOutsC])};
+WORLDS.forEach(w=>w.levels.forEach(l=>{const f=l.gen;l.gen=run=>(isS()||!f)?SGEN[l.id](run):f(run)}));
 const ALL=WORLDS.flatMap(w=>w.levels.map(l=>({...l,world:w.id,color:w.color,les:LES[l.id]})));
 const levelDone=id=>(G.levels[id]||{}).stars>0;
-const unlocked=idx=>G.unlock||idx===0||levelDone(ALL[idx-1].id);
+const unlocked=idx=>G.unlock||idx===0||(ALL[idx-1].world!==ALL[idx].world&&ALL[idx].id!=="fin")||levelDone(ALL[idx].id)||levelDone(ALL[idx-1].id);
 const totalStars=()=>ALL.reduce((a,l)=>a+((G.levels[l.id]||{}).stars||0),0);
 const H=h=>typeof h==="function"?h():h;
 
@@ -144,8 +167,9 @@ function drawHUD(){
 const starsHTML=n=>`<span class="ns">${[1,2,3].map(i=>i<=n?"★":'<span class="off">★</span>').join("")}</span>`;
 function drawMap(){
   const daily=dailyInfo();
-  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Como funciona</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch">Cada fase começa com uma lição completa, dividida em capítulos. Leia com calma e só então faça as 10 perguntas. Travou? Use a Dica ou “Rever lição”. Não entendeu uma palavra? Toque nela.</p></div></div>
+  let h=`<div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Como funciona</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch">Cada fase começa com um macete e uma lição com exemplos. A primeira fase de cada mundo já vem aberta. Leia com calma e só então faça as 10 perguntas. Travou? Use a Dica ou “Rever lição”. Não entendeu uma palavra? Toque nela.</p></div></div>
   <div class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2 style="font-size:20px">Desafio do dia</h2><p style="margin:2px 0 0;color:var(--muted);font-size:14px">10 spots iguais para todo mundo hoje. ${daily.done?`Feito: ${daily.stars} estrela(s). Dá para repetir sem bônus.`:"Bônus de 100 XP na primeira vez."}</p></div><button class="btn go" id="b-daily">Jogar</button></div>`;
+  const mk=Object.keys(MAC),md=mk[Math.floor(Date.now()/864e5)%mk.length];h+=macBox(["Macete do dia: "+MAC[md].m[0],MAC[md].m[1]]);
   let idx=0;
   for(const w of WORLDS){
     const st=w.levels.reduce((a,l)=>a+((G.levels[l.id]||{}).stars||0),0);
@@ -205,9 +229,24 @@ function wireLeave(){
   const b=$("b-leave");if(b)b.onclick=()=>{if(run&&run.free&&run.i>0)showEnd();else leave()};
   const r=$("b-rev");if(r)r.onclick=()=>openOverlay(run.lv);
 }
+/* não repete dentro da rodada e evita as últimas 800 já vistas */
+const cS=c=>c[0]+c[1][0];
+function sigQ(q){
+  const s=q.kind==="spot"?JSON.stringify([q.sp,q.k]):q.kind==="icm"?JSON.stringify([q.key,q.H,q.V,q.k]):[q.prompt,(q.groups||[]).map(g=>g[1].map(c=>g[1].length>2?cS(c):c[0]).sort().join("")).join("/"),(q.cards||[]).map(c=>c.map(x=>x[0]).join("")).join("/"),q.opts.map(o=>o.t).sort().join("|")].join("#");
+  let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h}
+function novaQ(){
+  run.sig=run.sig||new Set();G.rec=G.rec||[];let best=null,bi=1e9;const base=run.i;
+  for(let t=0;t<90;t++){
+    if(t>=60)run.i=t;const q=run.lv.gen(run);run.i=base;const s=sigQ(q);if(run.sig.has(s))continue;
+    const ix=run.seeded?-1:G.rec.lastIndexOf(s);if(ix<0){best=q;break}if(ix<bi){best=q;bi=ix}
+  }
+  best=best||run.lv.gen(run);const s=sigQ(best);run.sig.add(s);
+  if(!run.seeded){G.rec.push(s);if(G.rec.length>800)G.rec=G.rec.slice(-800);saveG()}
+  return best;
+}
 function nextQ(){
   if(run.i>=run.lv.n&&!run.free)return showEnd();
-  run.q=run.lv.gen(run);run.answered=false;
+  run.q=novaQ();run.answered=false;
   const q=run.q;
   const body=q.kind==="spot"?renderSpot(q):q.kind==="icm"?renderIcm(q):renderMc(q);
   const hint=q.hint||(q.kind==="spot"?spotHint(q):q.kind==="icm"?icmHint(q):"");
@@ -226,7 +265,7 @@ function renderSpot(q){
     <div class="acts"><button class="a1" id="q-a">${act}</button><button class="a2" id="q-f">${isS()?"Desistir":"Fold"}</button></div></div>`;
 }
 function renderMc(q){
-  return `<div class="card"><p class="qp" style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><span class="num" style="color:var(--muted);margin-right:8px">${i+1}</span>${o.t}</button>`).join("")}</div></div>`;
+  return `<div class="card"><p class="qp" style="font-size:17px;margin:0 0 12px">${q.prompt}</p>${q.groups?`<div class="grupos">${q.groups.map(([l,c])=>`<div><span>${l}</span><div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div></div>`).join("")}</div>`:""}${q.cards?`<div style="display:flex;gap:26px;flex-wrap:wrap;margin-bottom:14px;justify-content:center">${q.cards.map(c=>`<div class="cards">${c.map(x=>cardHTML(x,true)).join("")}</div>`).join('<b style="align-self:center;color:var(--muted)">contra</b>')}</div>`:""}<div class="opts">${q.opts.map((o,i)=>`<button data-i="${i}"><span class="num" style="color:var(--muted);margin-right:8px">${i+1}</span>${o.t}</button>`).join("")}</div></div>`;
 }
 function renderIcm(q){
   const nm=["Você (BB)","Vilão (SB)",...q.others.map((_,i)=>"Jogador "+"CDEF"[i])],st=[q.H,q.V,...q.others],mx=Math.max(...st);
@@ -251,7 +290,7 @@ function after(ok,html,loss,hand,gridFn){
   else{run.streak=0;run.errs++;if(!run.free)run.hearts--}
   record(ok,loss,hand);saveG();
   const dead=!run.free&&run.hearts<=0,last=!run.free&&run.i>=run.lv.n;
-  $("fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Certo":"Errou"}${ok&&run.streak>=3?` · sequência de ${run.streak}`:""}</h3>${html}<div id="fgrid" style="max-width:420px;margin:10px 0"></div><button class="btn${ok?" go":""}" id="b-next">${dead||last?"Ver resultado":"Continuar"}</button></div>`;
+  $("fbx").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Certo":"Errou"}${ok&&run.streak>=3?` · sequência de ${run.streak}`:""}</h3>${html}${!ok&&isS()&&MAC[run.lv.id]?macBox(MAC[run.lv.id].m):""}<div id="fgrid" style="max-width:420px;margin:10px 0"></div><button class="btn${ok?" go":""}" id="b-next">${dead||last?"Ver resultado":"Continuar"}</button></div>`;
   if(gridFn){const g=$("fgrid");g.insertAdjacentHTML("beforebegin",isS()?`<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Verde: joga. Cinza: desiste. Contorno amarelo: sua mão.</p>`:"");gridFn(g)}linkTerms($("fbx").querySelector(".fb"));
   const nb=$("b-next");nb.focus({preventScroll:true});nb.onclick=()=>{if(dead||last)showEnd();else nextQ()};
   $("fbx").scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -314,7 +353,7 @@ function showEnd(){
       <button class="btn alt" id="e-again">Praticar de novo</button>${lv.les?`<button class="btn alt" id="e-less">Reler a lição</button>`:""}<button class="btn alt" id="e-map">Mapa</button></div></div>`;
   if(run.seeded){rnd=Math.random;run.seeded=false}
   $("e-map").onclick=leave;
-  $("e-again").onclick=()=>{run={...run,i:0,hearts:heartsOf(lv),errs:0,ok:0,xp:0,streak:0,order:null};Object.keys(run).filter(k=>k.startsWith("pool_")).forEach(k=>delete run[k]);if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}nextQ()};
+  $("e-again").onclick=()=>{run={...run,i:0,hearts:heartsOf(lv),errs:0,ok:0,xp:0,streak:0,order:null,sig:null};Object.keys(run).filter(k=>k.startsWith("pool_")).forEach(k=>delete run[k]);if(lv.seed!==undefined){rnd=mulberry(lv.seed);run.seeded=true}nextQ()};
   if($("e-less"))$("e-less").onclick=()=>startLevel(lv);
   if($("e-next"))$("e-next").onclick=()=>startLevel(nextL);
   newBadges.forEach((b,i)=>setTimeout(()=>toast("Conquista: "+b),i*3300));
@@ -338,7 +377,7 @@ function checkBadges(){const out=[];for(const b of BADGES){if(!G.badges[b.id]&&b
 
 /* ---------- curso (leitura livre) ---------- */
 function drawCurso(id){
-  const el=$("curso");
+  const el=$("curso");$("guide").style.display=id||isS()?"none":"";
   if(id){
     const lv=ALL.find(l=>l.id===id),idx=ALL.indexOf(lv);
     el.innerHTML=`<p><button class="btn alt" id="c-back">Voltar ao índice</button></p><div id="c-les"></div>`;
@@ -450,6 +489,7 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.tab));
   if(b.dataset.tab==="lab")drawLab();
   if(b.dataset.tab==="perfil")drawPerfil();
+  if(b.dataset.tab==="macs")drawMac();
   if(b.dataset.tab==="guia")drawCurso();
   if(b.dataset.tab==="jornada"&&!run)drawMap();
 });
